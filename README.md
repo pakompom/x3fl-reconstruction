@@ -4,6 +4,8 @@ This C++20 engine runs [X3: Farnham's Legacy](https://store.steampowered.com/app
 
 It supports CAT/DAT mods, loose file overrides and original XSA3 saves. Long campaigns and saves made during cinematics have had less testing than ordinary flight.
 
+This reconstruction was developed almost entirely by AI agents under human direction.
+
 <details>
 <summary>Reading the source</summary>
 

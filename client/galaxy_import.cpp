@@ -1,0 +1,272 @@
+#include "galaxy_import.hpp"
+
+#include "../text/xml.hpp"
+
+#include <algorithm>
+#include <array>
+
+namespace x3fl::client {
+namespace {
+using story::Array;
+using story::ArrayRef;
+using story::Value;
+using text::xml::intProperty;
+using types::MainType;
+
+ArrayRef array(std::initializer_list<Value> fields, std::size_t spare = 0) {
+    auto result = story::makeArray();
+    result->elements.reserve(fields.size() + spare);
+    result->elements.assign(fields);
+    result->elements.resize(fields.size() + spare, 0);
+    return result;
+}
+
+std::optional<std::string> property(xmlNode* node, const char* key) {
+    text::xml::String str(xmlGetProp(node, BAD_CAST key));
+    if (!str) {
+        return {};
+    }
+    return reinterpret_cast<const char*>(str.get());
+}
+
+// Linux 0x080569d0 | Windows 0x00479f30
+Value P_WriteWarDataToArray(xmlNode* node, const types::Report& report) {
+    const int id = intProperty(node, "id");
+    const int weight = intProperty(node, "ww");
+    auto state = property(node, "ws");
+    if (id <= 0 || !state || state->empty()) {
+        return 0;
+    }
+    auto result = array({}, 6);
+    for (std::size_t group = 0; group != 2; ++group) {
+        std::uint32_t mask = 0;
+        for (std::size_t i = group * 8; i < std::min(state->size(), group * 8 + 8); ++i) {
+            char c = (*state)[i];
+            if (c >= '0' && c <= '9') {
+                mask = mask * 16 + (c - '0');
+            } else if (c >= 'A' && c <= 'F') {
+                mask = mask * 16 + (c - 'A' + 10);
+            } else if (c >= 'a' && c <= 'f') {
+                mask = mask * 16 + (c - 'a' + 10);
+            } else {
+                // ORIGINAL_BEHAVIOR: The parent already holds the six-cell array. Completed words survive the error.
+                if (report) {
+                    report("Unexpected character in war state '" + *state + "'");
+                }
+                return result;
+            }
+        }
+        result->elements[group] = static_cast<std::int32_t>(mask);
+    }
+    result->elements[2] = id;
+    result->elements[3] = weight;
+    return result;
+}
+
+std::size_t childCount(const xmlNode* node) {
+    std::size_t count = 0;
+    for (auto child = node->children; child; child = child->next) {
+        if (child->type == XML_ELEMENT_NODE) {
+            ++count;
+        }
+    }
+    return count;
+}
+
+// Linux 0x08056c90 | Windows 0x0047a1e0
+int P_AssignGalaxy(Value& result, xmlNode* node, int formatVersion, const types::ObjectDatabase& objects,
+                   const types::Report& report) {
+    if (!node) {
+        return 0;
+    }
+    const std::string_view name(reinterpret_cast<const char*>(node->name));
+    const auto count = childCount(node);
+    Value childValue;
+    if (name == "universe") {
+        if (formatVersion != 7 || !count) {
+            if (formatVersion != 7 && report) {
+                report("Unknown universe format " + std::to_string(formatVersion));
+            }
+            result = 0;
+        } else {
+            auto universe = array({}, count);
+            std::size_t i = 0;
+            for (auto child = node->children; child; child = child->next) {
+                if (child->type != XML_ELEMENT_NODE) {
+                    continue;
+                }
+                P_AssignGalaxy(childValue, child, formatVersion, objects, report);
+                universe->elements[i++] = story::copyValue(childValue);
+            }
+            result = universe;
+        }
+        return 0;
+    }
+    if (name != "o") {
+        // ORIGINAL_BEHAVIOR: The caller reuses the preceding child's value for an unrecognized element.
+        if (report) {
+            report("Unknown galaxy element " + std::string(name));
+        }
+        return 0;
+    }
+
+    auto get = [&](const char* key, int fallback = 0) { return intProperty(node, key, fallback); };
+    auto has = [&](const char* key) -> int { return xmlHasProp(node, BAD_CAST key) != nullptr; };
+    int type = get("t", -99);
+    int sub = 0;
+    if (auto s = property(node, "s")) {
+        if (type == 23 || type == 24 || type == 26) {
+            sub = text::xml::decimal(s->c_str());
+        } else {
+            sub = std::max(0, objects.subtype(static_cast<MainType>(type), *s, report));
+        }
+    }
+    static constexpr std::array<int, 11> kDummyTypes{0, -6, -7, -9, -8, -1, -5, -4, -2, -3, -10};
+    auto war = [&] { return P_WriteWarDataToArray(node, report); };
+    std::size_t start = 0;
+    switch (type) {
+    case 1: // sector
+        result = array({type, get("x"), get("y"), get("r"), get("id"), get("size", 10000000), get("m"),
+                        get("p", -1), get("qtrade", 100), get("qfight", 100), get("qbuild", 100),
+                        get("qthink", 100), get("c"), get("planets", -1), get("moons", -1), get("nameid"),
+                        get("descid"), get("f")},
+                       count);
+        start = 18;
+        break;
+
+    case 2:
+        result = array({type, sub, get("neb"), get("stars")});
+        break;
+    case 3:
+        result = array({type, get("x"), get("y"), get("z"), sub, get("color"), get("f")});
+        break;
+    case 4:
+        result = array({type, get("x"), get("y"), get("z"), sub, get("color"), get("fn"), get("f")});
+        break;
+
+    case 5:
+    case 6: // stations
+        result = array({type, get("x"), get("y"), get("z"), sub, get("r"), has("g"), get("a"), get("b"),
+                        get("g"), get("id"), get("n", -1), war(), get("f")},
+                       2 * count);
+        start = 14;
+        break;
+
+    case 7:
+        result = array(
+            {type, get("x"), get("y"), get("z"), sub, get("r"), get("id"), get("n", -1), war(), get("f")},
+            2 * count);
+        start = 10;
+        break;
+
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+        if (has("x")) {
+            result = array({type, get("x"), get("y"), get("z"), sub, get("id"), std::max(1, get("n", -1)),
+                            war(), get("f")});
+        } else {
+            result = array({type, sub, type == 8 ? get("i", -1) : std::max(1, get("n", -1))});
+        }
+        break;
+
+    case 17:
+    case 28:
+        result = array({type, get("x"), get("y"), get("z"), sub, get("atype"), get("aamount"), has("g"),
+                        get("a"), get("b"), get("g"), get("id"), get("n", -1), get("f")});
+        break;
+    case 18:
+        result = array({type, get("x"), get("y"), get("z"), sub, get("r"), get("gid", -1), get("gx", -1),
+                        get("gy", -1), get("gtid", -1), has("g"), get("a"), get("b"), get("g"), get("id"),
+                        get("n", -1), get("f")});
+        break;
+    case 20:
+        result = array({type, get("x"), get("y"), get("z"), sub, get("a"), get("b"), get("g"), get("id"),
+                        get("n", -1), get("v"), war(), get("f")});
+        break;
+
+    case 21: {
+        int inner = get("size", 10000000);
+        int outer = get("outer", -1);
+        if (inner < 0 || outer < inner) {
+            if (report) {
+                report("Invalid nebula radii " + std::to_string(inner) + ", " + std::to_string(outer));
+            }
+            inner = 5000000;
+            outer = 7500000;
+        }
+        result = array({type,          get("x"),    get("y"),  get("z"),  get("id"),  inner,
+                        outer,         get("b"),    get("fn"), get("ff"), get("hue"), get("n"),
+                        get("shield"), get("hull"), get("v"),  get("d0"), get("d1"),  get("d2"),
+                        get("d3"),     get("d4"),   get("d5"), get("d6"), get("d7"),  get("f")});
+        break;
+    }
+
+    case 23: // container dummy
+        result = count ? Value(array({}, count)) : Value(0);
+        if (sub <= 0 || sub >= static_cast<int>(kDummyTypes.size())) {
+            return type;
+        }
+        type = kDummyTypes[sub];
+        break;
+
+    case 24:
+    case 26: {
+        auto expression = property(node, "e");
+        result = array({type, sub, expression ? Value(*expression) : Value(type == 26 ? get("v") : 0)});
+        break;
+    }
+    }
+    const bool pairs = type >= 5 && type <= 7;
+    if (type == 1 || pairs || (type >= -10 && type <= -1)) {
+        auto out = result.getIf<ArrayRef>();
+        // An unsupported negative object type can still recurse with the incoming result.
+        auto put = [&](const Value& v) {
+            if (out && *out && start < (*out)->elements.size()) {
+                (*out)->elements[start] = story::copyValue(v);
+            }
+            ++start;
+        };
+        for (auto child = node->children; child; child = child->next) {
+            if (child->type != XML_ELEMENT_NODE) {
+                continue;
+            }
+            int childType = P_AssignGalaxy(childValue, child, formatVersion, objects, report);
+            if (pairs) {
+                auto dummy = std::find(kDummyTypes.begin() + 1, kDummyTypes.end(), childType);
+                if (dummy != kDummyTypes.end()) {
+                    put(static_cast<int>(dummy - kDummyTypes.begin()));
+                }
+                // ORIGINAL_BEHAVIOR: An unexpected type occupies one slot, leaving a zero at the tail.
+                else if (report) {
+                    report("Wrong container dummy type " + std::to_string(childType));
+                }
+            }
+            put(childValue);
+        }
+    }
+    return type;
+}
+}
+
+// X2_SysCall command 8. Linux 0x08058bc0 | Windows 0x0047b680
+story::Value X2_XMLImportGalaxy(std::string_view source, int formatVersion,
+                                const types::ObjectDatabase& objects, const types::Report& report) {
+    Value result = 0;
+    auto doc = text::xml::read(source, "X2_XMLImportGalaxy");
+    if (doc) {
+        for (auto root = xmlDocGetRootElement(doc.get()); root; root = root->next) {
+            if (root->type == XML_ELEMENT_NODE) {
+                P_AssignGalaxy(result, root, formatVersion, objects, report);
+            }
+        }
+    }
+    return result;
+}
+} // namespace x3fl::client

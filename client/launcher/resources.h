@@ -1,0 +1,7 @@
+#pragma once
+
+#define IDD_LAUNCHER 106
+#define IDD_GRAPHICS 110
+#define IDD_CONTROLLER 144
+#define IDD_CAPTURE_FOLDER 164
+#define IDD_MODS 179

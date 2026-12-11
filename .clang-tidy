@@ -1,0 +1,9 @@
+Checks: '-*,readability-identifier-naming'
+CheckOptions:
+  readability-identifier-naming.EnumConstantCase: CamelCase
+  # Keep command, asset and SDK identifiers in their published spelling.
+  readability-identifier-naming.EnumConstantIgnoredRegexp: '^[A-Z][A-Z0-9]*_.*$'
+  readability-identifier-naming.ConstexprVariableCase: CamelCase
+  readability-identifier-naming.ConstexprVariablePrefix: k
+  # Qualified PascalCase flag values and SDK constants have their own spelling.
+  readability-identifier-naming.ConstexprVariableIgnoredRegexp: '^[A-Z].*$'

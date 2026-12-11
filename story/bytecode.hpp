@@ -1,0 +1,181 @@
+#pragma once
+
+#include <cstdint>
+#include <span>
+
+namespace x3fl::story {
+
+// Instruction tags in SB_ExecuteBytecode. Linux 0x080a59c0 | Windows 0x004bf2e0
+enum class Opcode : std::uint8_t {
+    Push0 = 0x01,
+    Push1 = 0x02,
+    Push2 = 0x03,
+    Push3 = 0x04,
+    PushI8 = 0x05,
+    PushI16 = 0x06,
+    PushI32 = 0x07,
+    PushDouble0 = 0x08,
+    PushDouble1 = 0x09,
+    PushDouble = 0x0a,
+    PushStaticString = 0x0b,
+    Nop = 0x0c,
+    LoadLocal = 0x0d,
+    LoadGlobal = 0x0e,
+    LoadMember = 0x0f,
+    Index = 0x10,
+    ReadIndexLocal = 0x11,
+    ReadIndexGlobal = 0x12,
+    ReadIndexMember = 0x13,
+    CopyToLocal = 0x14,
+    CopyToGlobal = 0x15,
+    CopyToMember = 0x16,
+    WriteIndex = 0x17,
+    WriteIndexLocal = 0x18,
+    WriteIndexGlobal = 0x19,
+    WriteIndexMember = 0x1a,
+    MoveToLocal = 0x1b,
+    MoveToGlobal = 0x1c,
+    MoveToMember = 0x1d,
+    AssignIndex = 0x1e,
+    AssignIndexLocal = 0x1f,
+    AssignIndexGlobal = 0x20,
+    AssignIndexMember = 0x21,
+    Dup = 0x22,
+    DropN = 0x23,
+    Drop = 0x24,
+    MakeArray = 0x28,
+    MakeTable = 0x29,
+    Length = 0x2a,
+    CloneObject = 0x2b,
+    CloneObjectImmediate = 0x2c,
+    FreeObject = 0x2d,
+    PushThis = 0x2e,
+    IsA = 0x2f,
+    CheckObjectType = 0x30,
+    Jump = 0x32,
+    JumpTrue = 0x33,
+    JumpFalse = 0x34,
+    JumpNe = 0x35,
+    JumpEq = 0x36,
+    JumpLt = 0x37,
+    JumpGt = 0x38,
+    JumpLe = 0x39,
+    JumpGe = 0x3a,
+    Add = 0x46,
+    AddI8 = 0x47,
+    AddI16 = 0x48,
+    AddI32 = 0x49,
+    AddOne = 0x4a,
+    Sub = 0x4b,
+    SubI8 = 0x4c,
+    SubI16 = 0x4d,
+    SubI32 = 0x4e,
+    SubOne = 0x4f,
+    Mul = 0x50,
+    Div = 0x51,
+    Mod = 0x52,
+    BitAnd = 0x53,
+    BitOr = 0x54,
+    BitXor = 0x55,
+    LogicalAnd = 0x56,
+    LogicalOr = 0x57,
+    Shl = 0x58,
+    Sar = 0x59,
+    Ne = 0x5a,
+    Eq = 0x5b,
+    Lt = 0x5c,
+    Gt = 0x5d,
+    Le = 0x5e,
+    Ge = 0x5f,
+    LogicalNot = 0x64,
+    Negate = 0x65,
+    BitNot = 0x66,
+    ReserveStack = 0x6e,
+    Fork = 0x6f,
+    AbortTask = 0x70,
+    SwitchRange = 0x78,
+    SwitchKeys = 0x79,
+    CallNative = 0x82,
+    Return = 0x83,
+    CallRoot = 0x84,
+    CallNamedObject = 0x85,
+    CallObjectAtPc = 0x86,
+    CallNamedThis = 0x87,
+    CallAtPc = 0x88,
+    FusedIndexLocal = 0x8c,
+    FusedIndexGlobal = 0x8d,
+    FusedIndexMember = 0x8e,
+    FusedWriteIndexLocal = 0x8f,
+    FusedWriteIndexGlobal = 0x90,
+    FusedWriteIndexMember = 0x91,
+    FusedStoreDropLocal = 0x92,
+    FusedStoreDropGlobal = 0x93,
+    FusedStoreDropMember = 0x94,
+    FusedIndexDrop = 0x95,
+    FusedStoreLocalDropN = 0x96,
+    FusedIndexDropLocal = 0x97,
+    FusedIndexDropGlobal = 0x98,
+    FusedIndexDropMember = 0x99,
+    PreincLocalDrop = 0xa0,
+    PredecLocalDrop = 0xa1,
+    PostincLocalDrop = 0xa2,
+    PostdecLocalDrop = 0xa3,
+    PreincLocal = 0xa4,
+    PredecLocal = 0xa5,
+    PostincLocal = 0xa6,
+    PostdecLocal = 0xa7,
+    FusedJump = 0xaa,
+    FusedSkip6 = 0xab,
+    FusedFollowJump = 0xac,
+    FusedSkipTargetBranch = 0xad,
+    FusedJumpTrue = 0xae,
+    FusedJumpFalse = 0xaf,
+    FusedJump7 = 0xb0,
+    FusedSkip7 = 0xb1,
+
+    // Decoded instructions only.
+    TestInteger,
+    TestBitAnd,
+    TestNe,
+    TestEq,
+    TestLt,
+    TestGt,
+    TestLe,
+    TestGe,
+    IndexLiteral,
+    IndexFromLocal,
+    LoadLocalRun,
+    AddLocalLiteral,
+    AddStackLiteral,
+    DecodeAtPC,
+    CallNativeArgs,
+};
+
+// Operand source and jump sense in the flags of decoded Test instructions.
+enum TestFlag : std::uint8_t {
+    TestLocal = 0,
+    TestMember = 1,
+    TestPredecLocal = 2,
+    TestStack = 3,
+    TestSourceMask = 3,
+    TestJumpFalse = 4,
+};
+
+struct Instruction {
+    std::uint32_t pc = 0;
+    std::uint32_t argument = 0;
+    std::uint32_t target = UINT32_MAX;
+    std::int16_t slot = 0;
+    Opcode opcode{};
+    std::uint8_t flags = 0;
+};
+
+std::size_t decodeInstruction(std::span<const std::uint8_t> code, std::uint32_t pc, Instruction& out);
+inline constexpr unsigned kLargestFixedInstruction = 11;
+
+inline void requireInstruction(std::span<const std::uint8_t> bytes) {
+    Instruction instruction;
+    decodeInstruction(bytes, 0, instruction);
+}
+
+} // namespace x3fl::story

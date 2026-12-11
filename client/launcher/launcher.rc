@@ -1,0 +1,105 @@
+#include <windows.h>
+#include "resources.h"
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+
+// The numbered controls double as keys in the installed game's language files.
+// Captions here are fallbacks for missing translations.
+#define DIALOG_STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+#define CHOICES CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+
+IDD_LAUNCHER DIALOGEX 0, 0, 288, 150
+STYLE DIALOG_STYLE
+CAPTION "X3FL Engine Reconstruction"
+FONT 9, "Segoe UI"
+BEGIN
+    GROUPBOX        "X3: Farnham's Legacy", IDD_LAUNCHER, 10, 8, 268, 104
+    PUSHBUTTON      "Graphics...", 1197, 20, 23, 120, 19
+    PUSHBUTTON      "Controller...", 1199, 148, 23, 120, 19
+    PUSHBUTTON      "Screenshots...", 1201, 20, 48, 120, 19
+    PUSHBUTTON      "Mods...", 1242, 148, 48, 120, 19
+    AUTOCHECKBOX    "Enable EAX audio", 1241, 20, 75, 248, 12
+    AUTOCHECKBOX    "Start with default settings", 1108, 20, 91, 248, 12
+    DEFPUSHBUTTON   "Play", IDOK, 118, 122, 86, 18
+    PUSHBUTTON      "Cancel", IDCANCEL, 210, 122, 68, 18
+END
+
+IDD_GRAPHICS DIALOGEX 0, 0, 378, 238
+STYLE DIALOG_STYLE
+CAPTION "Graphics"
+FONT 9, "Segoe UI"
+BEGIN
+    GROUPBOX        "Display", 1250, 10, 8, 358, 52
+    LTEXT           "Graphics card", 1219, 20, 21, 136, 10
+    COMBOBOX        1005, 20, 33, 136, 100, CHOICES
+    LTEXT           "Window mode", 20000, 164, 21, 82, 10
+    COMBOBOX        1261, 164, 33, 82, 68, CHOICES
+    LTEXT           "Resolution", 1220, 254, 21, 104, 10
+    COMBOBOX        1003, 254, 33, 104, 125, CHOICES
+
+    GROUPBOX        "Detail", 1251, 10, 68, 175, 88
+    LTEXT           "View distance", 1259, 20, 86, 82, 10
+    COMBOBOX        1260, 105, 83, 70, 76, CHOICES
+    LTEXT           "Textures", 1248, 20, 108, 82, 10
+    COMBOBOX        1076, 105, 105, 70, 64, CHOICES
+    LTEXT           "Shaders", 1247, 20, 130, 82, 10
+    COMBOBOX        1245, 105, 127, 70, 64, CHOICES
+
+    GROUPBOX        "Effects", 1252, 193, 68, 175, 88
+    AUTOCHECKBOX    "Anti-aliasing", 1222, 203, 84, 116, 13
+    COMBOBOX        1006, 324, 82, 34, 76, CHOICES
+    AUTOCHECKBOX    "Texture filtering", 1241, 203, 101, 116, 18, BS_MULTILINE
+    COMBOBOX        1004, 324, 102, 34, 76, CHOICES
+    AUTOCHECKBOX    "Dynamic lighting", 1254, 203, 121, 155, 10
+    AUTOCHECKBOX    "Ship paint variations", 1255, 203, 132, 155, 10
+    AUTOCHECKBOX    "Glow", 1242, 203, 143, 155, 10
+
+    GROUPBOX        "Compatibility", 1257, 10, 164, 358, 36
+    AUTOCHECKBOX    "Skip vertex optimizations", 1256, 20, 178, 165, 12
+    AUTOCHECKBOX    "Use alternate video playback", 1258, 203, 178, 155, 12
+
+    PUSHBUTTON      "Restore defaults", 1101, 10, 210, 100, 18
+    DEFPUSHBUTTON   "OK", IDOK, 226, 210, 68, 18
+    PUSHBUTTON      "Cancel", IDCANCEL, 300, 210, 68, 18
+END
+
+IDD_CONTROLLER DIALOGEX 0, 0, 308, 148
+STYLE DIALOG_STYLE
+CAPTION "Controller"
+FONT 9, "Segoe UI"
+BEGIN
+    GROUPBOX        "Input device", 1223, 10, 8, 288, 102
+    COMBOBOX        1076, 20, 23, 268, 100, CHOICES
+    LTEXT           "Force feedback", 1225, 20, 48, 134, 11
+    COMBOBOX        1172, 162, 45, 126, 62, CHOICES
+    AUTOCHECKBOX    "Throttle", 1185, 20, 69, 130, 11
+    AUTOCHECKBOX    "Rudder", 1186, 20, 82, 130, 11
+    AUTOCHECKBOX    "Look around with POV hat", 1188, 20, 95, 140, 11
+    AUTOCHECKBOX    "Gamepad mode", 1241, 162, 69, 126, 11
+    AUTOCHECKBOX    "Show button layout", 1242, 162, 82, 126, 11
+
+    DEFPUSHBUTTON   "OK", IDOK, 156, 120, 68, 18
+    PUSHBUTTON      "Cancel", IDCANCEL, 230, 120, 68, 18
+END
+
+IDD_CAPTURE_FOLDER DIALOGEX 0, 0, 308, 80
+STYLE DIALOG_STYLE
+CAPTION "Screenshots"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT           "Save screenshots in", 1221, 10, 10, 288, 10
+    EDITTEXT        1205, 10, 23, 288, 16, ES_AUTOHSCROLL
+    DEFPUSHBUTTON   "OK", IDOK, 156, 52, 68, 18
+    PUSHBUTTON      "Cancel", IDCANCEL, 230, 52, 68, 18
+END
+
+IDD_MODS DIALOGEX 0, 0, 288, 174
+STYLE DIALOG_STYLE
+CAPTION "Mods"
+FONT 9, "Segoe UI"
+BEGIN
+    LISTBOX         1243, 10, 10, 268, 126, LBS_NOTIFY | LBS_SORT | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP | WS_BORDER
+    PUSHBUTTON      "Clear selection", 3, 10, 146, 92, 18
+    DEFPUSHBUTTON   "OK", IDOK, 136, 146, 68, 18
+    PUSHBUTTON      "Cancel", IDCANCEL, 210, 146, 68, 18
+END

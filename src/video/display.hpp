@@ -4,6 +4,10 @@
 #include "input_keys.hpp"
 #include "system/settings.hpp"
 
+#ifdef __ANDROID__
+#include "touch/draw.hpp"
+#endif
+
 struct SDL_Window;
 
 namespace x3::video {
@@ -55,6 +59,12 @@ struct InputState {
     unsigned pressedMouseButtons{};
     bool doubleClick{};
     bool relative{};
+#ifdef __ANDROID__
+    bool flightControls{};
+    bool flightSidebar{};
+    bool touchThrottle{};
+    float commandedThrottle{};
+#endif
     void updateMouseButtons(unsigned pressed, unsigned held);
 
     bool leftDown() const {
@@ -153,6 +163,9 @@ public:
         return full();
     }
 
+#ifdef __ANDROID__
+    virtual void drawTouchControls(std::vector<touch::Vertex>&) {}
+#endif
     virtual void poll() = 0;
     virtual void fill(Rect, std::uint32_t rgb) = 0;
     virtual void stretch(const Bitmap&, Rect source, Rect destination, bool blend) = 0;

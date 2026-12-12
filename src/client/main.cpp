@@ -18,7 +18,12 @@
 #include <ctime>
 #include <fstream>
 #include <iostream>
+#include <memory>
 #include <optional>
+#ifdef __ANDROID__
+#include <SDL3/SDL_hints.h>
+#include <SDL3/SDL_main.h>
+#endif
 
 namespace x3::text::xml {
 
@@ -82,7 +87,9 @@ int CL_RunGameWithExceptionHandler(int argc, char** argv) {
             steam.SteamStats_ResetAllStats(options.clearAchievements);
         }
         auto user = system::S_GetUserConfigDirectory();
-        GameData data(root, settings.language);
+        // Keep both session objects off the smaller Java-created SDL thread stack.
+        auto dataOwner = std::make_unique<GameData>(root, settings.language);
+        auto& data = *dataOwner;
         data.random.seed(randomSeed);
 #ifdef X3_D3D9
         video::AdapterCatalog adapters(data.assets);
@@ -102,8 +109,8 @@ int CL_RunGameWithExceptionHandler(int argc, char** argv) {
             settings.videoFlags |= window;
             settings.renderFlags2 |= managed;
         }
-#ifdef __APPLE__
-        // The Linux settings loader can replace command-line dimensions with its largest SDL mode.
+#if defined(__APPLE__) || defined(__ANDROID__)
+        // The launcher knows the current display. A saved mode may describe a different screen.
         if (options.requestedWidth && *options.requestedWidth > 0 && *options.requestedWidth <= INT16_MAX) {
             settings.width = static_cast<std::int16_t>(*options.requestedWidth);
         }
@@ -156,9 +163,11 @@ int CL_RunGameWithExceptionHandler(int argc, char** argv) {
 #else
         std::optional<engine3d::GPURenderer> rendererLifetime;
 #endif
-        client::Game game(
+        auto gameOwner = std::make_unique<client::Game>(
             data, settings, *display, user, *audio, sound,
-            [&](int id, unsigned flags) { return streams ? streams(id, flags) : nullptr; }, {}, report);
+            [&](int id, unsigned flags) { return streams ? streams(id, flags) : nullptr; },
+            movie::LookupTexture{}, report);
+        auto& game = *gameOwner;
         activeGame = &game;
         game.mouseGrab = settings.mouseGrab;
         game.max3DSounds = settings.max3DSounds;
@@ -213,9 +222,11 @@ int CL_RunGameWithExceptionHandler(int argc, char** argv) {
                 client::P_Leave(7);
             renderer.applyDeviceSettings(settings);
 #else
+#ifndef __ANDROID__
             if (!(settings.videoFlags & system::VideoFlag::Windowed)) {
                 game.mouseGrab = 2;
             }
+#endif
             renderer.initialize(*display, settings);
 #endif
             if (display->multisampleCount == 0)
@@ -292,6 +303,11 @@ int CL_RunGameWithExceptionHandler(int argc, char** argv) {
 
 #ifndef _WIN32
 int main(int argc, char** argv) {
+#ifdef __ANDROID__
+    // Returning to the launcher must allow a second session in the same process.
+    SDL_SetHint(SDL_HINT_ANDROID_ALLOW_RECREATE_ACTIVITY, "1");
+    SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");
+#endif
     return CL_RunGameWithExceptionHandler(argc, argv);
 }
 #endif

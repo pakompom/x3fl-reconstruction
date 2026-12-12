@@ -73,7 +73,7 @@ struct Sampling {
     auto operator<=>(const Sampling&) const = default;
 };
 
-enum class Layout { Mesh, Tangents, Batch, Particle, Quad };
+enum class Layout { Mesh, Tangents, Batch, Particle, Quad, Overlay };
 enum class Depth { Off, Read, Write, Clear };
 enum class AlphaBlend { MatchColor, Clear, Screen, Add };
 inline constexpr unsigned rgb =
@@ -92,6 +92,7 @@ struct PipelineKey {
     AlphaBlend alpha{};
     bool depthTarget{};
     SDL_GPUSampleCount samples{};
+    SDL_GPUTextureFormat targetFormat{colorFormat};
     auto operator<=>(const PipelineKey&) const = default;
 };
 

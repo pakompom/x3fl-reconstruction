@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 
 namespace x3::video {
 
@@ -40,6 +41,12 @@ SDLInput::~SDLInput() {
 }
 
 void SDLInput::close() {
+#ifdef __ANDROID__
+    if (window_) {
+        SDL_RemoveEventWatch(lifecycle, this);
+        window_ = nullptr;
+    }
+#endif
     if (joystick_) {
         SDL_CloseJoystick(joystick_);
         joystick_ = nullptr;
@@ -97,12 +104,26 @@ void SDLInput::initialize(SDL_Window* window, const system::SystemState& setting
             }
         }
     }
+#ifdef __ANDROID__
+    input.mouseGrabMode = 0;
+    input.flags |= InputFlag::AnalogPrimaryStick | InputFlag::AnalogSecondaryStick;
+    input.joystickAxisFlags |= 0x14;
+    if (const char* size = std::getenv("X3_TOUCH_SIZE")) {
+        touchScale_ = std::clamp(std::atoi(size), 85, 115) / 100.f;
+    }
+    if (const char* sidebar = std::getenv("X3_TOUCH_SIDEBAR")) {
+        enlargeSidebar_ = *sidebar != '0';
+    }
+    SDL_AddEventWatch(lifecycle, this);
+    updateLayout();
+#else
     SDL_StartTextInput(window_);
     input.mouseGrabMode = (settings.videoFlags & system::VideoFlag::Windowed) ? settings.mouseGrab : 2;
     if (unsigned(input.mouseGrabMode) > 1) {
         input.relative = true;
         grab(true);
     }
+#endif
 }
 
 void SDLInput::grab(bool enabled) {
@@ -155,15 +176,27 @@ void SDLInput::poll() {
         }
         if (type == SDL_EVENT_WINDOW_FOCUS_GAINED || type == SDL_EVENT_WINDOW_FOCUS_LOST) {
             lostFocus = type == SDL_EVENT_WINDOW_FOCUS_LOST;
+#ifdef __ANDROID__
+            if (lostFocus) {
+                controls_.reset();
+                textInput_.clear();
+                input_.keyDown.fill(0);
+                resetButtons_ = true;
+                SDL_FlushEvents(SDL_EVENT_FINGER_DOWN, SDL_EVENT_FINGER_CANCELED);
+            }
+#endif
         }
     }
     // A close request can precede focus loss in the same batch.
+#ifndef __ANDROID__
+    // Android's event pump already blocks on pause until the activity resumes.
     if (lostFocus && !(input_.flags & InputFlag::RunInBackground)) {
         S_WaitForSDLEvent();
         if (input_.quit) {
             return;
         }
     }
+#endif
     if (resetButtons_) {
         heldMouse_ = 0;
         input_.mouseButtons = 0;
@@ -172,9 +205,18 @@ void SDLInput::poll() {
     pollKeyboard();
     pollMouse();
     pollJoystick();
+#ifdef __ANDROID__
+    pollTouch();
+#endif
 }
 
 void SDLInput::pollKeyboard() {
+#ifdef __ANDROID__
+    if (SDL_TextInputActive(window_) || !textInput_.empty()) {
+        pollTextInput();
+        return;
+    }
+#endif
     input_.keyPressed.fill(0);
     for (unsigned scan : releaseNextPoll_) {
         input_.keyDown[scan] = 0;
@@ -199,12 +241,17 @@ void SDLInput::pollKeyboard() {
             continue;
         }
         unsigned scan = event.key.scancode;
+#ifdef __ANDROID__
+        if (scan == SDL_SCANCODE_AC_BACK) {
+            scan = SDL_SCANCODE_ESCAPE;
+        }
+#endif
         if (scan >= input_.keyDown.size()) {
             continue;
         }
         if (event.type == SDL_EVENT_KEY_UP) {
-            bool pressedInBatch = std::any_of(events, events + consumed, [scan](const SDL_Event& previous) {
-                return previous.type == SDL_EVENT_KEY_DOWN && unsigned(previous.key.scancode) == scan;
+            bool pressedInBatch = std::any_of(events, events + consumed, [&](const SDL_Event& previous) {
+                return previous.type == SDL_EVENT_KEY_DOWN && previous.key.scancode == event.key.scancode;
             });
             if (pressedInBatch) {
                 releaseNextPoll_.push_back(scan);

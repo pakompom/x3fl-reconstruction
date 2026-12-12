@@ -40,6 +40,7 @@ PROGRAMS = [
     ("AdEffects", "01", "0", 0),
     ("RenderPrimitive", "01", "0", 0),
     ("Tag", "0", "", 0),
+    ("Overlay", "012", "0", 0),
 ]
 
 
@@ -107,7 +108,7 @@ def variant(args, program, attributes, textures, vertex, bits):
         for index, slot in enumerate(sorted(textures)):
             defines.append(f"{TEXTURES[int(slot)]}={index}")
         uniforms = int(
-            program not in {"ZOnly", "Tag", "SceneBuffer", "SceneBufferAlpha", "BloomNormalize", "BloomCombine"}
+            program not in {"ZOnly", "Tag", "Overlay", "SceneBuffer", "SceneBufferAlpha", "BloomNormalize", "BloomCombine"}
         )
     return compile_stage(args, vertex, defines), mask(textures), uniforms, mask(attributes)
 

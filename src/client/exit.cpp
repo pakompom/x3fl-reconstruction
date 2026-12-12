@@ -13,6 +13,9 @@
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#elif defined(__ANDROID__)
+#include <SDL3/SDL_log.h>
+#include <SDL3/SDL_messagebox.h>
 #endif
 
 namespace x3::client {
@@ -78,6 +81,9 @@ const char* enabled(bool value) {
 void S_SystemMessage(const std::string& message) {
 #ifdef _WIN32
     MessageBoxA(nullptr, message.c_str(), gameProfile().name, 0x52030);
+#elif defined(__ANDROID__)
+    SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "%s", message.c_str());
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, gameProfile().title, message.c_str(), nullptr);
 #else
     // ORIGINAL_DEVIATION: [port] Linux prints a stub diagnostic. Send the actual message to stderr.
     std::fwrite(message.data(), 1, message.size(), stderr);
@@ -99,6 +105,8 @@ void P_FormatCriticalError(std::string_view reason, const std::function<void(std
         ShowWindow(window, SW_HIDE);
     }
     MessageBoxA(nullptr, message.c_str(), "Critical Error", MB_ICONERROR);
+#elif defined(__ANDROID__)
+    S_SystemMessage(message);
 #else
     if (report) {
         report(message);

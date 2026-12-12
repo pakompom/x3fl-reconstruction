@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:background">
+        <shape android:shape="rectangle">
+            <gradient android:angle="315" android:startColor="#123653" android:endColor="#050D1B" />
+        </shape>
+    </aapt:attr>
+    <aapt:attr name="android:foreground">
+        <vector android:width="108dp" android:height="108dp"
+            android:viewportWidth="108" android:viewportHeight="108">
+            <path android:strokeColor="#3B839D" android:strokeWidth="1.8"
+                android:pathData="M30,54a24,24 0,1 1,48 0a24,24 0,1 1,-48 0" />
+            <path android:fillColor="#DAF7FF"
+                android:pathData="M54,24L76,70L54,59L32,70Z" />
+            <path android:fillColor="#4DC9E4"
+                android:pathData="M54,24L76,70L54,59Z" />
+            <path android:fillColor="#F4A84C"
+                android:pathData="M54,64L61,68L54,83L47,68Z" />
+        </vector>
+    </aapt:attr>
+</adaptive-icon>

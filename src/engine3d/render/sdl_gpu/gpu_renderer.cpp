@@ -5,9 +5,13 @@
 #include "gpu_resources.hpp"
 #include "video/display.hpp"
 
+#ifdef __ANDROID__
+#include <SDL3/SDL_log.h>
+#endif
 #include <SDL3/SDL_surface.h>
 #include <algorithm>
 #include <bit>
+#include <cstdlib>
 #include <utility>
 
 namespace x3::engine3d {
@@ -25,7 +29,20 @@ struct Device {
 #else
         constexpr bool debug = true;
 #endif
+#ifdef __ANDROID__
+        // Mobile Vulkan implementations may omit features unused by these pipelines.
+        const auto props = SDL_CreateProperties();
+        SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_SPIRV_BOOLEAN, true);
+        SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_DEBUGMODE_BOOLEAN, debug);
+        SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_FEATURE_CLIP_DISTANCE_BOOLEAN, false);
+        SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_FEATURE_DEPTH_CLAMPING_BOOLEAN, false);
+        SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_FEATURE_INDIRECT_DRAW_FIRST_INSTANCE_BOOLEAN,
+                               false);
+        handle.reset(SDL_CreateGPUDeviceWithProperties(props));
+        SDL_DestroyProperties(props);
+#else
         handle.reset(SDL_CreateGPUDevice(shaderFormat, debug, nullptr));
+#endif
         if (!handle || !SDL_ClaimWindowForGPUDevice(handle.get(), target)) {
             fail("Opening SDL GPU display");
         }
@@ -181,6 +198,42 @@ struct GPURenderer::State {
             bound = nullptr;
         }
     }
+
+#ifdef __ANDROID__
+    std::vector<video::touch::Vertex> controls;
+    bool reducedRendering{};
+
+    // Draw once, after scaling the game. The retained scene must never accumulate
+    // translucent buttons when Story updates only a small part of a menu.
+    void drawControls(SDL_GPUTexture* swapchain, unsigned width, unsigned height) {
+        display.drawTouchControls(controls);
+        if (controls.empty() || !width || !height) {
+            return;
+        }
+        auto vertices = uploads.stream(std::as_bytes(std::span(controls)));
+        uploads.submit();
+        SDL_GPUColorTargetInfo target{};
+        target.texture = swapchain;
+        target.load_op = SDL_GPU_LOADOP_LOAD;
+        target.store_op = SDL_GPU_STOREOP_STORE;
+        passDepth = nullptr;
+        passSamples = SDL_GPU_SAMPLECOUNT_1;
+        pass = SDL_BeginGPURenderPass(commands, &target, 1, nullptr);
+        if (!pass) {
+            fail("Drawing touch controls");
+        }
+        PipelineKey key{ShaderProgram::Overlay, 0, Layout::Overlay};
+        key.targetFormat = SDL_GetGPUSwapchainTextureFormat(device, context.window);
+        key.blend = true;
+        key.alpha = AlphaBlend::Screen;
+        ShaderUniforms transform{};
+        transform.tint = {2.f / width, -2.f / height, 0, 0};
+        SDL_GPUTextureSamplerBinding hud{scene.texture.get(), pipelines.sampler({})};
+        bind(key, transform, vertices, {&hud, 1});
+        SDL_DrawGPUPrimitives(pass, unsigned(controls.size()), 1, 0, 0);
+        endPass();
+    }
+#endif
 
     void setViewport(SDL_Rect rect) {
         const SDL_GPUViewport area{float(rect.x), float(rect.y), float(rect.w), float(rect.h), 0, 1};
@@ -339,6 +392,11 @@ GPURenderer::~GPURenderer() = default;
 void GPURenderer::initialize(video::Display& display, system::SystemState& settings) {
     state_ = std::make_unique<State>(*this, display, settings);
     auto& s = *state_;
+#ifdef __ANDROID__
+    if (const char* reduced = std::getenv("X3_REDUCED_RENDERING")) {
+        s.reducedRendering = *reduced == '1';
+    }
+#endif
     s.resize();
     settings.graphicsApi = SDL_GetGPUDeviceDriver(s.device);
     settings.shaderProfile = shaderFormat == SDL_GPU_SHADERFORMAT_MSL    ? "Metal"
@@ -364,10 +422,22 @@ void GPURenderer::initialize(video::Display& display, system::SystemState& setti
     settings.anisotropicName = (settings.renderFlags2 & RenderFlag2::AnisotropicFiltering) && level > 1
                                    ? std::to_string(level) + "x"
                                    : "NONE";
+#ifdef __ANDROID__
+    SDL_Log("X3 scene %ux%u, HUD %dx%d, MSAA %s, AF %s", s.scene.width, s.scene.height, display.width(),
+            display.height(), settings.antialiasName.c_str(), settings.anisotropicName.c_str());
+#endif
 }
 
 DrawableViewport GPURenderer::drawableViewport() const {
     const auto r = state_->display.drawableViewport();
+#ifdef __ANDROID__
+    // Only the reduced preset scales the retained scene before presentation.
+    const int w = r.right - r.left, h = r.bottom - r.top;
+    if (state_->reducedRendering && (w > 1920 || h > 1080)) {
+        const double scale = std::min(1920.0 / w, 1080.0 / h);
+        return {0, 0, int(w * scale), int(h * scale)};
+    }
+#endif
     return {0, 0, r.right - r.left, r.bottom - r.top};
 }
 
@@ -796,6 +866,9 @@ void GPURenderer::present() {
         blit.clear_color.a = 1;
         blit.filter = SDL_GPU_FILTER_LINEAR;
         SDL_BlitGPUTexture(s.commands, &blit);
+#ifdef __ANDROID__
+        s.drawControls(swapchain, width, height);
+#endif
     }
     if (!SDL_SubmitGPUCommandBuffer(std::exchange(s.commands, nullptr))) {
         fail("Presenting GPU frame");

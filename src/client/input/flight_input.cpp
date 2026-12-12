@@ -426,6 +426,9 @@ void PlayerInput::flight(Game& game, presentation::Cockpit* cockpit, sector::Sec
         bool interrupt =
             std::any_of(std::begin(kAutopilotInterruptActions), std::end(kAutopilotInterruptActions),
                         [&](int actionCode) { return actionCount_[actionCode] != 0; });
+#ifdef __ANDROID__
+        interrupt |= processControls && input.touchThrottle;
+#endif
         if (interrupt) {
             frame.cancelAutopilot();
         } else {
@@ -552,5 +555,11 @@ void PlayerInput::flight(Game& game, presentation::Cockpit* cockpit, sector::Sec
         }
     }
     frame.apply();
+#ifdef __ANDROID__
+    // Autopilot and commands can move the setpoint while the lever is idle.
+    int desired = object.flight.desiredSpeed;
+    int limit = desired < 0 ? 5000 : std::max(1, frame.maximum());
+    input.commandedThrottle = std::clamp(float(desired) / limit, -1.f, 1.f);
+#endif
 }
 } // namespace x3::client

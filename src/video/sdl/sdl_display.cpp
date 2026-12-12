@@ -36,12 +36,20 @@ public:
         // The client owns WinMain.
         SDL_SetMainReady();
 #endif
+#ifdef __ANDROID__
+        // Finger gestures already synthesize clicks after hit testing.
+        SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
+        SDL_SetHint(SDL_HINT_MOUSE_TOUCH_EVENTS, "0");
+#endif
         if (!SDL_InitSubSystem(SDL_INIT_VIDEO | SDL_INIT_JOYSTICK)) {
             fail();
         }
 
         const bool windowed = settings.videoFlags & VideoFlag::Windowed;
         SDL_WindowFlags flags = SDL_WINDOW_HIDDEN | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+#ifdef __ANDROID__
+        flags |= SDL_WINDOW_VULKAN;
+#endif
         if (windowed && (settings.borderless || (settings.videoFlags & VideoFlag::BorderlessWindow))) {
             flags |= SDL_WINDOW_BORDERLESS;
         }
@@ -159,6 +167,12 @@ public:
             drawScreenImage(b, src, dst, blend);
         }
     }
+
+#ifdef __ANDROID__
+    void drawTouchControls(std::vector<touch::Vertex>& out) override {
+        io_.drawTouchControls(out);
+    }
+#endif
 
     void poll() override {
         io_.poll();

@@ -80,9 +80,14 @@ void SystemState::S_InitDefaultPlatformSettings() {
     axisMap = {0, 1, 2, 3, 5, 4, 6, 7};
     axisScale.fill(1.f);
     std::iota(buttonMap.begin(), buttonMap.end(), 0);
+#ifdef __ANDROID__
+    mouseGrab = 0;
+    userName = "Pilot";
+#else
     if (auto account = getpwuid(geteuid())) {
         userName = account->pw_name;
     }
+#endif
 #endif
 }
 
@@ -107,7 +112,7 @@ void SystemState::S_ResetVideoDefaults(int desktopWidth, int desktopHeight, int 
     (void)desktopHeight;
     (void)videoMemoryMB;
     borderless = 0;
-#ifdef __APPLE__
+#if defined(__APPLE__) || defined(__ANDROID__)
     // Unpaced Metal presentation can alternate between short bursts and long drawable waits.
     verticalSync = 1;
 #else

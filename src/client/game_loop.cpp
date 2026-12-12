@@ -365,6 +365,13 @@ bool Game::CL_PollPlayerInput() {
     auto* ship = cockpit
                      ? world.find((cockpit->viewMode & 4 ? cockpit->cockpitReference : cockpit->reference).id)
                      : nullptr;
+#ifdef __ANDROID__
+    input.flightControls = ship && inputResult_ != 2;
+    auto* sidebar = data.graph.find(manager.displayInstance.id);
+    input.flightSidebar = input.flightControls && gameEdition() == GameEdition::FL && video.height() == 768 &&
+                          sidebar && sidebar->position.x >= 0 &&
+                          !(sidebar->flags & engine3d::InstanceFlag::Invisible);
+#endif
     playerInput_.CL_ProcessPlayerInput(*this, cockpit, ship, inputResult_ != 2);
     return true;
 }
@@ -463,6 +470,9 @@ bool Game::CL_RunFrame() {
 }
 
 void Game::CL_EndLocation() {
+#ifdef __ANDROID__
+    video.input.flightControls = video.input.flightSidebar = false;
+#endif
     queue(state.current.object, "Stop");
     effects.shutdown();
     sound.unloadDefinitions();

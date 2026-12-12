@@ -185,6 +185,10 @@ float4 main(Interpolants i
 #else
     float4 result = surface(i, false);
 #endif
+#elif defined(Overlay)
+    if (i.uv.x >= 0)
+        return float4(diffuseMap.SampleLevel(diffuseMapSampler, i.uv, 0).rgb, 1);
+    return i.color;
 #elif defined(ZOnly)
     return 0;
 #elif defined(Tag)
@@ -241,7 +245,7 @@ float4 main(Interpolants i
     result += tint;
 #endif
 #endif
-#if !defined(Tag) && !defined(ZOnly)
+#if !defined(Tag) && !defined(ZOnly) && !defined(Overlay)
 #if !defined(ScreenQuad) && !defined(Particle) && !defined(Batch)
     if (result.a < alphaReference)
         discard;

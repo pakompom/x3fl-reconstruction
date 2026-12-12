@@ -1,7 +1,11 @@
 #include "draw.hlsli"
 
 struct Vertex {
-#ifdef ScreenQuad
+#ifdef Overlay
+    float2 position : TEXCOORD0;
+    float4 color : TEXCOORD1;
+    float2 uv : TEXCOORD2;
+#elif defined(ScreenQuad)
     float2 position : TEXCOORD0;
     float2 uv : TEXCOORD1;
 #elif defined(Batch) || defined(Particle)
@@ -49,7 +53,11 @@ float visibility(float3 toEye) {
 
 Interpolants main(Vertex v) {
     Interpolants o = (Interpolants)0;
-#ifdef ScreenQuad
+#ifdef Overlay
+    o.position = float4(v.position * tint.xy + float2(-1, 1), 0, 1);
+    o.color = v.color;
+    o.uv = v.uv;
+#elif defined(ScreenQuad)
     o.position = float4(v.position, 1, 1);
     o.uv.xy = v.uv;
 #elif defined(Particle)

@@ -76,7 +76,10 @@ cbuffer Draw : register(b0, space3) {
 
 struct Interpolants {
     float4 position : SV_Position;
-#if !defined(ZOnly) && !defined(Tag)
+#ifdef Overlay
+    float4 color : TEXCOORD0;
+    float2 uv : TEXCOORD1;
+#elif !defined(ZOnly) && !defined(Tag)
     float4 uv : TEXCOORD0;
 #endif
 #ifdef LitSurface

@@ -31,6 +31,7 @@ enum class ShaderProgram : std::uint8_t {
     AdEffects,
     RenderPrimitive,
     Tag,
+    Overlay,
     Count
 };
 

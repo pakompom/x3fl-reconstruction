@@ -439,6 +439,7 @@ void transfer(SystemState& s, Config& cfg, bool writing) {
     text("Player Logo Name", s.playerLogo);
 }
 
+#ifndef __ANDROID__
 void defaultDisplayAndController(SystemState& s) {
     // S_GetDefaultDisplaySize / S_DetectGameController. Linux 0x081622c0, 0x08162330
     if (SDL_InitSubSystem(SDL_INIT_VIDEO)) {
@@ -502,6 +503,7 @@ void defaultDisplayAndController(SystemState& s) {
         std::copy(std::begin(kButtons), std::end(kButtons), s.buttonMap.begin());
     }
 }
+#endif
 }
 
 // Linux 0x08160220 | Windows 0x004d7df0
@@ -527,13 +529,24 @@ bool SystemState::S_LoadRegistrySettings(const std::filesystem::path& dir) {
         transfer(*this, config, false);
         std::fclose(f);
     } else {
+#ifndef __ANDROID__
         defaultDisplayAndController(*this);
+#endif
         transfer(*this, config, true);
         if (auto out = std::fopen((dir / "config.yaml").c_str(), "w+b")) {
             writeConfig(out, config, modNames);
             std::fclose(out);
         }
     }
+#ifdef __ANDROID__
+    // The launcher applies the same graphics choices to existing and new profiles.
+    if (const char* aa = std::getenv("X3_AA_MODE")) {
+        antialias = std::clamp(std::atoi(aa), 0, 2);
+    }
+    if (const char* af = std::getenv("X3_AF_MODE")) {
+        anisotropic = std::clamp(std::atoi(af), 0, 3);
+    }
+#endif
     if (antialias > 0) {
         renderFlags |= RenderFlag::Antialiasing;
     } else {

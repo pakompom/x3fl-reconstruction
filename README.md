@@ -1,6 +1,6 @@
 # X3 Engine Reconstruction
 
-One C++20 engine runs X3: Terran Conflict, Albion Prelude and Farnham's Legacy on macOS, Linux and Windows. It loads each game's Story programs, missions, scripts and assets from your own installation.
+One C++20 engine runs X3: Terran Conflict, Albion Prelude and Farnham's Legacy on macOS, Linux and Windows. An experimental [Android arm64 port](#android-arm64) adds touch controls for landscape play. It loads each game's Story programs, missions, scripts and assets from your own installation.
 
 It supports CAT/DAT mods and loose file overrides. Terran Conflict and Albion Prelude support is experimental. See [Saves](#saves) before importing a campaign.
 
@@ -103,6 +103,55 @@ On **macOS and Linux**, use `-w` to point to the installation root. For example,
 On **Windows**, start Steam and run `x3_game.exe` (in `build\Release` for Visual Studio). You'll need `steam_api64.dll` (x64) or `steam_api.dll` (x86), plus `SDL3.dll` for dynamic SDL builds.
 
 If Steam launches the original game, see [Valve's setup instructions](https://partner.steamgames.com/doc/sdk/api#SteamAPI_RestartAppIfNecessary) and use the selected game's app ID.
+
+## Android arm64
+
+The experimental APK targets arm64 Android 9+ devices with Vulkan and multitouch. Build on macOS or Linux with Python 3.12+, a JDK (17+), CMake, Ninja, GNU Make, Perl and curl. Set `ANDROID_HOME` to an Android SDK containing platform 35, build-tools 35.0.1 and NDK 28.2.13676358. Set `ANDROID_NDK_HOME` to use another compatible NDK.
+
+```sh
+python3 android/build.py
+```
+
+The first build downloads and cross-compiles dependencies. The script creates and verifies `build/android/x3-arm64.apk`. Keep `build/android/debug.keystore` to sign future updates to the same installation.
+
+Install the APK, tap **Choose folder** and select the parent game folder containing `01.cat` and `01.dat`. Include `addon/` for Albion Prelude and `addon2/` for Farnham's Legacy. The app copies the game data into its own storage. Allow enough space for the second copy.
+
+Alternatively, open the launcher once and use ADB to copy the installation contents directly into `/sdcard/Android/data/org.x3reconstructed.game/files/game/`. ADB can create directories that only the shell can enter. After copying, make the resource directories accessible to the game and reopen the launcher or tap **Check again**.
+
+```sh
+adb shell 'find /sdcard/Android/data/org.x3reconstructed.game/files/game -type d -exec chmod 0755 {} +'
+```
+
+When multiple editions are installed, choose **X3TC**, **X3AP** or **X3FL** before tapping **Play**. The launcher remembers your choice and defaults to the newest installed edition.
+
+Profiles live in `/sdcard/Android/data/org.x3reconstructed.game/files/EgoSoft/`, for example `X3FL/save-reconstructed/`. Back up saves before uninstalling. Android removes the app's files on uninstall.
+
+### Graphics
+
+The launcher defaults to the current Android display resolution, a large HUD, 4× MSAA and 8× anisotropic filtering. The renderer uses the highest supported MSAA level up to the selected value. These preferences apply to all three editions.
+
+In **Graphics**, choose **Native · Small HUD** for sharper, smaller text at one game pixel per display pixel on screens at least 768 pixels tall. **Large HUD** uses a 768-line layout and supports the enlarged FL sidebar. **Reduced** fits the scene within 1920×1080 to save GPU work. Touch controls always render at display resolution.
+
+### Touch controls
+
+Choose **Touch controls** in the launcher to set the button size. In FL, the enlarged sidebar samples the standard flight HUD and directs taps to its original buttons. Disable **Enlarge flight sidebar** if a mod changes their positions.
+
+| Gesture | Action with the default control profile |
+|---|---|
+| Drag the left or right stick | Strafe or steer |
+| Drag from FIRE | Fire while steering |
+| Slide the throttle, then release | Set speed, including reverse below the white line. Tap the square to stop. |
+| Tap or hold the crosshair | Target the nearest enemy or cycle to the next enemy |
+| Tap or hold the missile | Launch or change missile |
+| Tap or hold MAP | Open the sector or galaxy map |
+| Drag from the segmented wheel and release | Execute the highlighted shortcut. Release in the centre to cancel. |
+| Tap UI or FLY | Switch manually between menu and flight controls |
+| Hold UI or FLY | Hide the overlay. Tap SHOW to restore it. |
+| Tap or hold a menu entry | Left or right click |
+| Swipe vertically in menus | Scroll. Hold first to drag instead. |
+| Tap the keyboard icon | Toggle the Android keyboard for text entry |
+
+The arrows, check mark and back arrow navigate menus. Android Back also sends Escape.
 
 ## Saves
 

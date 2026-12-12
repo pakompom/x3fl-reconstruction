@@ -1,6 +1,7 @@
 #include "gpu_resources.hpp"
 
 #include "engine3d/render/scene_buffers.hpp"
+#include "video/touch/draw.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -313,6 +314,12 @@ struct VertexInput {
             add(3, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2, offsetof(Vertex, cornerOffset));
             break;
         }
+        case Layout::Overlay:
+            buffer.pitch = sizeof(video::touch::Vertex);
+            add(0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2, offsetof(video::touch::Vertex, x));
+            add(1, SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4_NORM, offsetof(video::touch::Vertex, r));
+            add(2, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2, offsetof(video::touch::Vertex, u));
+            break;
         case Layout::Quad:
             buffer.pitch = 16;
             add(0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2, 0);
@@ -411,7 +418,7 @@ SDL_GPUGraphicsPipeline* Pipelines::get(PipelineKey key) {
     depth.enable_depth_write =
         depth.enable_depth_test && (key.depth == Depth::Write || key.depth == Depth::Clear);
     depth.compare_op = key.depth == Depth::Clear ? SDL_GPU_COMPAREOP_ALWAYS : SDL_GPU_COMPAREOP_LESS_OR_EQUAL;
-    SDL_GPUColorTargetDescription color{colorFormat};
+    SDL_GPUColorTargetDescription color{key.targetFormat};
     auto& blend = color.blend_state;
     blend.enable_blend = key.blend;
     blend.src_color_blendfactor = factors[unsigned(key.source)];

@@ -1,6 +1,5 @@
 #pragma once
 
-#include "body_store.hpp"
 #include "scene_jobs.hpp"
 #include "system/hash_table.hpp"
 
@@ -11,6 +10,8 @@
 
 namespace x3fl::engine3d {
 
+class BodyStore;
+struct ModelBody;
 class TextureAnimations;
 class QueuedMeshParts;
 struct SceneView;

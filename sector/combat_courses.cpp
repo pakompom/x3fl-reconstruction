@@ -1,4 +1,4 @@
-#include "client/input.hpp"
+#include "engine3d/fixed_math.hpp"
 #include "game/data.hpp"
 #include "sector_world.hpp"
 
@@ -29,7 +29,6 @@ void SectorWorld::updateAttackCourse(SectorObject& ship) {
         int range = engine3d::maxAbs(center);
         int topSpeed = maxSpeed(combat, ship, now_);
         flightState.desiredSpeed = topSpeed;
-        using client::CL_MapClampedInputRange;
         if (flightState.course == Capture) {
             if (range < add(combinedRadii, combinedRadii)) {
                 flightState.desiredSpeed = 0;
@@ -38,8 +37,8 @@ void SectorWorld::updateAttackCourse(SectorObject& ship) {
             }
             steerTowardPosition(data.objects, ship, target->instancePosition, flight.report);
             int lower = std::max(5000, std::min(topSpeed, engine3d::wrappingAbs(target->flight.speed)));
-            flightState.desiredSpeed = CL_MapClampedInputRange(
-                add(combinedRadii, 30000), add(combinedRadii, 100000), lower, topSpeed, range);
+            flightState.desiredSpeed = mapClampedRange(add(combinedRadii, 30000), add(combinedRadii, 100000),
+                                                       lower, topSpeed, range);
         } else if (flightState.course == Attack) {
             steerTowardPosition(data.objects, ship, point, flight.report);
             auto [minRange, maxRange] = combat.equippedLaserRangeLimits(ship);
@@ -55,11 +54,11 @@ void SectorWorld::updateAttackCourse(SectorObject& ship) {
                     }
                     int close = std::min(add(combinedRadii, mean / 4),
                                          add(combinedRadii, wrap(10LL * target->radius)));
-                    flightState.desiredSpeed = CL_MapClampedInputRange(
-                        close, add(combinedRadii, mean / 2), std::max(5000, closeSpeed), topSpeed, range);
+                    flightState.desiredSpeed = mapClampedRange(close, add(combinedRadii, mean / 2),
+                                                               std::max(5000, closeSpeed), topSpeed, range);
                 } else {
-                    flightState.desiredSpeed = CL_MapClampedInputRange(
-                        mean / 4, fixedMul(mean, 45875), std::max(5000, closeSpeed), topSpeed, range);
+                    flightState.desiredSpeed = mapClampedRange(mean / 4, fixedMul(mean, 45875),
+                                                               std::max(5000, closeSpeed), topSpeed, range);
                 }
                 if (targetAlignment > 57015 && sub(now_, ship.courseEarliest) >= 0) {
                     finishCourse(ship, CourseResult::Completed);
@@ -67,7 +66,7 @@ void SectorWorld::updateAttackCourse(SectorObject& ship) {
                 }
             } else if (targetAlignment < -26214 && headingAlignment <= 52427) {
                 flightState.desiredSpeed =
-                    CL_MapClampedInputRange(-65536, -39321, topSpeed / 2, topSpeed, targetAlignment);
+                    mapClampedRange(-65536, -39321, topSpeed / 2, topSpeed, targetAlignment);
             }
         } else {
             auto [minRange, maxRange] = combat.equippedLaserRangeLimits(ship);
@@ -80,15 +79,15 @@ void SectorWorld::updateAttackCourse(SectorObject& ship) {
             }
             if (!distant) {
                 flightState.desiredSpeed =
-                    CL_MapClampedInputRange(add(combinedRadii, 30000), add(combinedRadii, minRange),
-                                            std::max(5000, topSpeed / 4), topSpeed, range);
+                    mapClampedRange(add(combinedRadii, 30000), add(combinedRadii, minRange),
+                                    std::max(5000, topSpeed / 4), topSpeed, range);
                 if (sub(now_, ship.courseEarliest) >= 0) {
                     finishCourse(ship, CourseResult::Completed);
                     return;
                 }
             } else if (targetAlignment < 0) {
                 flightState.desiredSpeed =
-                    CL_MapClampedInputRange(-65536, 0, 5000, std::max(5000, topSpeed), targetAlignment);
+                    mapClampedRange(-65536, 0, 5000, std::max(5000, topSpeed), targetAlignment);
             }
         }
     }
@@ -129,7 +128,6 @@ void SectorWorld::updateEscortCourse(SectorObject& ship) {
         int controlRange = wrap(std::int64_t(stopping) + 2LL * ship.radius);
         int error = sub(range, tolerance);
         bool limitOnApproach = false;
-        using client::CL_MapClampedInputRange;
         if (range > wrap(10LL * tolerance)) {
             int outerRange = wrap(std::int64_t(ship.radius) + 20LL * std::min(topSpeed, ship.radius) +
                                   4LL * leader->radius);
@@ -140,31 +138,31 @@ void SectorWorld::updateEscortCourse(SectorObject& ship) {
                 steerTowardPositionXY(ship, slot, flight.report);
                 int maximum = std::min(topSpeed, wrap(13LL * std::max(5000, leaderSpeed)) / 10);
                 flightState.desiredSpeed =
-                    CL_MapClampedInputRange(0, controlRange, wrap(101LL * leaderSpeed) / 100, maximum, error);
+                    mapClampedRange(0, controlRange, wrap(101LL * leaderSpeed) / 100, maximum, error);
             } else {
                 steerTowardPosition(data.objects, ship, slot, flight.report);
                 flightState.desiredSpeed =
-                    CL_MapClampedInputRange(0, controlRange, wrap(9LL * leaderSpeed) / 10, topSpeed, error);
+                    mapClampedRange(0, controlRange, wrap(9LL * leaderSpeed) / 10, topSpeed, error);
                 limitOnApproach = true;
             }
         } else if (alignment > 58981) {
             steerTowardPositionXY(ship, slot + scale(ourFace, wrap(20LL * ship.radius)), flight.report);
             int outerSpeed = wrap(std::int64_t(toward >= 0 ? 12 : 8) * leaderSpeed) / 10;
             flightState.desiredSpeed =
-                CL_MapClampedInputRange(tolerance, wrap(6LL * tolerance), leaderSpeed, outerSpeed, range);
+                mapClampedRange(tolerance, wrap(6LL * tolerance), leaderSpeed, outerSpeed, range);
         } else {
             int speedByHeading =
-                alignment < 0 ? CL_MapClampedInputRange(0, kFixedOne, leaderSpeed, 5000, sub(0, alignment))
-                              : CL_MapClampedInputRange(0, kFixedOne, leaderSpeed,
-                                                        wrap(15LL * leaderSpeed) / 10, alignment);
+                alignment < 0
+                    ? mapClampedRange(0, kFixedOne, leaderSpeed, 5000, sub(0, alignment))
+                    : mapClampedRange(0, kFixedOne, leaderSpeed, wrap(15LL * leaderSpeed) / 10, alignment);
             steerTowardPosition(data.objects, ship, slot, flight.report);
-            flightState.desiredSpeed = CL_MapClampedInputRange(0, controlRange, wrap(9LL * leaderSpeed) / 10,
-                                                               std::max(5000, speedByHeading), error);
+            flightState.desiredSpeed = mapClampedRange(0, controlRange, wrap(9LL * leaderSpeed) / 10,
+                                                       std::max(5000, speedByHeading), error);
             limitOnApproach = true;
         }
         if (limitOnApproach && flightState.desiredSpeed > 15000) {
             flightState.desiredSpeed =
-                CL_MapClampedInputRange(0, kFixedOne, flightState.desiredSpeed, 15000, sub(0, alongLeader));
+                mapClampedRange(0, kFixedOne, flightState.desiredSpeed, 15000, sub(0, alongLeader));
         }
         flightState.desiredSpeed = std::min(flightState.desiredSpeed, topSpeed);
     }
@@ -182,8 +180,7 @@ void SectorWorld::updateDefensiveCourse(SectorObject& ship) {
             if (threat && threat->parent != ship.parent) {
                 threat = nullptr;
             }
-            int hold =
-                client::CL_MapClampedInputRange(0, 100, 1000, 10000, sub(100, ship.courseParameters.y));
+            int hold = mapClampedRange(0, 100, 1000, 10000, sub(100, ship.courseParameters.y));
             hold = fixedMul(hold, add(kFixedOne, scaledRandom(19660)));
             ship.courseEarliest = add(now_, hold);
             int range = std::max(wrap(5LL * ship.radius), mulDiv(top, hold, 1000));
@@ -262,13 +259,11 @@ void SectorWorld::updateCollectCourse(SectorObject& ship) {
         int accel = acceleration(data.objects, ship);
         int braking = accel ? mulDiv(topSpeed, topSpeed, accel) : 0;
         steerTowardPosition(data.objects, ship, goal, flight.report);
-        int speed =
-            client::CL_MapClampedInputRange(add(radius, 30000), wrap(std::int64_t(radius) + 30000 + braking),
-                                            std::min(5000, topSpeed), topSpeed, range);
+        int speed = mapClampedRange(add(radius, 30000), wrap(std::int64_t(radius) + 30000 + braking),
+                                    std::min(5000, topSpeed), topSpeed, range);
         int facing =
             dot(normalize(goal - ship.instancePosition), engine3d::forwardAxis(flightOrientation(ship)));
-        ship.flight.desiredSpeed =
-            client::CL_MapClampedInputRange(45875, kFixedOne, std::min(5000, speed), speed, facing);
+        ship.flight.desiredSpeed = mapClampedRange(45875, kFixedOne, std::min(5000, speed), speed, facing);
     }
     if (ship.courseHasTimeout && sub(now_, ship.courseTimeout) >= 0) {
         finishCourse(ship, CourseResult::TimedOut);

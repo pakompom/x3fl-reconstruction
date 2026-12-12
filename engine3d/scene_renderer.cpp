@@ -1,3 +1,4 @@
+#include "body_store.hpp"
 #include "render_material.hpp"
 #include "render_visibility.hpp"
 #include "renderer.hpp"

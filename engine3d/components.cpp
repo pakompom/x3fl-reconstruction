@@ -1,5 +1,5 @@
 #include "body_store.hpp"
-#include "client/client_state.hpp"
+#include "client/exit.hpp"
 #include "table_scenes.hpp"
 
 #include <algorithm>

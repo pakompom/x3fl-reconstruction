@@ -1,6 +1,6 @@
 #pragma once
 
-#include "story/runtime.hpp"
+#include "story/native_result.hpp"
 
 #include <filesystem>
 #include <initializer_list>

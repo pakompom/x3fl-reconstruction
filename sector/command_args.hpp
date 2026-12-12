@@ -1,6 +1,7 @@
 #pragma once
 
 #include "native_commands.hpp"
+#include "story/runtime.hpp"
 
 namespace x3fl::sector::detail {
 using engine3d::Vec3;

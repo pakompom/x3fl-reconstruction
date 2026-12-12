@@ -52,16 +52,16 @@ int advance(int now, int& previous) {
 }
 }
 
-GameClock::GameClock(save::ClockState& clock)
 #ifdef _WIN32
-    : GameClock(clock, ClockPlatform::WindowsPerformanceCounter, performanceCounter, performanceFrequency()){}
-#else
-    : GameClock(clock, ClockPlatform::LinuxRealtime, realtimeMilliseconds, 1000) {
+GameClock::GameClock(ClockState& clock)
+    : GameClock(clock, ClockPlatform::WindowsPerformanceCounter, performanceCounter, performanceFrequency()) {
 }
+#else
+GameClock::GameClock(ClockState& clock)
+    : GameClock(clock, ClockPlatform::LinuxRealtime, realtimeMilliseconds, 1000) {}
 #endif
 
-      GameClock::GameClock(save::ClockState & clock, ClockPlatform platform, Counter counter,
-                           std::int64_t frequency)
+GameClock::GameClock(ClockState& clock, ClockPlatform platform, Counter counter, std::int64_t frequency)
     : state_(clock), platform_(platform), counter_(std::move(counter)), divisor_(frequency / 1000) {
     if (!counter_ || divisor_ < 1) {
         throw std::invalid_argument("game clock requires a millisecond counter");

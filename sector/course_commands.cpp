@@ -1,5 +1,5 @@
-#include "client/input.hpp"
 #include "command_args.hpp"
+#include "engine3d/fixed_math.hpp"
 #include "game/data.hpp"
 #include "sector_world.hpp"
 #include "story/native_commands.hpp"
@@ -331,11 +331,8 @@ SectorWorld::dispatchCourse(std::uint16_t commandId, std::span<const story::Valu
         int pitch = signedTurn(desired.beta);
         Basis aim;
         Basis relative;
-        fromEuler(
-            aim,
-            {client::CL_MapClampedInputRange(0, 32768, yaw, -yaw, std::abs(signedTurn(mounted.beta))),
-             client::CL_MapClampedInputRange(0, 32768, pitch, -pitch, std::abs(signedTurn(mounted.alpha))),
-             0});
+        fromEuler(aim, {mapClampedRange(0, 32768, yaw, -yaw, std::abs(signedTurn(mounted.beta))),
+                        mapClampedRange(0, 32768, pitch, -pitch, std::abs(signedTurn(mounted.alpha))), 0});
         multiplyTransposed(aim, mounting, relative);
         auto e = toEuler(relative);
         s.coursePosition = {signedTurn(e.alpha), signedTurn(e.beta), signedTurn(e.gamma)};

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "presentation/cockpit_state.hpp"
+#include "sector_state.hpp"
 
 namespace x3fl::save {
 

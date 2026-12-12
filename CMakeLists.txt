@@ -104,7 +104,6 @@ add_library(x3fl STATIC
     save/sector_state.cpp
     save/story_state.cpp
     save/stream.cpp
-    save/timers.cpp
     sector/actor_commands.cpp
     sector/beam.cpp
     sector/collision.cpp
@@ -165,6 +164,7 @@ add_library(x3fl STATIC
     system/platform_config.cpp
     system/random.cpp
     system/settings.cpp
+    system/timers.cpp
     text/xml.cpp
     text/text_database.cpp
     types/ego_writer.cpp

@@ -2,8 +2,8 @@
 
 #include "engine3d/texture_animations.hpp"
 #include "fonts.hpp"
-#include "movie/movie_system.hpp"
-#include "presentation/instrument_bodies.hpp"
+#include "movie/video_surface.hpp"
+#include "presentation/hud_textures.hpp"
 
 #include <algorithm>
 #include <map>

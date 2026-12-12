@@ -2,7 +2,9 @@
 
 #include "cockpit_state.hpp"
 #include "engine3d/fixed_math.hpp"
-#include "icon_types.hpp"
+#include "hud_textures.hpp"
+
+#include <functional>
 
 namespace x3fl::engine3d {
 class SceneGraph;
@@ -11,11 +13,6 @@ struct JobScene;
 }
 
 namespace x3fl::presentation {
-
-struct TextureSize {
-    Word width{};
-    Word height{};
-};
 
 // The cockpit owns instrument bodies. Lower-level scene calls address the same
 // B3D instances and scenes that are referenced by the B3D and INS save sections.
@@ -49,16 +46,6 @@ public:
 private:
     engine3d::SceneGraph& graph_;
     engine3d::TableScenes& cuts_;
-};
-
-class HudTextures {
-public:
-    virtual ~HudTextures() = default;
-    virtual std::optional<TextureSize> openBitmap(Word texture) = 0;
-    virtual void fill(Word texture, Word x, Word y, Word width, Word height, std::uint32_t rgb) = 0;
-    virtual void textBlock(Word texture, std::string_view, Word font, Word x, Word y, Word width,
-                           std::uint32_t rgb, Word flags) = 0;
-    virtual void pixel(Word texture, Word x, Word y, std::uint32_t rgb) = 0;
 };
 
 class InstrumentBodies {

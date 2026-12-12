@@ -1,3 +1,4 @@
+#include "body_store.hpp"
 #include "collision.hpp"
 #include "scene_graph.hpp"
 

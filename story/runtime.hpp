@@ -1,15 +1,20 @@
 #pragma once
 
 #include "execution.hpp"
+#include "native_result.hpp"
 #include "program.hpp"
-#include "save/story_state.hpp"
 #include "system/hash_table.hpp"
-#include "value.hpp"
 
 #include <forward_list>
+#include <functional>
 #include <list>
 #include <memory>
 #include <optional>
+#include <variant>
+
+namespace x3fl::save {
+struct StoryState;
+}
 
 namespace x3fl::story {
 
@@ -319,14 +324,12 @@ public:
     void visitEntries(std::size_t limit, const std::function<void(const Value&, const Value&)>& visit) const;
 };
 
-std::int32_t inlineWord(const Value& value);
 void negateValue(Value& value);
 void invertValue(Value& value);
 void reportValueError(std::string_view format, std::initializer_list<const Value*> operands = {});
 bool compareIntegers(Opcode, std::int32_t left, std::int32_t right);
 std::optional<Value> binaryValue(const Program&, Opcode, const Value& left, const Value& right);
 bool truth(const Value& value);
-std::optional<std::string_view> stringValue(const Program& program, const Value& value);
 bool equal(const Program& program, const Value& left, const Value& right);
 Value readIndex(const Program& program, const Value& container, const Value& key);
 void replaceWithIndexedValue(const Program& program, const Value& container, Value& key);
@@ -335,12 +338,6 @@ void writeIndex(const Program& program, Value& container, const Value& key, cons
 void moveIndex(const Program& program, Value& container, const Value& key, Value& value);
 
 enum class TaskState { Ready, WaitingForNative, StoppedByNative, Returned, Aborted, Unrecovered };
-enum class NativeAction { Return, Wait, Stop };
-
-struct NativeResult {
-    NativeAction action;
-    Value value = std::int32_t{0};
-};
 
 using TaskId = std::int32_t;
 using Completion = std::function<void(TaskState, const Value&)>;

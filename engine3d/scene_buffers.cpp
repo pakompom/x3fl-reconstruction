@@ -1,5 +1,6 @@
 #include "scene_buffers.hpp"
 
+#include "body_store.hpp"
 #include "texture_animations.hpp"
 
 #include <algorithm>

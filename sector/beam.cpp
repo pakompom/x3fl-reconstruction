@@ -1,4 +1,4 @@
-#include "client/input.hpp"
+#include "engine3d/fixed_math.hpp"
 #include "engine3d/scene_graph.hpp"
 #include "weapons.hpp"
 
@@ -46,9 +46,9 @@ void SectorWeapons::positionBeam(SectorObject& bullet, int now) {
     int left = sub(bullet.bulletExpires, now);
     int fade = type.lifetime / 4;
     if (age < fade) {
-        bullet.alphaOverride = client::CL_MapClampedInputRange(0, fade, 16, 255, age);
+        bullet.alphaOverride = mapClampedRange(0, fade, 16, 255, age);
     } else if (left < fade) {
-        bullet.alphaOverride = client::CL_MapClampedInputRange(0, fade, 1, 255, left);
+        bullet.alphaOverride = mapClampedRange(0, fade, 1, 255, left);
     } else {
         bullet.alphaOverride = 255;
     }

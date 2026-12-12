@@ -1,6 +1,6 @@
 #pragma once
 
-#include "runtime.hpp"
+#include "native_result.hpp"
 
 #include <bit>
 #include <cstdint>

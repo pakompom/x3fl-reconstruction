@@ -3,6 +3,7 @@
 #include "audio/media_reply.hpp"
 #include "movie_flags.hpp"
 #include "save/sections.hpp"
+#include "video_surface.hpp"
 #include "voices.hpp"
 
 #include <functional>
@@ -13,17 +14,6 @@
 namespace x3fl::movie {
 
 enum class UpdateResult { Failed, Running, Finished };
-
-enum class PixelFormat { Rgb24, Bgr24, Rgba32, Bgra32 };
-
-struct VideoSurface {
-    int width{};
-    int height{};
-    int rowBytes{};
-    PixelFormat format{};
-    std::span<std::uint8_t> pixels;
-    std::function<void()> upload;
-};
 
 class MovieStream {
 public:

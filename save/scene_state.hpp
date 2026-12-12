@@ -1,11 +1,13 @@
 #pragma once
 
 #include "engine3d/resource_catalog.hpp"
-#include "sector_state.hpp"
+#include "scene_refs.hpp"
+#include "stream.hpp"
 
 #include <optional>
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 namespace x3fl::save {
 

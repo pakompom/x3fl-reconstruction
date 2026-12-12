@@ -1,7 +1,7 @@
 #include "loading_screen.hpp"
 
-#include "client_state.hpp"
 #include "engine3d/fixed_math.hpp"
+#include "exit.hpp"
 #include "game/profile.hpp"
 #include "system/ascii.hpp"
 
@@ -199,7 +199,7 @@ void LoadingScreen::P_ClearScreen() {
 }
 
 // Linux 0x0805e670 | Windows 0x004b3410
-void AdaptiveDetail::P_AdjustDetailForFrameRate(system::SystemState& system, const save::ClockState& time) {
+void AdaptiveDetail::P_AdjustDetailForFrameRate(system::SystemState& system, const system::ClockState& time) {
     double step =
         time.timeScale > 65536 ? engine3d::fixedDiv(time.frameDeltaMs, time.timeScale) : time.frameDeltaMs;
     smoothed_ = samples_ ? (step + smoothed_) * 0.5 : step;

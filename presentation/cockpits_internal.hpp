@@ -2,6 +2,7 @@
 #include "client/game.hpp"
 #include "cockpits.hpp"
 #include "galaxy_map.hpp"
+#include "icon_types.hpp"
 #include "targeting.hpp"
 
 namespace x3fl::presentation {

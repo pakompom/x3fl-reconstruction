@@ -93,6 +93,28 @@ void detail::fixedQuotientOverflow() {
     throw std::overflow_error("fixed-point IDIV quotient overflow");
 }
 
+// CL_MapClampedInputRange. Linux 0x08059960, 0x0804ebb6 | Windows 0x00419fc0
+Word mapClampedRange(Word inputMin, Word inputMax, Word outputMin, Word outputMax, Word input) {
+    const Word outputMid = add(outputMin, outputMax) / 2;
+    if (inputMin == inputMax) {
+        return outputMid;
+    }
+    if (input <= inputMin) {
+        return outputMin;
+    }
+    if (input >= inputMax) {
+        return outputMax;
+    }
+    const Word width = sub(inputMax, inputMin);
+    const Word height = sub(outputMax, outputMin);
+    const Word sum = add(inputMin, inputMax);
+    // ORIGINAL_BEHAVIOR: Small ranges retain a half-step of precision when the endpoints sum to an odd number.
+    if (input < 65536 && width < 65536) {
+        return add(outputMid, mulDiv(height, sub(add(input, input), sum), add(width, width)));
+    }
+    return add(outputMid, mulDiv(height, sub(input, sum / 2), width));
+}
+
 namespace {
 Vec3 column(const Basis& basis, int j) {
     return {basis.rows[0][j], basis.rows[1][j], basis.rows[2][j]};

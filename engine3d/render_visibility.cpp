@@ -1,5 +1,6 @@
 #include "render_visibility.hpp"
 
+#include "body_store.hpp"
 #include "system/settings_flags.hpp"
 
 #include <cmath>

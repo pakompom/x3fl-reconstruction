@@ -1,5 +1,5 @@
-#include "client/input.hpp"
 #include "cockpits_internal.hpp"
+#include "engine3d/fixed_math.hpp"
 #include "engine3d/projection.hpp"
 #include "engine3d/scene_flags.hpp"
 #include "sector/object_subtypes.hpp"
@@ -248,7 +248,7 @@ void Cockpits::Impl::updateHud(Cockpit& cockpit) {
     if (cockpit.viewMode & 1) {
         int phase = 0;
         if (cockpit.trackingMode == TrackingMode::Acquiring) {
-            phase = 2 * client::CL_MapClampedInputRange(0, 333, 0, 4, sub(now, cockpit.trackingStartedAt));
+            phase = 2 * mapClampedRange(0, 333, 0, 4, sub(now, cockpit.trackingStartedAt));
         } else if (cockpit.trackingMode == TrackingMode::SearchCursor ||
                    cockpit.trackingMode == TrackingMode::SearchEnemy) {
             cockpit.targetOverlay.lockAnimationTime =

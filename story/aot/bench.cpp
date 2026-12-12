@@ -1,5 +1,6 @@
 #include "game/profile.hpp"
 #include "input.hpp"
+#include "save/story_state.hpp"
 #include "story/collection_commands.hpp"
 #include "story/math_commands.hpp"
 #include "story/native_commands.hpp"

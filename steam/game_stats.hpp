@@ -1,9 +1,5 @@
 #pragma once
 
-#include "story/runtime.hpp"
-
-#include <filesystem>
-#include <functional>
 #include <memory>
 
 namespace x3fl::client {

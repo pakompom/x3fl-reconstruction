@@ -59,7 +59,6 @@ enum FlightAction : int {
     ViewFromSouthwest = 724,
 };
 
-int CL_MapClampedInputRange(int inputMin, int inputMax, int outputMin, int outputMax, int input);
 int CL_GetControlAxisIndex(int control);
 
 struct ControlMatrix {

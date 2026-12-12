@@ -68,13 +68,4 @@ private:
     system::HashTable<ReplyContext*> byObject_;
 };
 
-struct LeaveGame {
-    std::int16_t reason;
-    std::string context;
-};
-
-[[noreturn]] inline void P_Leave(int reason, std::string context = {}) {
-    throw LeaveGame{static_cast<std::int16_t>(reason), std::move(context)};
-}
-
 } // namespace x3fl::client

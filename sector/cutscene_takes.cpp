@@ -4,6 +4,7 @@
 #include "command_args.hpp"
 #include "engine3d/scene_flags.hpp"
 #include "game/data.hpp"
+#include "save/sector_state.hpp"
 #include "sector_world.hpp"
 #include "story/native_commands.hpp"
 #include "types/type_queries.hpp"

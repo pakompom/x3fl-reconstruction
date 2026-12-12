@@ -1,6 +1,5 @@
 #include "math_commands.hpp"
 
-#include "client/input.hpp"
 #include "engine3d/fixed_math.hpp"
 #include "native_commands.hpp"
 
@@ -230,7 +229,7 @@ std::optional<NativeResult> dispatchMathCommand(std::uint16_t command, std::span
     auto xyz = [&](std::size_t i) { return Vec3{n(i), n(i + 1), n(i + 2)}; };
     switch (command) {
     case SE_LinFunc:
-        return nativeReturn(client::CL_MapClampedInputRange(n(0), n(1), n(2), n(3), n(4)));
+        return nativeReturn(mapClampedRange(n(0), n(1), n(2), n(3), n(4)));
     case SE_SmoothInterpolate:
         return nativeReturn(sigmoid(n(0), n(1), n(2), n(3), n(4)));
     case SE_LogFunc:
@@ -239,7 +238,7 @@ std::optional<NativeResult> dispatchMathCommand(std::uint16_t command, std::span
 
     case SE_LinFuncSum: {
         // SB_SumLinearInterpolation. Linux 0x080aa900 | Windows 0x004c3470
-        auto line = [&](Int x) { return client::CL_MapClampedInputRange(n(0), n(1), n(2), n(3), x); };
+        auto line = [&](Int x) { return mapClampedRange(n(0), n(1), n(2), n(3), x); };
         const auto count = add(sub(n(5), n(4)), 1);
         return nativeReturn(wrap(std::int64_t(add(line(n(4)), line(n(5)))) * count) / 2);
     }

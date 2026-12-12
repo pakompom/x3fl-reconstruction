@@ -1,6 +1,7 @@
 #pragma once
 
 #include "scene_state.hpp"
+#include "sector_state.hpp"
 
 #include <unordered_map>
 

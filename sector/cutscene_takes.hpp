@@ -1,9 +1,17 @@
 #pragma once
 
 #include "engine3d/scene_jobs.hpp"
-#include "save/sector_state.hpp"
-#include "story/runtime.hpp"
+#include "story/native_result.hpp"
 #include "system/hash_table.hpp"
+
+#include <functional>
+#include <optional>
+#include <span>
+#include <vector>
+
+namespace x3fl::save {
+struct CutsceneTake;
+}
 
 namespace x3fl::sector {
 

@@ -1,23 +1,15 @@
 #pragma once
 
-#include "stream.hpp"
+#include "game_clock.hpp"
+#include "random.hpp"
 
+#include <cstddef>
 #include <cstdint>
 #include <list>
 #include <map>
 #include <span>
 
-namespace x3fl::save {
-
-struct ClockState {
-    std::int32_t frameDeltaMs{};
-    std::int32_t gameTimeMs{};
-    std::int32_t realTimeMs{};
-    std::int32_t timeScale{65536};
-    std::int32_t warpMultiplier{65536};
-    // ORIGINAL_BEHAVIOR: The last timer update's scale survives Story location changes.
-    std::int32_t previousScale{65536};
-};
+namespace x3fl::system {
 
 struct Delay {
     std::int32_t deadline{};
@@ -63,8 +55,6 @@ public:
     virtual void returnToTask(std::int32_t task, std::int32_t value) = 0;
 };
 
-enum class RandomABI { LinuxCRT, WindowsCRT };
-
 class Timers {
 public:
     Timers(ClockState& clock, TimerHost& host, RandomABI abi);
@@ -79,9 +69,18 @@ public:
     void update();
     int random(int exclusiveMaximum); // X_LongRandom shares the CRT stream with the story engine.
     void dispatch(int engine, int task, TimerCommand command, std::span<const std::int32_t> args);
-    void writeScheduled(Writer& out) const;
     void transferScheduledTo(Timers& destination);
-    bool readScheduled(Reader& in, std::int32_t highestNativeGroup);
+    bool restoreScheduled(Delay delay);
+
+    std::size_t scheduledCount() const {
+        return scheduled_.size();
+    }
+
+    void forEachScheduled(auto&& visit) const {
+        for (const Delay& delay : scheduled_) {
+            visit(delay);
+        }
+    }
 
 private:
     struct Entry;
@@ -110,4 +109,4 @@ private:
     std::uint64_t nextOrder_{};
 };
 
-} // namespace x3fl::save
+} // namespace x3fl::system

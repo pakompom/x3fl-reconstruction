@@ -11,8 +11,10 @@
 #include "presentation/cockpits.hpp"
 #include "recording/recorder.hpp"
 #include "save/live_slots.hpp"
+#include "sector/galaxy.hpp"
 #include "sector/sector_world.hpp"
 #include "story/game_natives.hpp"
+#include "system/timers.hpp"
 #include "text/text_database.hpp"
 #include "video/texture_canvas.hpp"
 
@@ -26,7 +28,7 @@ struct ClientServices {
     std::function<void(std::string_view)> report;
 };
 
-class Game : public save::TimerServices {
+class Game : public system::TimerServices {
 public:
     Game(GameData& data, system::SystemState& settings, video::Display& video,
          const std::filesystem::path& user, audio::ChannelOutput& audio, audio::SoundSettings soundSettings,
@@ -95,7 +97,7 @@ public:
     const std::filesystem::path directory;
 
     ClientState state;
-    save::ClockState time;
+    system::ClockState time;
     system::GameClock clock;
     text::TextDatabase texts;
     story::Diagnostics diagnostics;

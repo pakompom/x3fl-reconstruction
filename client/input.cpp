@@ -10,28 +10,6 @@ using engine3d::add;
 using engine3d::mulDiv;
 using engine3d::sub;
 
-// Linux 0x08059960, 0x0804ebb6 | Windows 0x00419fc0
-int CL_MapClampedInputRange(int inputMin, int inputMax, int outputMin, int outputMax, int input) {
-    const int outputMid = add(outputMin, outputMax) / 2;
-    if (inputMin == inputMax) {
-        return outputMid;
-    }
-    if (input <= inputMin) {
-        return outputMin;
-    }
-    if (input >= inputMax) {
-        return outputMax;
-    }
-    const int width = sub(inputMax, inputMin);
-    const int height = sub(outputMax, outputMin);
-    const int sum = add(inputMin, inputMax);
-    // ORIGINAL_BEHAVIOR: Small ranges retain a half-step of precision when the endpoints sum to an odd number.
-    if (input < 65536 && width < 65536) {
-        return add(outputMid, mulDiv(height, sub(add(input, input), sum), add(width, width)));
-    }
-    return add(outputMid, mulDiv(height, sub(input, sum / 2), width));
-}
-
 // Linux 0x0805cf30 | Windows 0x004d2950
 int CL_GetControlAxisIndex(int control) {
     if (control >= 256 && control < 264) {

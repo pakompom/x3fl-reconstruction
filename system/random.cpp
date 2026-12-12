@@ -2,7 +2,7 @@
 
 namespace x3fl::system {
 
-GameRandom::GameRandom(save::RandomABI abi) : abi_(abi) {
+GameRandom::GameRandom(RandomABI abi) : abi_(abi) {
     seed(1);
 }
 
@@ -12,7 +12,7 @@ void GameRandom::X_SeedRandom(std::int16_t value) {
 }
 
 void GameRandom::seed(std::uint32_t value) {
-    if (abi_ == save::RandomABI::WindowsCRT) {
+    if (abi_ == RandomABI::WindowsCRT) {
         windowsState_ = value;
         return;
     }
@@ -33,7 +33,7 @@ void GameRandom::seed(std::uint32_t value) {
 }
 
 int GameRandom::nextCRand() {
-    if (abi_ == save::RandomABI::WindowsCRT) {
+    if (abi_ == RandomABI::WindowsCRT) {
         windowsState_ = windowsState_ * 214013u + 2531011u;
         return (windowsState_ >> 16) & 32767;
     }
@@ -49,7 +49,7 @@ int GameRandom::nextCRand() {
 
 // Linux 0x080ca370 | Windows 0x00510820
 int GameRandom::X_ScaleRandomInteger(int maximum) {
-    const int divisor = abi_ == save::RandomABI::WindowsCRT ? 32767 : 2147483647;
+    const int divisor = abi_ == RandomABI::WindowsCRT ? 32767 : 2147483647;
     return static_cast<int>(std::int64_t(maximum) * nextCRand() / divisor);
 }
 
@@ -60,7 +60,7 @@ int GameRandom::X_LongRandom(int exclusiveMaximum) {
         return 0;
     }
     auto draw = nextCRand();
-    if (abi_ == save::RandomABI::WindowsCRT) {
+    if (abi_ == RandomABI::WindowsCRT) {
         return static_cast<int>(std::int64_t(draw) * exclusiveMaximum / 32768);
     }
     return draw % exclusiveMaximum;

@@ -1,3 +1,4 @@
+#include "body_store.hpp"
 #include "render_definitions.hpp"
 #include "scene_graph.hpp"
 #include "texture_animations.hpp"

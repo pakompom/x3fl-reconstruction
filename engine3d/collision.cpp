@@ -1,5 +1,6 @@
 #include "collision.hpp"
 
+#include "body_store.hpp"
 #include "scene_graph.hpp"
 
 #include <algorithm>

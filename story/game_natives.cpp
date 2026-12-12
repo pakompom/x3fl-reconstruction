@@ -1,8 +1,13 @@
 #include "game_natives.hpp"
 
+#include "asset_commands.hpp"
 #include "collection_commands.hpp"
+#include "file_commands.hpp"
 #include "math_commands.hpp"
 #include "native_commands.hpp"
+#include "regexp.hpp"
+#include "sector/galaxy.hpp"
+#include "sector/native_commands.hpp"
 #include "string_commands.hpp"
 
 #include <algorithm>
@@ -11,8 +16,8 @@
 namespace x3fl::story {
 namespace {
 
-unsigned timerOperands(save::TimerCommand command, std::size_t count) {
-    using enum save::TimerCommand;
+unsigned timerOperands(system::TimerCommand command, std::size_t count) {
+    using enum system::TimerCommand;
     switch (command) {
     case Delay:
         return count == 2 ? 2 : 1;
@@ -37,15 +42,17 @@ unsigned timerOperands(save::TimerCommand command, std::size_t count) {
 // Group registration in CL_GameMain. Linux 0x08052fd0 | Windows 0x00476c60
 GameNatives::GameNatives(Runtime& runtime, const vfs::AssetStore& assets, text::TextDatabase& texts,
                          sector::GalaxyRoutes& routes, sector::SectorNativeCommands& sectorCommands,
-                         save::ClockState& clock, save::TimerServices& timerServices, save::RandomABI abi,
-                         NativeDispatch remaining, std::optional<std::filesystem::path> userDirectory)
+                         system::ClockState& clock, system::TimerServices& timerServices,
+                         system::RandomABI abi, NativeDispatch remaining,
+                         std::optional<std::filesystem::path> userDirectory)
     : GameNatives(runtime, assets, texts, routes, &sectorCommands, clock, timerServices, abi,
                   std::move(remaining), std::move(userDirectory)) {}
 
 GameNatives::GameNatives(Runtime& runtime, const vfs::AssetStore& assets, text::TextDatabase& texts,
                          sector::GalaxyRoutes& routes, sector::SectorNativeCommands* sectorCommands,
-                         save::ClockState& clock, save::TimerServices& timerServices, save::RandomABI abi,
-                         NativeDispatch remaining, std::optional<std::filesystem::path> userDirectory)
+                         system::ClockState& clock, system::TimerServices& timerServices,
+                         system::RandomABI abi, NativeDispatch remaining,
+                         std::optional<std::filesystem::path> userDirectory)
     : runtime_(runtime), assets_(assets), texts_(texts), routes_(routes), sector_(sectorCommands),
       clock_(clock), timerServices_(timerServices), remaining_(std::move(remaining)),
       userDirectory_(std::move(userDirectory)), timers_(clock, *this, abi) {
@@ -158,7 +165,7 @@ std::optional<NativeResult> GameNatives::dispatchTimer(std::uint16_t command, st
     if (!task) {
         throw std::logic_error("TI native called without an active story task");
     }
-    const auto op = static_cast<save::TimerCommand>(command);
+    const auto op = static_cast<system::TimerCommand>(command);
     std::array<std::int32_t, 3> words{};
     auto count = std::min(words.size(), args.size());
     for (std::size_t i = 0; i < std::min<std::size_t>(count, timerOperands(op, args.size())); ++i) {

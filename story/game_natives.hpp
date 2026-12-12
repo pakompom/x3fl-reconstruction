@@ -1,27 +1,31 @@
 #pragma once
 
-#include "asset_commands.hpp"
 #include "diagnostics.hpp"
-#include "file_commands.hpp"
-#include "regexp.hpp"
-#include "save/timers.hpp"
-#include "sector/galaxy.hpp"
-#include "sector/native_commands.hpp"
 #include "signatures.hpp"
+#include "system/timers.hpp"
+
+namespace x3fl::sector {
+class GalaxyRoutes;
+struct SectorNativeCommands;
+}
+
+namespace x3fl::text {
+class TextDatabase;
+}
 
 namespace x3fl::story {
 
 // The runtime and game systems outlive this binding. Use the same timer queue for
 // frame updates and the TIME save section. The fallback owns the remaining groups.
-class GameNatives final : private save::TimerHost {
+class GameNatives final : private system::TimerHost {
 public:
     GameNatives(Runtime& runtime, const vfs::AssetStore& assets, text::TextDatabase& texts,
                 sector::GalaxyRoutes& routes, sector::SectorNativeCommands& sectorCommands,
-                save::ClockState& clock, save::TimerServices& timerServices, save::RandomABI abi,
+                system::ClockState& clock, system::TimerServices& timerServices, system::RandomABI abi,
                 NativeDispatch remaining, std::optional<std::filesystem::path> userDirectory = {});
     GameNatives(Runtime& runtime, const vfs::AssetStore& assets, text::TextDatabase& texts,
                 sector::GalaxyRoutes& routes, sector::SectorNativeCommands* sectorCommands,
-                save::ClockState& clock, save::TimerServices& timerServices, save::RandomABI abi,
+                system::ClockState& clock, system::TimerServices& timerServices, system::RandomABI abi,
                 NativeDispatch remaining, std::optional<std::filesystem::path> userDirectory = {});
     GameNatives(const GameNatives&) = delete;
     ~GameNatives();
@@ -37,7 +41,7 @@ public:
 
     NativeResult operator()(std::uint16_t group, std::uint16_t command, std::span<Value> args);
 
-    save::Timers& timers() {
+    system::Timers& timers() {
         return timers_;
     }
 
@@ -81,12 +85,12 @@ private:
     text::TextDatabase& texts_;
     sector::GalaxyRoutes& routes_;
     sector::SectorNativeCommands* sector_;
-    save::ClockState& clock_;
-    save::TimerServices& timerServices_;
+    system::ClockState& clock_;
+    system::TimerServices& timerServices_;
     NativeDispatch remaining_;
     std::optional<std::filesystem::path> userDirectory_;
     TimerCall* pending_ = nullptr;
-    save::Timers timers_;
+    system::Timers timers_;
     Diagnostics localDiagnostics_;
     Diagnostics* diagnostics_ = &localDiagnostics_;
     NativeDispatch dispatch_{std::ref(*this)};

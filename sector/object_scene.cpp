@@ -1,3 +1,5 @@
+#include "object_scene.hpp"
+
 #include "audio/scene_sound.hpp"
 #include "engine3d/collision.hpp"
 #include "engine3d/scene_flags.hpp"

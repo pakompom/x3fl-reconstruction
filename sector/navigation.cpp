@@ -1,4 +1,4 @@
-#include "client/input.hpp"
+#include "engine3d/fixed_math.hpp"
 #include "game/data.hpp"
 #include "game/profile.hpp"
 #include "object_subtypes.hpp"
@@ -631,23 +631,21 @@ void SectorWorld::updateAvoidCourse(SectorObject& ship) {
     } else {
         steerTowardPosition(data.objects, ship, ship.coursePosition, flight.report);
     }
-    using client::CL_MapClampedInputRange;
     if (!evasive && speedLimit != -1) {
         flightState.desiredSpeed = std::max(5000, std::min(speedLimit, top));
     } else if (evasive && !big) {
-        flightState.desiredSpeed = CL_MapClampedInputRange(inside ? 0 : 32768, 58982,
-                                                           std::max(5000, flightState.speed), top, facing);
+        flightState.desiredSpeed =
+            mapClampedRange(inside ? 0 : 32768, 58982, std::max(5000, flightState.speed), top, facing);
         if (inside) {
             flightState.rotationAcceleration = kFixedOne;
         } else if (facing > 58982) {
             flightState.rotationAcceleration = 32768;
         }
     } else if (inside) {
-        flightState.desiredSpeed = CL_MapClampedInputRange(26214, 58982, 0, top, facing);
+        flightState.desiredSpeed = mapClampedRange(26214, 58982, 0, top, facing);
         flightState.rotationAcceleration = kFixedOne;
     } else {
-        flightState.desiredSpeed =
-            CL_MapClampedInputRange(0, 45875, std::max(5000, flightState.speed), top, facing);
+        flightState.desiredSpeed = mapClampedRange(0, 45875, std::max(5000, flightState.speed), top, facing);
     }
 }
 } // namespace x3fl::sector

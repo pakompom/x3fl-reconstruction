@@ -1,4 +1,4 @@
-#include "client/input.hpp"
+#include "engine3d/fixed_math.hpp"
 #include "engine3d/scene_flags.hpp"
 #include "game/data.hpp"
 #include "object_subtypes.hpp"
@@ -337,9 +337,8 @@ void SectorWorld::launchFromHangar(SectorObject& ship, SectorObject& owner) {
     }
     bool gate = owner.type == MainType::WarpGate;
     bool capital = isCapitalShip(ship, data.objects);
-    owner.dockUpdateTime = add(now_, gate ? 10000
-                                          : client::CL_MapClampedInputRange(
-                                                0, 17760, 20000, 10000, tunedTopSpeed(data.objects, ship)));
+    owner.dockUpdateTime =
+        add(now_, gate ? 10000 : mapClampedRange(0, 17760, 20000, 10000, tunedTopSpeed(data.objects, ship)));
     auto& flightState = ship.flight;
     flightState.course = Stopped;
     if (ship.type == MainType::Ship) {

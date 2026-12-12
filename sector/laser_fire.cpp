@@ -1,4 +1,4 @@
-#include "client/input.hpp"
+#include "engine3d/fixed_math.hpp"
 #include "engine3d/scene_flags.hpp"
 #include "object_subtypes.hpp"
 #include "weapons.hpp"
@@ -186,8 +186,7 @@ std::optional<TriggerState> prepareShot(SectorWeapons& w, SectorObject& ship, Se
     auto& slot = gun.laser;
     int late = sub(now, slot.nextShotTime);
     if ((flags & kHeldTrigger) && (b.flags & Bullet::Continuous)) {
-        int cost = client::CL_MapClampedInputRange(0, laser.reloadTime, 0, b.energyConsumption,
-                                                   add(laser.reloadTime, late));
+        int cost = mapClampedRange(0, laser.reloadTime, 0, b.energyConsumption, add(laser.reloadTime, late));
         if (ship.laserEnergyTimes1000 / 1000 < cost) {
             // ORIGINAL_BEHAVIOR: A starved beam can still turn to follow its gun until it expires.
             if (slot.projectile) {
@@ -210,7 +209,7 @@ std::optional<TriggerState> prepareShot(SectorWeapons& w, SectorObject& ship, Se
                 slot.projectile = nullptr;
                 return {};
             }
-            int cost = client::CL_MapClampedInputRange(
+            int cost = mapClampedRange(
                 0, b.chargeTime, 0, engine3d::wrappingProduct(b.chargedEnergyMultiplier, b.energyConsumption),
                 frameTime);
             if (ship.laserEnergyTimes1000 / 1000 < cost) {
@@ -221,7 +220,7 @@ std::optional<TriggerState> prepareShot(SectorWeapons& w, SectorObject& ship, Se
             slot.nextShotTime = add(now, laser.reloadTime);
             previous->bulletExpires = add(now, b.lifetime);
             previous->bullet.flags |= BulletState::ChargingAtMuzzle;
-            int damage = client::CL_MapClampedInputRange(
+            int damage = mapClampedRange(
                 0, b.chargeTime, 0,
                 engine3d::wrappingProduct(b.chargedEnergyMultiplier, b.sectorShieldDamage), frameTime);
             previous->bullet.chargedDamage = add(previous->bullet.chargedDamage, damage);

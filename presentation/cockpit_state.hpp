@@ -1,12 +1,13 @@
 #pragma once
 
 #include "game/profile.hpp"
-#include "save/sector_state.hpp"
+#include "save/scene_refs.hpp"
 #include "system/game_string.hpp"
 #include "system/hash_table.hpp"
 
 #include <optional>
 #include <span>
+#include <vector>
 
 namespace x3fl::presentation {
 using save::CameraRef;

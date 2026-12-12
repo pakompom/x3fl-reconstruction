@@ -1,4 +1,4 @@
-#include "client/input.hpp"
+#include "engine3d/fixed_math.hpp"
 #include "game/data.hpp"
 #include "object_subtypes.hpp"
 #include "sector_world.hpp"
@@ -245,8 +245,8 @@ void SectorWorld::collide(SectorObject& first, SectorObject& second) {
             int shield = b.sectorShieldDamage;
             int hull = b.sectorHullDamage;
             if (b.flags & Bullet::Continuous) {
-                shield = client::CL_MapClampedInputRange(0, b.lifetime, 0, shield, frameTime_);
-                hull = client::CL_MapClampedInputRange(0, b.lifetime, 0, hull, frameTime_);
+                shield = mapClampedRange(0, b.lifetime, 0, shield, frameTime_);
+                hull = mapClampedRange(0, b.lifetime, 0, hull, frameTime_);
             } else if (b.flags & Bullet::Charged) {
                 shield = add(shield, source.bullet.chargedDamage);
             }

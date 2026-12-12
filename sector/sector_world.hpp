@@ -16,7 +16,6 @@ struct TypeId;
 
 namespace x3fl::engine3d {
 class SceneGraph;
-struct DockPortDefinitions;
 }
 
 namespace x3fl::movie {
@@ -24,9 +23,6 @@ class MovieSystem;
 }
 
 namespace x3fl::sector {
-void applySpecialBodyFlags(GameData&, engine3d::SceneInstance&);
-void buildDockPortDefinitions(GameData&, engine3d::Cut&, engine3d::DockPortDefinitions&);
-
 struct WorldServices {
     std::function<int()> systemTimer;
     std::function<std::optional<std::string_view>(const story::Value&)> resolveString;

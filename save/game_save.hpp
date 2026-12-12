@@ -4,11 +4,15 @@
 #include "scene_state.hpp"
 #include "sections.hpp"
 #include "story_state.hpp"
-#include "timers.hpp"
 
 #include <filesystem>
 #include <optional>
 #include <string>
+
+namespace x3fl::system {
+struct ClockState;
+class Timers;
+}
 
 namespace x3fl::save {
 
@@ -36,8 +40,8 @@ struct GameSaveState {
     std::int32_t locationParameter{};
     std::uint32_t language{};
     std::uint32_t systemTimer{};
-    ClockState& clock;
-    Timers& timers;
+    system::ClockState& clock;
+    system::Timers& timers;
     StoryState& story;
     SceneState& scene;
     engine3d::ResourceCatalog& catalog;

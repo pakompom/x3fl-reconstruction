@@ -1,6 +1,7 @@
 #include "effect_system.hpp"
 #include "engine3d/scene_flags.hpp"
 #include "game/data.hpp"
+#include "sector/object_scene.hpp"
 #include "sector/sector_world.hpp"
 
 #include <algorithm>

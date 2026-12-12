@@ -6,6 +6,7 @@
 #include <array>
 #include <bit>
 #include <cassert>
+#include <optional>
 #include <tuple>
 #include <type_traits>
 
@@ -352,6 +353,8 @@ inline std::optional<double> numericValue(const Value& value) {
     return std::nullopt;
 }
 
+std::int32_t inlineWord(const Value& value);
+std::optional<std::string_view> stringValue(const Program& program, const Value& value);
 Value copyHeapValue(const Value& value);
 
 // SV_Copy. Linux 0x080adca0 | Windows 0x004c59b0

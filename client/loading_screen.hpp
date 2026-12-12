@@ -10,7 +10,7 @@ namespace x3fl::client {
 class LoadingScreen {
 public:
     LoadingScreen(const vfs::AssetStore& assets, video::TextureLoader& textures, video::Display& display,
-                  system::SystemState& settings, save::ClockState& time, system::GameClock& clock,
+                  system::SystemState& settings, system::ClockState& time, system::GameClock& clock,
                   system::GameRandom& random)
         : assets_(assets), textures_(textures), display_(display), settings_(settings), time_(time),
           clock_(clock), random_(random) {}
@@ -30,7 +30,7 @@ private:
     video::TextureLoader& textures_;
     video::Display& display_;
     system::SystemState& settings_;
-    save::ClockState& time_;
+    system::ClockState& time_;
     system::GameClock& clock_;
     system::GameRandom& random_;
     system::HashTable<std::string> names_;
@@ -43,7 +43,7 @@ private:
 
 class AdaptiveDetail {
 public:
-    void P_AdjustDetailForFrameRate(system::SystemState& system, const save::ClockState& time);
+    void P_AdjustDetailForFrameRate(system::SystemState& system, const system::ClockState& time);
 
 private:
     double smoothed_{};

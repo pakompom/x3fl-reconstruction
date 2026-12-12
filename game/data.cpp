@@ -1,13 +1,13 @@
 #include "data.hpp"
 
 #include "profile.hpp"
-#include "sector/sector_world.hpp"
+#include "sector/object_scene.hpp"
 
 #include <utility>
 
 namespace x3fl {
 
-GameData::GameData(std::filesystem::path root, int language, save::RandomABI abi)
+GameData::GameData(std::filesystem::path root, int language, system::RandomABI abi)
     : random(abi), assets(std::move(root)), models(engine3d::ResourceCatalog::Initialization::Deferred),
       bodies(assets, models, rendering, language), graph(bodies), scenes(assets, models, objects, language),
       trackedFiles(assets, graph, bodies, scenes), language_(language) {

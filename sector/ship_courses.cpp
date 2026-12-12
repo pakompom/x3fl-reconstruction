@@ -1,4 +1,4 @@
-#include "client/input.hpp"
+#include "engine3d/fixed_math.hpp"
 #include "game/data.hpp"
 #include "sector_world.hpp"
 
@@ -156,7 +156,7 @@ void SectorWorld::updateShipCourse(SectorObject& ship, SectorObject& space, int 
         bool stop = flightState.course == MoveToPosition;
         if (stop) {
             int braking = mulDiv(topSpeed, topSpeed, acceleration(data.objects, ship));
-            flightState.desiredSpeed = client::CL_MapClampedInputRange(0, braking, 5000, topSpeed, range);
+            flightState.desiredSpeed = mapClampedRange(0, braking, 5000, topSpeed, range);
         } else {
             Vec3 line = normalize(goal - ship.instancePosition);
             Vec3 face = normalize(engine3d::forwardAxis(flightOrientation(ship)));
@@ -253,8 +253,8 @@ void SectorWorld::updateShipCourse(SectorObject& ship, SectorObject& space, int 
             int theirProjection = dot(pos, engine3d::forwardAxis(flightOrientation(*target)));
             if (range <= braking && theirProjection < -6553 && target->flight.speed > 0) {
                 int ownProjection = dot(pos, engine3d::forwardAxis(flightOrientation(ship)));
-                int offset = client::CL_MapClampedInputRange(127795, 131072, 0, wrap(10LL * ship.radius),
-                                                             add(ownProjection, theirProjection));
+                int offset = mapClampedRange(127795, 131072, 0, wrap(10LL * ship.radius),
+                                             add(ownProjection, theirProjection));
                 Basis yawPitch;
                 fromEuler(yawPitch, {target->flight.angles.alpha, target->flight.angles.beta, 0});
                 pos = pos + normalizeTo(engine3d::forwardAxis(yawPitch), offset);
@@ -264,9 +264,8 @@ void SectorWorld::updateShipCourse(SectorObject& ship, SectorObject& space, int 
             int nearRange = fixedMul(58982, requested);
             flightState.desiredSpeed =
                 range < nearRange
-                    ? client::CL_MapClampedInputRange(add(ship.radius, target->radius), nearRange, 0, match,
-                                                      range)
-                    : client::CL_MapClampedInputRange(nearRange, braking, match, topSpeed, range);
+                    ? mapClampedRange(add(ship.radius, target->radius), nearRange, 0, match, range)
+                    : mapClampedRange(nearRange, braking, match, topSpeed, range);
             if (range < requested) {
                 finishCourse(ship, CourseResult::Completed);
                 break;

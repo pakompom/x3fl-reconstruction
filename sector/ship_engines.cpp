@@ -1,4 +1,4 @@
-#include "client/input.hpp"
+#include "engine3d/fixed_math.hpp"
 #include "engine3d/scene_flags.hpp"
 #include "game/data.hpp"
 #include "sector_world.hpp"
@@ -60,8 +60,8 @@ void motionAngles(SceneInstance& hull, Vec3 previous) {
 void SectorWorld::updateShipEngines(SectorObject& ship, int top, int frameDeltaMs, int previousSpeed,
                                     Vec3 previousRates) {
     auto& root = *ship.instance;
-    int glow = client::CL_MapClampedInputRange(0, top, root.size / 4, root.size / 2, ship.flight.speed);
-    int thrust = client::CL_MapClampedInputRange(0, top, 0x4000, 0x20000, ship.flight.speed);
+    int glow = mapClampedRange(0, top, root.size / 4, root.size / 2, ship.flight.speed);
+    int thrust = mapClampedRange(0, top, 0x4000, 0x20000, ship.flight.speed);
     int accel = speedChange(ship.flight.speed, previousSpeed, frameDeltaMs);
     auto rates = ship.flight.rotationSpeed;
     int pitch = angularAcceleration(rates.x, previousRates.x, frameDeltaMs);

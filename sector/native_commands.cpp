@@ -3,6 +3,7 @@
 #include "game/data.hpp"
 #include "sector_world.hpp"
 #include "story/native_commands.hpp"
+#include "story/runtime.hpp"
 #include "system/settings_flags.hpp"
 #include "types/native_commands.hpp"
 

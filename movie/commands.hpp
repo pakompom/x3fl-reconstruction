@@ -1,7 +1,7 @@
 #pragma once
 
 #include "movie_system.hpp"
-#include "story/runtime.hpp"
+#include "story/native_result.hpp"
 
 namespace x3fl::movie {
 

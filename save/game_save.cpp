@@ -1,6 +1,7 @@
 #include "game_save.hpp"
 
 #include "gzip.hpp"
+#include "system/timers.hpp"
 
 #include <chrono>
 #include <cstdio>
@@ -39,6 +40,41 @@ bool readTitle(Reader& in, bool listing, SlotHeader& title) {
     }
     title.compileMarker = static_cast<std::int32_t>(in.u32());
     title.saveParameter = static_cast<std::int32_t>(in.u32());
+    return in.good();
+}
+
+// Linux 0x080557c0 | Windows 0x00478b30 (TIME block within P_Save)
+void writeScheduled(Writer& out, const system::Timers& timers) {
+    out.cookie("TIME");
+    // ORIGINAL_BEHAVIOR: The wait-for-start queue has no representation in saves.
+    out.u32(out.checkedSize(timers.scheduledCount()));
+    timers.forEachScheduled([&](const system::Delay& delay) {
+        out.u32(delay.deadline);
+        out.u32(static_cast<std::int32_t>(delay.engine));
+        out.u32(delay.call);
+        out.u32(delay.flags);
+        out.u32(delay.id);
+    });
+}
+
+// Linux 0x08055ef0 | Windows 0x00479550 (TIME block within P_Load)
+bool readScheduled(Reader& in, system::Timers& timers, std::int32_t highestNativeGroup) {
+    if (!in.cookie("TIME")) {
+        return false;
+    }
+    auto count = in.u32();
+    for (std::uint32_t i = 0; i < count && in.good(); ++i) {
+        system::Delay delay;
+        delay.deadline = static_cast<std::int32_t>(in.u32());
+        delay.engine = static_cast<std::int16_t>(in.u32());
+        delay.call = static_cast<std::int32_t>(in.u32());
+        delay.flags = static_cast<std::uint16_t>(in.u32());
+        delay.id = static_cast<std::int32_t>(in.u32());
+        // ORIGINAL_BEHAVIOR: The engine checks the signed group only after linking this delay.
+        if (!timers.restoreScheduled(delay) || delay.engine > highestNativeGroup) {
+            return false;
+        }
+    }
     return in.good();
 }
 
@@ -118,7 +154,7 @@ bool saveSlot(const fs::path& directory, int slot, const SaveTitle& title, GameS
     out.u32(state.clock.timeScale);
     out.u32(state.language);
     out.u32(state.systemTimer);
-    state.timers.writeScheduled(out);
+    writeScheduled(out, state.timers);
     if (!writeStory(out, state.story) || !writeSceneState(out, state.scene, state.catalog, host) ||
         !writeMovies(out, state.movies) || !writeGalaxy(out, state.galaxy) ||
         !writeSectors(out, state.sectors, host)) {
@@ -174,7 +210,7 @@ bool loadSlot(const fs::path& directory, int slot, GameSaveState& state, GameSav
     state.clock.timeScale = static_cast<std::int32_t>(in.u32());
     in.u32();
     in.u32();
-    if (!state.timers.readScheduled(in, host.highestNativeGroup()) ||
+    if (!readScheduled(in, state.timers, host.highestNativeGroup()) ||
         !readStory(in, state.story,
                    [&](std::string_view location) { return host.loadStoryLocation(location); }) ||
         !host.installStoryState(state.story) || !readSceneState(in, state.scene, state.catalog, host) ||

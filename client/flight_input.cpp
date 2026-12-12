@@ -1,3 +1,4 @@
+#include "engine3d/fixed_math.hpp"
 #include "engine3d/projection.hpp"
 #include "game.hpp"
 #include "game/profile.hpp"
@@ -219,7 +220,7 @@ struct PlayerInput::Frame {
         } else if (axisValue >= kNeutralStartAxis) {
             target = 0;
         } else {
-            target = CL_MapClampedInputRange(-kFullReverseAxis, kNeutralStartAxis, maximum(), 0, axisValue);
+            target = fixed::mapClampedRange(-kFullReverseAxis, kNeutralStartAxis, maximum(), 0, axisValue);
         }
         throttle.accelerationRequested |= std::abs(fixed::sub(target, ship.flight.desiredSpeed)) > 250;
         ship.flight.desiredSpeed = target;

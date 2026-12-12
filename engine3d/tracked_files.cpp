@@ -1,5 +1,6 @@
 #include "tracked_files.hpp"
 
+#include "body_store.hpp"
 #include "scene_graph.hpp"
 #include "table_scenes.hpp"
 

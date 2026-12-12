@@ -1,4 +1,4 @@
-#include "client/input.hpp"
+#include "engine3d/fixed_math.hpp"
 #include "game/data.hpp"
 #include "sector_world.hpp"
 #include "types/dock_flags.hpp"
@@ -10,7 +10,6 @@
 namespace x3fl::sector {
 namespace DockPortFlag = types::DockPortFlag;
 using namespace engine3d;
-using client::CL_MapClampedInputRange;
 
 namespace {
 void move(SectorObject& ship, Vec3 pos) {
@@ -86,7 +85,7 @@ void SectorWorld::updateContainerApproach(SectorObject& ship, SectorObject& dock
     int braking = add(radius, accel ? mulDiv(top, top, accel) : 0);
     flightState.desiredSpeed = top;
     if (dist <= braking) {
-        flightState.desiredSpeed = CL_MapClampedInputRange(0, braking, 5000, top / 2, dist);
+        flightState.desiredSpeed = mapClampedRange(0, braking, 5000, top / 2, dist);
         if (flightState.desiredSpeed < add(dockOwner.flight.speed, 5000)) {
             flightState.desiredSpeed = std::min(top, add(dockOwner.flight.speed, 5000));
         }
@@ -94,8 +93,8 @@ void SectorWorld::updateContainerApproach(SectorObject& ship, SectorObject& dock
     }
     if (dist <= wrap(std::int64_t(braking) + 3LL * dockOwner.radius + 2LL * ship.radius)) {
         flightState.desiredSpeed =
-            CL_MapClampedInputRange(45875, kFixedOne, 500, flightState.desiredSpeed,
-                                    dot(direction, engine3d::forwardAxis(flightOrientation(ship))));
+            mapClampedRange(45875, kFixedOne, 500, flightState.desiredSpeed,
+                            dot(direction, engine3d::forwardAxis(flightOrientation(ship))));
         if (isBigShip(ship, data.objects)) {
             flightState.desiredSpeed = std::min(50000, flightState.desiredSpeed);
         }
@@ -147,11 +146,10 @@ void SectorWorld::updateHangarClearance(SectorObject& ship, SectorObject& dockOw
             flightState.rotationRemaining = {0, -3276, 0};
         } else {
             int top = maxSpeed(combat, ship, now_);
-            flightState.desiredSpeed =
-                dockOwner.type != MainType::Ship && dist < dockOwner.radius / 2
-                    ? CL_MapClampedInputRange(0, dockOwner.radius / 2, std::min(20000, top),
-                                              std::min(50000, top), dist)
-                    : top;
+            flightState.desiredSpeed = dockOwner.type != MainType::Ship && dist < dockOwner.radius / 2
+                                           ? mapClampedRange(0, dockOwner.radius / 2, std::min(20000, top),
+                                                             std::min(50000, top), dist)
+                                           : top;
             steerTowardPositionXY(ship, ship.coursePosition, flight.report);
         }
         if (distance(dockOwner.instancePosition, ship.instancePosition) >= dockOwner.radius) {
@@ -286,7 +284,7 @@ void SectorWorld::updateDockCourse(SectorObject& ship, int frameDeltaMs) {
                         accel = add(accel, accel);
                         limit = add(10000, mulDiv(slow, slow, accel ? accel : 1));
                     }
-                    int speed = CL_MapClampedInputRange(0, limit, 500, slow, dist);
+                    int speed = mapClampedRange(0, limit, 500, slow, dist);
                     move(ship,
                          ship.instancePosition + scaleRatio(delta, mulDiv(speed, frameDeltaMs, 1000), dist));
                 }
@@ -342,12 +340,12 @@ void SectorWorld::updateDockCourse(SectorObject& ship, int frameDeltaMs) {
     } else if (dockOwner.type == MainType::WarpGate) {
         dockOwner.flags |= SectorObject::GateDeparture;
         flightState.desiredSpeed =
-            CL_MapClampedInputRange(dockOwner.radius / 5, dockOwner.radius, top / 2, top, dist);
+            mapClampedRange(dockOwner.radius / 5, dockOwner.radius, top / 2, top, dist);
     } else if (dist < std::min(ship.radius, 25000)) {
-        flightState.desiredSpeed = CL_MapClampedInputRange(0, std::min(ship.radius, 25000), 2500, slow, dist);
+        flightState.desiredSpeed = mapClampedRange(0, std::min(ship.radius, 25000), 2500, slow, dist);
     } else {
         int outer = std::min(dockOwner.radius, 1000000);
-        flightState.desiredSpeed = CL_MapClampedInputRange(outer / 2, outer, slow, fast, dist);
+        flightState.desiredSpeed = mapClampedRange(outer / 2, outer, slow, fast, dist);
     }
     dockOwner.flags |= 0x10000000;
 }

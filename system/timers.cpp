@@ -7,7 +7,7 @@
 #include <iterator>
 #include <new>
 
-namespace x3fl::save {
+namespace x3fl::system {
 namespace {
 
 namespace DelayFlag {
@@ -294,20 +294,6 @@ void Timers::dispatch(int engine, int task, TimerCommand command, std::span<cons
     host_.returnToTask(task, value);
 }
 
-// Linux 0x080557c0 | Windows 0x00478b30 (TIME block within P_Save)
-void Timers::writeScheduled(Writer& out) const {
-    out.cookie("TIME");
-    // ORIGINAL_BEHAVIOR: The wait-for-start queue has no representation in saves.
-    out.u32(out.checkedSize(scheduled_.size()));
-    for (const auto& delay : scheduled_) {
-        out.u32(delay.deadline);
-        out.u32(static_cast<std::int32_t>(delay.engine));
-        out.u32(delay.call);
-        out.u32(delay.flags);
-        out.u32(delay.id);
-    }
-}
-
 // P_Load reads TIME before SB_LoadGame reopens the location. The queue outlives that VM.
 void Timers::transferScheduledTo(Timers& destination) {
     if (this == &destination) {
@@ -331,29 +317,15 @@ void Timers::transferScheduledTo(Timers& destination) {
     destination.scheduled_.splice(destination.scheduled_.end(), scheduled_);
 }
 
-// Linux 0x08055ef0 | Windows 0x00479550 (TIME block within P_Load)
-bool Timers::readScheduled(Reader& in, std::int32_t highestNativeGroup) {
-    if (!in.cookie("TIME")) {
+bool Timers::restoreScheduled(Delay delay) {
+    auto* entry = allocate(scheduled_);
+    if (!entry) {
         return false;
     }
-    auto count = in.u32();
-    for (std::uint32_t i = 0; i < count && in.good(); ++i) {
-        auto* delay = allocate(scheduled_);
-        if (!delay) {
-            return false;
-        }
-        delay->deadline = static_cast<std::int32_t>(in.u32());
-        delay->engine = static_cast<std::int16_t>(in.u32());
-        delay->call = static_cast<std::int32_t>(in.u32());
-        // ORIGINAL_BEHAVIOR: The current allocation supplies the pool bit. The
-        // engine checks the signed group only after linking this delay.
-        delay->flags |= static_cast<std::uint16_t>(in.u32()) & ~DelayFlag::Pooled;
-        delay->id = static_cast<std::int32_t>(in.u32());
-        if (!indexLastDelay() || delay->engine > highestNativeGroup) {
-            return false;
-        }
-    }
-    return in.good();
+    // ORIGINAL_BEHAVIOR: The current allocation supplies the pool bit.
+    delay.flags = (delay.flags & ~DelayFlag::Pooled) | entry->flags;
+    *entry = delay;
+    return indexLastDelay();
 }
 
-} // namespace x3fl::save
+} // namespace x3fl::system

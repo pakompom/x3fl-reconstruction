@@ -1,5 +1,6 @@
 #pragma once
 
+#include "engine3d/body_store.hpp"
 #include "engine3d/render_definitions.hpp"
 #include "engine3d/scene_graph.hpp"
 #include "engine3d/table_scenes.hpp"
@@ -13,7 +14,7 @@ namespace x3fl {
 class GameData {
 public:
     explicit GameData(std::filesystem::path assetRoot, int language = 44,
-                      save::RandomABI abi = system::kNativeRandomABI);
+                      system::RandomABI abi = system::kNativeRandomABI);
     GameData(const GameData&) = delete;
     GameData& operator=(const GameData&) = delete;
 

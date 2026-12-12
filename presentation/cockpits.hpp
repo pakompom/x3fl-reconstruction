@@ -2,7 +2,7 @@
 
 #include "cockpit_state.hpp"
 #include "save/scene_state.hpp"
-#include "story/runtime.hpp"
+#include "story/native_result.hpp"
 
 namespace x3fl::client {
 class Game;

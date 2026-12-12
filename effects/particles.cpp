@@ -191,7 +191,7 @@ void Particles::emit(System& s, int now, Vec3 position, Quaternion rot, Vec3 vel
         int interval = fixedMul(variation, fixedMul(d.density, timeForSize));
         while (sub(now, e.lastUpdate) > interval) {
             // B3DB_AcquireParticle. Linux 0x08061880 | Windows inlined in 0x00484f40.
-            if (active_.size() == kPoolLimit) {
+            if (active_.size() == ParticleBuffer::kPoolLimit) {
                 // ORIGINAL_BEHAVIOR: Only the oldest particle can be recycled, once the advance pass has visited it.
                 if (!active_.front().advanced) {
                     e.lastUpdate = now;

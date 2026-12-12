@@ -141,6 +141,8 @@ constexpr Word mulDiv(Word value, Word numerator, Word denominator) {
     return detail::checkedQuotient(std::int64_t(value) * numerator, denominator);
 }
 
+Word mapClampedRange(Word inputMin, Word inputMax, Word outputMin, Word outputMax, Word input);
+
 Word dot(Vec3 a, Vec3 b);
 Vec3 cross(Vec3 a, Vec3 b);
 

@@ -1,6 +1,7 @@
 #include "galaxy.hpp"
 
 #include "game/profile.hpp"
+#include "story/runtime.hpp"
 
 #include <algorithm>
 #include <bit>

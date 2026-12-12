@@ -1,4 +1,4 @@
-#include "client/input.hpp"
+#include "engine3d/fixed_math.hpp"
 #include "game/data.hpp"
 #include "game/profile.hpp"
 #include "object_subtypes.hpp"
@@ -127,15 +127,13 @@ void SectorWorld::updateCameraCourse(SectorObject& object) {
         steerTowardPositionXY(object, target->instance->position);
         const auto& remaining = object.flight.rotationRemaining;
         if (engine3d::wrappingAbs(remaining.x) > 1819 || engine3d::wrappingAbs(remaining.y) > 1819) {
-            object.flight.desiredSpeed =
-                client::CL_MapClampedInputRange(hold, add(hold, 100000), 0, 5000, range);
+            object.flight.desiredSpeed = mapClampedRange(hold, add(hold, 100000), 0, 5000, range);
         } else {
             int maximum = maxSpeed(combat, object, now_);
             object.flight.desiredSpeed =
-                range >= hold ? client::CL_MapClampedInputRange(hold, add(hold, 100000), target->flight.speed,
-                                                                maximum, range)
-                              : client::CL_MapClampedInputRange(target->radius, hold, sub(0, maximum),
-                                                                target->flight.speed, range);
+                range >= hold
+                    ? mapClampedRange(hold, add(hold, 100000), target->flight.speed, maximum, range)
+                    : mapClampedRange(target->radius, hold, sub(0, maximum), target->flight.speed, range);
         }
     } else if (!target && object.cameraSource) {
         object.cameraTarget = object.cameraSource;
@@ -341,7 +339,7 @@ void SectorWorld::integrateBullet(SectorObject& object, int frameDeltaMs) {
     } else if (b.flags & Bullet::Area) {
         int t = fixedDiv(sub(b.lifetime, left), b.lifetime);
         object.instanceSize = add(100, fixedMul(t, fixedMul(t, combat.projectileRange(object))));
-        object.alphaOverride = client::CL_MapClampedInputRange(0, b.lifetime, 1, 255, left);
+        object.alphaOverride = mapClampedRange(0, b.lifetime, 1, 255, left);
         object.radius = fixedMul(object.instanceSize, shot.longitudinalScale);
         return;
     } else {
@@ -349,7 +347,7 @@ void SectorWorld::integrateBullet(SectorObject& object, int frameDeltaMs) {
             std::min(add(object.instanceSize, mulDiv(object.flight.speed, frameDeltaMs, 2000)), baseSize());
     }
     if (left < b.lifetime / 3) {
-        object.alphaOverride = client::CL_MapClampedInputRange(0, b.lifetime / 3, 1, 255, left);
+        object.alphaOverride = mapClampedRange(0, b.lifetime / 3, 1, 255, left);
     }
     object.radius = std::max(object.instanceSize, mulDiv(object.flight.speed, frameDeltaMs, 1700));
 }
@@ -409,8 +407,8 @@ void SectorWorld::integrateSpace(SectorObject& space) {
                     } else if (auto* s = std::get_if<types::Ship>(&entry->data)) {
                         int top = tunedTopSpeed(data.objects, *object);
                         updateShipEngines(*object, top, frameDeltaMs, previousSpeed, previousRates);
-                        volume = client::CL_MapClampedInputRange(0, top, s->soundVolumeMin, s->soundVolumeMax,
-                                                                 maxAbs(object->flight.velocity));
+                        volume = mapClampedRange(0, top, s->soundVolumeMin, s->soundVolumeMax,
+                                                 maxAbs(object->flight.velocity));
                     } else if (auto* s = std::get_if<types::Factory>(&entry->data)) {
                         volume = s->soundVolume;
                     } else if (auto* s = std::get_if<types::Dock>(&entry->data)) {

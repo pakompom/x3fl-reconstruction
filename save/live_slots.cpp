@@ -1,10 +1,12 @@
 #include "live_slots.hpp"
 
+#include "client/exit.hpp"
 #include "client/game.hpp"
 #include "game_assets.hpp"
 #include "live_scene.hpp"
 #include "live_sector.hpp"
 #include "presentation/cockpits.hpp"
+#include "system/timers.hpp"
 
 namespace x3fl::save {
 namespace {
@@ -18,11 +20,11 @@ struct SavedSubsystems {
 
 // P_Load reads the TIME section before it replaces the Story interpreter. Keep its timers
 // linked independently during that transition, then hand the queue to the installed location.
-class PendingTimers final : public TimerHost {
+class PendingTimers final : public system::TimerHost {
 public:
     explicit PendingTimers(client::Game& g) : timers(g.time, *this, system::kNativeRandomABI), game(g) {}
 
-    Timers timers;
+    system::Timers timers;
 
     void sendResult(int engine, int call, int value) override {
         game.sendResult(engine, call, value);
@@ -59,7 +61,7 @@ public:
     GameSaveState* reading{};
     bool restoredGraph{};
 
-    GameSaveState state(Timers& timers) {
+    GameSaveState state(system::Timers& timers) {
         return {game.state.locationName,
                 game.state.current.object,
                 game.state.current.parameter,

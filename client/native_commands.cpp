@@ -1,5 +1,6 @@
 #include "story/native_commands.hpp"
 
+#include "exit.hpp"
 #include "galaxy_import.hpp"
 #include "game.hpp"
 #include "save/game_save.hpp"

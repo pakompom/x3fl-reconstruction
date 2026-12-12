@@ -1,5 +1,6 @@
 #include "game.hpp"
 
+#include "exit.hpp"
 #include "game/profile.hpp"
 #include "story/job_commands.hpp"
 #include "story/native_commands.hpp"

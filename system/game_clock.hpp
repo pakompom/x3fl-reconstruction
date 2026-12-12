@@ -1,11 +1,20 @@
 #pragma once
 
-#include "save/timers.hpp"
-
+#include <cstdint>
 #include <functional>
 #include <optional>
 
 namespace x3fl::system {
+
+struct ClockState {
+    std::int32_t frameDeltaMs{};
+    std::int32_t gameTimeMs{};
+    std::int32_t realTimeMs{};
+    std::int32_t timeScale{65536};
+    std::int32_t warpMultiplier{65536};
+    // ORIGINAL_BEHAVIOR: The last timer update's scale survives Story location changes.
+    std::int32_t previousScale{65536};
+};
 
 enum class ClockPlatform { LinuxRealtime, WindowsPerformanceCounter };
 
@@ -14,8 +23,8 @@ using Counter = std::function<std::optional<std::int64_t>()>;
 
 class GameClock {
 public:
-    explicit GameClock(save::ClockState& clock);
-    GameClock(save::ClockState& clock, ClockPlatform platform, Counter counter, std::int64_t frequency);
+    explicit GameClock(ClockState& clock);
+    GameClock(ClockState& clock, ClockPlatform platform, Counter counter, std::int64_t frequency);
 
     void S_InitGameClocks();
     std::int32_t S_UpdateGameClocks();
@@ -37,7 +46,7 @@ public:
     std::uint32_t instantaneousFps{};
 
 private:
-    save::ClockState& state_;
+    ClockState& state_;
     ClockPlatform platform_;
     Counter counter_;
     std::int64_t divisor_;

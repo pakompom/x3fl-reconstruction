@@ -2,6 +2,7 @@
 #include "native_commands.hpp"
 #include "regexp.hpp"
 #include "runtime.hpp"
+#include "save/story_state.hpp"
 
 #include <algorithm>
 #include <bit>

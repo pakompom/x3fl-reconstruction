@@ -123,6 +123,8 @@ public:
             rate = sample->sampleRate;
         }
         int level = engine3d::wrap(std::int64_t(effectsVolume) * volume) / 320;
+        // ORIGINAL_BEHAVIOR: [port] A zero mixed level still gives a 2D source
+        // -5000 millibels on Linux. DirectSound sets it to -10000.
         int db = engine3d::wrap(5000LL * level) / 256 - 5000;
         alGetError();
         alSourcef(src, AL_GAIN, gain(std::min(0, db)));

@@ -31,6 +31,8 @@ Value importNode(const Program& program, const xmlNode* node) {
             }
             const char* name = reinterpret_cast<const char*>(attr->name);
             auto value = property(node, name);
+            // ORIGINAL_BEHAVIOR: Attribute values like "007" and "-007" lose their
+            // leading zeroes on import. A leading plus keeps "+007" a string.
             auto digits = std::string_view(value);
             if (digits.starts_with('-')) {
                 digits.remove_prefix(1);

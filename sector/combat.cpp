@@ -269,6 +269,8 @@ SectorObject* scanEnemies(const SectorObject& observer, const SectorObject& orig
                 continue;
             }
             int range = engine3d::distance(origin.instancePosition, item->instancePosition);
+            // ORIGINAL_BEHAVIOR: The search excludes the radius itself. Ties at integer
+            // distance keep the first enemy in type and list order.
             if (range < radius) {
                 radius = range;
                 found = item;

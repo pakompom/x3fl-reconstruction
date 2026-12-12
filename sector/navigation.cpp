@@ -229,6 +229,7 @@ bool SectorWorld::shouldAvoid(SectorObject& ship, SectorObject& obstacle) {
         return false;
     }
     unsigned type = unsigned(obstacle.type);
+    // ORIGINAL_BEHAVIOR: Debris clusters are excluded here. Released asteroids can trigger avoidance.
     if (type < 3 || type > 31 || !(0x1c06c01fu & (1u << (type - 3)))) {
         return false;
     }
@@ -256,6 +257,7 @@ bool SectorWorld::shouldAvoid(SectorObject& ship, SectorObject& obstacle) {
             return false;
         }
     }
+    // ORIGINAL_BEHAVIOR: [dead] Both retail type filters exclude missiles before either missile check.
     if (obstacle.type == MainType::Missile && (obstacle.flags & SectorObject::LaunchedMissile)) {
         return false;
     }

@@ -165,6 +165,8 @@ void readDummies(ObjectDatabase& database, EgoReader& in, SceneHost* host) {
         for (Word i = 0, count = in.integer(); i < count && !in.failed(); ++i) {
             auto& dummy = dummies.emplace_back();
             dummy.body = readBody(in, host);
+            // ORIGINAL_BEHAVIOR: All dummy kinds share the same flag and state dictionaries.
+            // On an animated dummy, GUNF_FIXED sets the same bit as ANIMATEDF_DOCKPORT_TL.
             dummy.flags = in.flags(kDummyFlags);
             dummy.stateCount = in.integer();
             for (Word j = 0; j < dummy.stateCount && !in.failed(); ++j) {

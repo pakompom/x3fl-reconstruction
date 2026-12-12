@@ -378,6 +378,8 @@ Object* Targeting::cursorAim(const Cockpit& cockpit, engine3d::Basis view, Objec
                 best = distance;
                 found = object;
             } else if (best == 2500000 && engine3d::wrap(std::int64_t(object->radius) * 20) >= distance) {
+                // ORIGINAL_BEHAVIOR: Leave best unchanged. The last qualifying distant object wins
+                // unless this list also contains a hit inside the normal range.
                 found = object;
             }
         }

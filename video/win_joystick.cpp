@@ -134,16 +134,23 @@ int scaleTrigger(int value, int percent) {
 }
 }
 
-WinJoystick::~WinJoystick() {
-    for (auto* effect : effects_) {
+void WinJoystick::releaseDevice() {
+    for (auto*& effect : effects_) {
         if (effect) {
             effect->Release();
+            effect = nullptr;
         }
     }
     if (device_) {
         device_->Unacquire();
         device_->Release();
+        device_ = nullptr;
     }
+    failedPolls_ = 0;
+}
+
+WinJoystick::~WinJoystick() {
+    releaseDevice();
     if (xinput_) {
         FreeLibrary(xinput_);
     }
@@ -330,16 +337,22 @@ void WinJoystick::poll() {
     }
     DIJOYSTATE state{};
     auto hr = device_->GetDeviceState(sizeof(state), &state);
-    if (hr == DIERR_INPUTLOST || hr == DIERR_NOTACQUIRED) {
-        if (FAILED(device_->Acquire())) {
-            return;
-        }
+    if ((hr == DIERR_INPUTLOST || hr == DIERR_NOTACQUIRED) && SUCCEEDED(device_->Acquire())) {
         device_->Poll();
         hr = device_->GetDeviceState(sizeof(state), &state);
     }
     if (FAILED(hr)) {
+        if (++failedPolls_ > 1001) {
+            releaseDevice();
+            input_.flags &= 0xf7e07fffu;
+            input_.joystickButtons = 0;
+            input_.joystickAxes.fill(0);
+            input_.hat = -1;
+            filteredRudder_ = 0;
+        }
         return;
     }
+    failedPolls_ = 0;
     input_.joystickButtons = 0;
     for (unsigned i = 0; i < 32; ++i) {
         if (state.rgbButtons[i] & 0x80) {

@@ -1,7 +1,6 @@
 #include "weapons.hpp"
 
 #include <algorithm>
-#include <cmath>
 
 namespace x3fl::sector {
 using types::Bullet;
@@ -58,6 +57,8 @@ bool turretRotationLimits(const types::ObjectDatabase& database, const SectorObj
                           int& stepX, int& stepY) {
     bool haveLaser = false;
     stepX = stepY = ship.type == MainType::Ship ? 16384 : 0;
+    // ORIGINAL_BEHAVIOR: An assigned laser still limits turret rotation when its
+    // EquippedLaser bit is clear. The firing-direction calculation skips it.
     for (const auto* laser : ship.children[static_cast<unsigned>(MainType::Laser)]) {
         if (!laser || !assignedToTurret(database, ship, turret, *laser)) {
             continue;
@@ -126,13 +127,7 @@ int SectorWeapons::targetInTurretRange(const SectorObject& ship, const SectorObj
         std::size_t(turret) >= ship.turrets.size()) {
         return 0;
     }
-    auto nativeLength = [](Vec3 v) {
-        float x = static_cast<float>(v.x);
-        float y = static_cast<float>(v.y);
-        float z = static_cast<float>(v.z);
-        return truncateToWord(std::sqrt(double(x * x + y * y + z * z)));
-    };
-    if (nativeLength(target.instance->position - ship.instance->position) > 5000000) {
+    if (length(target.instance->position - ship.instance->position) > 5000000) {
         return 0;
     }
     bool aligned = false;
@@ -162,7 +157,7 @@ int SectorWeapons::targetInTurretRange(const SectorObject& ship, const SectorObj
                          (muzzle->worldPosition - ship.instancePosition);
             constexpr int kUsableRangeFraction = 64880; // 99% in 16.16.
             if (fixedMul(combat.projectileRange(**found), kUsableRangeFraction) <
-                sub(nativeLength(delta), target.radius / 2)) {
+                sub(length(delta), target.radius / 2)) {
                 continue;
             }
             if (dot(normalize(delta), muzzle->worldDirection) >= (turret == 0 ? 0xcccc : 0)) {

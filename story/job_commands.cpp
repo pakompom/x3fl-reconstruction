@@ -130,6 +130,7 @@ std::optional<NativeResult> dispatchJobCommand(engine3d::SceneGraph& graph, engi
     }
 
     case J3D_FindPath:
+        // ORIGINAL_BEHAVIOR: The script receives 1 for any match, even at path index 0.
         if (auto* cut = cuts.loadCut(wordArgument(0))) {
             result = Word(story::findPath(*cut, wordArgument(1), false) >= 0);
         }

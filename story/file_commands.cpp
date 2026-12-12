@@ -165,8 +165,8 @@ std::optional<NativeResult> FileCommands::dispatch(const Program& p, const vfs::
                 offset = member->offset;
             }
         }
-        // XF_Write rejects every catalogue stream. Opening the host DAT read-only also avoids
-        // letting a truncating CRT mode destroy unrelated members before that rejection.
+        // ORIGINAL_DEVIATION: Retail opens the DAT in the requested mode even though
+        // XF_Write rejects catalogue streams. Open it read-only to protect other members.
         File file{std::unique_ptr<std::FILE, Close>(openFile(path, catalog ? "rb" : std::string(*mode))),
                   catalog};
         if (file.stream && (!catalog || vfs::seekPhysical(file.stream.get(), offset, SEEK_SET))) {
@@ -246,11 +246,6 @@ std::optional<NativeResult> FileCommands::dispatch(const Program& p, const vfs::
         auto directory = assets.resolvePath(*name, user);
         auto pattern = directory / std::string(string(1).value_or("*"));
         auto names = assets.directoryEntries(pattern.string());
-#ifdef _WIN32
-        if (user && names.empty() && makeDirectory(directory)) {
-            names = assets.directoryEntries(pattern.string());
-        }
-#endif
         if (names.empty()) {
             break;
         }

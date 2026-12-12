@@ -75,6 +75,8 @@ bool updateActiveTexture(TextureAnimation& animation, const SceneSaveHost& host)
             static_cast<std::uint16_t>(0u - static_cast<unsigned>(animation.definition));
         return true;
     }
+    // ORIGINAL_DEVIATION: Reject the load if a mod removed the definition or shortened its
+    // frame table past the saved index. Retail uses both indices without checking them.
     auto range = host.textureFrames(animation.definition);
     if (!range) {
         return false;

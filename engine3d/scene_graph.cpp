@@ -226,6 +226,7 @@ bool SceneGraph::setBody(SceneInstance& node, Word id) {
     node.scale = {kFixedOne, kFixedOne, kFixedOne};
     node.soundId = body->sound;
     node.name = system::GameString<0>(body->name, body->hasName);
+    // ORIGINAL_BEHAVIOR: Switching back to a normal body leaves both dummy flags set.
     if (body->flags & ModelBody::Dummy) {
         node.flags |= (InstanceFlag::Invisible | InstanceFlag::DisableMeshCollision);
     }
@@ -296,14 +297,27 @@ void SceneGraph::setAlpha(SceneInstance& node, Word alpha) {
     node.alphaOverride = alpha;
 }
 
-void SceneGraph::unlink(SceneInstance& node) {
+std::vector<SceneInstance*>& SceneGraph::instanceList(SceneInstance& node) {
     if (node.parent) {
-        std::erase(node.parent->children, &node);
-    } else if (node.scene) {
-        std::erase(node.flags & InstanceFlag::Camera ? node.scene->cameras : node.scene->instances, &node);
-    } else {
-        std::erase(jobs.detached, &node);
+        return node.parent->children;
     }
+    if (!node.scene) {
+        return jobs.detached;
+    }
+    return node.flags & InstanceFlag::Camera ? node.scene->cameras : node.scene->instances;
+}
+
+std::span<SceneInstance* const> SceneGraph::following(SceneInstance& cursor) {
+    auto& list = instanceList(cursor);
+    auto it = std::ranges::find(list, &cursor);
+    if (it == list.end()) {
+        return {};
+    }
+    return {it + 1, list.end()};
+}
+
+void SceneGraph::unlink(SceneInstance& node) {
+    std::erase(instanceList(node), &node);
     node.parent = nullptr;
 }
 
@@ -362,6 +376,7 @@ void SceneGraph::setActive(JobScene& scene, bool active) {
         }
         scene.flags |= SceneFlag::Active;
         for (auto* camera : scene.cameras) {
+            // ORIGINAL_BEHAVIOR: Setting Active while the scene is disabled skips viewport allocation.
             if (!(camera->cameraFlags & CameraFlag::Active)) {
                 camera->deviceViewport = CameraViewport::Allocated;
                 camera->cameraFlags |= CameraFlag::Active;

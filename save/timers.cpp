@@ -216,14 +216,14 @@ void Timers::update() {
             }
         }
     }
-    if (clock_.timeScale < previousScale_) {
+    if (clock_.timeScale < clock_.previousScale) {
         clock_.warpMultiplier = kNormalWarp;
     } else if (upcomingTimers > kWarpSlowdownThreshold) {
         clock_.warpMultiplier = std::max(kMinimumWarp, engine3d::fixedMul(kWarpDecay, clock_.warpMultiplier));
     } else if (upcomingTimers < kWarpRecoveryThreshold && clock_.warpMultiplier < kNormalWarp) {
         clock_.warpMultiplier = std::min(kNormalWarp, engine3d::fixedMul(kWarpGrowth, clock_.warpMultiplier));
     }
-    previousScale_ = clock_.timeScale;
+    clock_.previousScale = clock_.timeScale;
 }
 
 // Linux 0x0809dba0 | Windows 0x004ce4a0

@@ -58,7 +58,6 @@ struct PlayerInput::Frame {
           turret(cockpit && cockpit->cockpitNumber > 0),
           steps(sector::rotationSteps(game.data.objects, ship)),
           strafeLimit(sector::maxStrafeSpeed(game.data.objects, ship)) {
-        throttle.inputFlags = game.video.input.flags;
         throttle.touched = false;
         throttle.accelerationRequested = false;
         throttle.boostRequested = false;
@@ -354,8 +353,14 @@ void PlayerInput::Frame::apply() {
         int byAxis[2]{};
         for (int i = 0; i < 2; ++i) {
             if (strafe[i]) {
-                float target = float(strafe[i]) / strafeLimit;
-                float increment = (dt * 20000.f / 1000.f) / strafeLimit;
+#ifdef _WIN32
+                const float inverse = 1.f / strafeLimit;
+                const float target = strafe[i] * inverse;
+                const float increment = (dt * 20000.f / 1000.f) * inverse;
+#else
+                const float target = float(strafe[i]) / strafeLimit;
+                const float increment = (dt * 20000.f / 1000.f) / strafeLimit;
+#endif
                 byAxis[i] = fixed::truncateToWord(approach(0, target, increment) * strafeLimit);
                 moved = true;
             }
@@ -403,7 +408,6 @@ void PlayerInput::Frame::apply() {
     if (autopilot() && autopilotOverride) {
         cancelAutopilot();
     }
-    game.video.input.flags = throttle.inputFlags;
 }
 
 void PlayerInput::flight(Game& game, presentation::Cockpit* cockpit, sector::SectorObject& object,

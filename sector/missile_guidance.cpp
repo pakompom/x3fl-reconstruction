@@ -238,9 +238,10 @@ void SectorWorld::updateMissileCourse(SectorObject& missile, SectorObject& space
     const Vec3 heading = normalize(target->instancePosition - missile.instancePosition);
     int alignment = dot(heading, missile.flight.orientation.axis(2));
     if (alignment < -19659 || alignment > 19659 || randomInteger(100) > 4) {
-        steerTowardPositionXY(missile,
-                              target->instancePosition +
-                                  transformByColumns(missile.missileAimPoint, target->flight.orientation));
+        // ORIGINAL_BEHAVIOR: The target can turn locally during docking before its world pose updates.
+        const auto& instance = *target->instance;
+        auto offset = transformByColumns(missile.missileAimPoint, instance.worldRotation);
+        steerTowardPositionXY(missile, instance.position + offset);
     } else {
         missile.missileSteerResume = add(now_, add(randomInteger(2000), 1000));
         missile.missileSteerHold = true;

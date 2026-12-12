@@ -267,6 +267,8 @@ struct Ship {
     Word cargoCapacity{};
     Word maxCargoCapacity{};
     Word wareList{};
+    // ORIGINAL_BEHAVIOR: Both TShips loaders set this to -1 without consuming a column.
+    // Loading Flight.txt alone therefore leaves the ship's flight angles at zero.
     Word flightProfile{-1};
 
     std::array<std::pair<Word, Word>, 6> cockpitTypesAndText{};

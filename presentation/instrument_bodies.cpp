@@ -292,6 +292,8 @@ bool HudInstruments::panelFinished(Panel& panel) {
 
 // Linux 0x0814fd20 | Windows in IC_SetCameraMessage 0x004287b0
 void HudInstruments::drawMessage(std::optional<std::string_view> text) {
+    // ORIGINAL_BEHAVIOR: Camera messages, panel messages and the navigation map share
+    // texture 61. Opening the map clears the current message even before the first redraw.
     if (auto bitmap = textures_.openBitmap(61)) {
         textures_.fill(61, 0, 0, bitmap->width, bitmap->height, 0x010101);
         if (text) {

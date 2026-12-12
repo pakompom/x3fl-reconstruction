@@ -5,6 +5,7 @@
 #include "../presentation/instrument_bodies.hpp"
 #include "fonts.hpp"
 
+#include <algorithm>
 #include <map>
 
 namespace x3fl::recording {
@@ -73,6 +74,31 @@ private:
         unsigned revision{};
         bool uploadQueued{};
     };
+
+    std::vector<Word> collectionPath_;
+
+    template <class Draw> void drawTiles(Word id, Draw draw) {
+        const auto* def = animations_.find(-id);
+        // ORIGINAL_DEVIATION: Bound recursive collection drawing and skip cycles.
+        // Another tile on a separate branch can still draw into the same collection.
+        if (!def || collectionPath_.size() >= 64 ||
+            std::ranges::find(collectionPath_, id) != collectionPath_.end()) {
+            return;
+        }
+        collectionPath_.push_back(id);
+
+        struct Pop {
+            std::vector<Word>& path;
+
+            ~Pop() {
+                path.pop_back();
+            }
+        } pop{collectionPath_};
+
+        for (const auto& tile : def->tiles) {
+            draw(tile);
+        }
+    }
 
     std::vector<Word> pendingUploads_;
     void queueUpload(int id);

@@ -27,7 +27,7 @@ Game::Game(GameData& gameData, system::SystemState& systemSettings, video::Displ
            audio::SoundSettings soundSettings, movie::OpenStream streams, movie::LookupTexture movieTextures,
            types::Report report)
     : data(gameData), settings(systemSettings), video(display), directory(user), clock(time),
-      texts(gameData.language(), report), routes(report), world(gameData),
+      texts(gameData.language(), report), routes(report), world(gameData, video.input.flags),
       textures(gameData.assets, gameData.language()),
       fonts(gameData.assets, textures, systemSettings, gameData.language()),
       raster(gameData.rendering, gameData.animations, textures, fonts, systemSettings),
@@ -335,11 +335,9 @@ void Game::B3D_FreeAllBodies(bool force) {
 }
 
 void Game::poll() {
-    video.input.flags = settings.inputFlags;
     video.input.averageFps = clock.averageFps;
     video.input.gameTimeMs = time.gameTimeMs;
     video.poll();
-    settings.inputFlags = video.input.flags;
     if (video.input.quit) {
         P_Leave(0);
     }

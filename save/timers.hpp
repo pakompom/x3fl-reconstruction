@@ -15,6 +15,8 @@ struct ClockState {
     std::int32_t realTimeMs{};
     std::int32_t timeScale{65536};
     std::int32_t warpMultiplier{65536};
+    // ORIGINAL_BEHAVIOR: The last timer update's scale survives Story location changes.
+    std::int32_t previousScale{65536};
 };
 
 struct Delay {
@@ -106,7 +108,6 @@ private:
     Index deadlines_;
     Index names_;
     std::uint64_t nextOrder_{};
-    std::int32_t previousScale_{65536};
 };
 
 } // namespace x3fl::save

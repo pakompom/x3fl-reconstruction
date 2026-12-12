@@ -487,6 +487,8 @@ private:
             return {};
         }
         wchar_t chars[10]{};
+        // ORIGINAL_DEVIATION: Windows retail caches the first layout for text. Follow the
+        // live layout used by the key-state table so switching languages works in editors.
         unsigned key = MapVirtualKeyExA(scan, MAPVK_VSC_TO_VK, keyboardLayout_);
         int n = ToUnicodeEx(key, scan, virtualKeys_.data(), chars, 10, 0, keyboardLayout_);
         if (n <= 0) {

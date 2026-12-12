@@ -1,6 +1,7 @@
 #include "../audio/platform.hpp"
 #include "../movie/native_movie.hpp"
 #include "../steam/game_stats.hpp"
+#include "../story/asset_commands.hpp"
 #include "../system/native_memory.hpp"
 #include "exit.hpp"
 #include "game.hpp"
@@ -46,13 +47,7 @@ int CL_RunGameWithExceptionHandler(int argc, char** argv) {
         client::LaunchOptions options;
         fs::path root = fs::current_path();
         // X_InitGeneral. Linux 0x080ca840 | Windows 0x0050a380
-        auto language = vfs::AssetStore(root).readPreferred("addon2/lang", "dat", 44);
-        if (language) {
-            int number = 0;
-            if (std::sscanf(std::string(language->begin(), language->end()).c_str(), "%d", &number) == 1) {
-                settings.language = number == 1 ? 44 : number;
-            }
-        }
+        settings.language = story::gameLanguage(vfs::AssetStore(root));
         client::X_InitGeneralArguments(
             args, settings, options,
             [&](auto path) {

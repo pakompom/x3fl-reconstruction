@@ -152,7 +152,8 @@ void ellipse(Surface to, int cx, int cy, int radius, int aspect, std::uint32_t c
                 continue;
             }
             if (filled) {
-                // S_HorLine_32Bit writes all four bytes; S_SetPixel_32Bit preserves alpha.
+                // ORIGINAL_BEHAVIOR: A 32-bit fill writes all four bytes through S_HorLine_32Bit.
+                // An outline uses S_SetPixel_32Bit and preserves destination alpha.
                 int end = std::min(cx + x, to.width - 1);
                 for (int col = std::max(0, cx - x); col <= end; ++col) {
                     put(to, col, row, packed, to.format.bytes);

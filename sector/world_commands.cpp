@@ -123,6 +123,14 @@ SectorObject* findChildByPath(const SectorObject& owner, story::SectorCommand qu
 }
 }
 
+// ORIGINAL_BEHAVIOR: Placement and gate arrival update the absolute position on the next transform pass.
+void SectorWorld::setLocalPosition(SectorObject& object, Vec3 position) {
+    object.instancePosition = position;
+    if (object.instance) {
+        object.instance->position = position;
+    }
+}
+
 // Linux 0x0810d830 | Windows 0x004589c0
 void SectorWorld::setPosition(SectorObject& object, Vec3 position) {
     if (!object.instance) {
@@ -385,6 +393,7 @@ std::optional<NativeResult> SectorWorld::dispatch(std::uint16_t code, std::span<
     }
 
     case story::SA_IsDockingBlocked:
+        // ORIGINAL_BEHAVIOR: Both retail dispatchers always return zero, even for an occupied port.
         return story::nativeReturn();
 
     case story::SA_TractorConnect: {
@@ -503,7 +512,10 @@ std::optional<NativeResult> SectorWorld::dispatch(std::uint16_t code, std::span<
             return story::nativeReturn(-1);
         }
         int body = bodyId(type->common.componentBody);
-        return story::nativeReturn(body ? body : object->bodyId);
+        if (!body) {
+            body = object->instance ? object->instance->bodyId : -1;
+        }
+        return story::nativeReturn(body);
     }
 
     case story::SA_GetCutID:

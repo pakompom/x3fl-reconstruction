@@ -350,6 +350,14 @@ bool restoreSceneGraph(GameData& data, SceneState& image) {
             graph.attach(*node, *scene);
         }
     }
+    // ORIGINAL_BEHAVIOR: A child can retain its parent after leaving the scene.
+    // Restore its independent scene ID after all recursive attachments have run.
+    for (auto key : image.registrationOrder) {
+        auto* node = graph.find(key);
+        if (node->parent) {
+            node->scene = graph.findScene(image.instances.at(key).sceneId);
+        }
+    }
     for (auto& record : image.cuts) {
         if (auto* cut = data.scenes.findLoadedCut(record.id)) {
             cut->flags |= 1;

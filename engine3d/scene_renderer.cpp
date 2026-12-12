@@ -1,3 +1,4 @@
+#include "../system/native_sort.hpp"
 #include "../system/settings_flags.hpp"
 #include "render_material.hpp"
 #include "render_visibility.hpp"
@@ -172,8 +173,10 @@ void wrapStarfield(SceneInstance& node, SceneInstance& camera, SceneGraph& graph
 }
 
 Word fogEnd(const SceneView& view) {
-    Word floor = view.options.viewDistance > 2 ? 500000000 : view.options.viewDistance == 2 ? 100000000 : 0;
-    return std::max(view.camera.fogEnd, floor);
+    if (view.options.viewDistance < 2) {
+        return view.camera.fogEnd;
+    }
+    return std::max(view.camera.fogEnd, view.options.viewDistance > 2 ? 500000000 : 100000000);
 }
 
 // I3D_UpdateVisibilityAndLod. Linux 0x08075dd0 | Windows 0x00496370
@@ -275,25 +278,27 @@ void selectDetail(SceneInstance& node, const SceneView& view, SceneGraph& graph,
 
 void visibilityTree(SceneInstance& node, const SceneView& view, SceneGraph& graph, BodyStore& bodies,
                     bool byDistance) {
+    // ORIGINAL_BEHAVIOR: FixedBodyPart skips LOD selection after this reset, pinning the first mesh.
     node.bodyPartIndex = 0;
     node.flags2 &= ~0x180000u;
     byDistance |= !node.parent && (node.flags & InstanceFlag::DistanceLod);
     if (node.flags & InstanceFlag::Invisible) {
         node.flags &= ~InstanceFlag::Visible;
     }
-    if (!(node.flags2 & InstanceFlag2::HasBones)) {
-        if (node.parent && (node.flags & InstanceFlag::RequireParentFullDetail) &&
-            (!(node.parent->flags & InstanceFlag::Visible) || node.parent->bodyPartIndex > 0)) {
-            node.flags &= ~InstanceFlag::Visible;
+    if (node.flags2 & InstanceFlag2::HasBones) {
+        return;
+    }
+    if (node.parent && (node.flags & InstanceFlag::RequireParentFullDetail) &&
+        (!(node.parent->flags & InstanceFlag::Visible) || node.parent->bodyPartIndex > 0)) {
+        node.flags &= ~InstanceFlag::Visible;
+    }
+    if (node.flags & InstanceFlag::Visible) {
+        // ORIGINAL_BEHAVIOR: A streak in front of the near plane skips its children's LOD traversal too.
+        if ((node.flags & InstanceFlag::StarfieldStreak) &&
+            add(node.scaledSize, node.cameraPosition.z) >= 0) {
+            return;
         }
-        if (node.flags & InstanceFlag::Visible) {
-            // ORIGINAL_BEHAVIOR: An always-visible object in front of the near plane skips its children's LOD traversal too.
-            if ((node.flags & InstanceFlag::StarfieldStreak) &&
-                add(node.scaledSize, node.cameraPosition.z) >= 0) {
-                return;
-            }
-            selectDetail(node, view, graph, bodies, byDistance);
-        }
+        selectDetail(node, view, graph, bodies, byDistance);
     }
     for (auto* child : node.children) {
         visibilityTree(*child, view, graph, bodies, byDistance);
@@ -534,7 +539,9 @@ FloatMatrix cubeView(SceneInstance& camera, unsigned face) {
                                  {0, -kFixedOne, 0}, {0, 0, kFixedOne},  {0, 0, -kFixedOne}};
     // SDL GPU and D3D9 both render to the top-left origin used by DDS cube faces.
     const Vec3 forward = kDirections[face];
-    const Vec3 up = face == 2 ? Vec3{0, 0, -kFixedOne} : face == 3 ? Vec3{0, 0, kFixedOne} : Vec3{0, kFixedOne, 0};
+    const Vec3 up = face == 2   ? Vec3{0, 0, -kFixedOne}
+                    : face == 3 ? Vec3{0, 0, kFixedOne}
+                                : Vec3{0, kFixedOne, 0};
     const Vec3 right = cross(up, forward);
     FloatMatrix m = FloatMatrix::identity();
     for (int i = 0; i < 3; ++i) {
@@ -656,8 +663,7 @@ void renderScenes(SceneGraph& graph, BodyStore& bodies, SceneRenderDevice& devic
         SceneInstance* particleCamera = nullptr;
         if (scene->flags & SceneFlag::Active) {
             for (auto* camera : scene->cameras) {
-                if (!(camera->cameraFlags & CameraFlag::Active) ||
-                    camera->deviceViewport == CameraViewport::Released) {
+                if (!(camera->cameraFlags & CameraFlag::Active)) {
                     continue;
                 }
                 cameras.push_back(camera);
@@ -689,8 +695,9 @@ void renderScenes(SceneGraph& graph, BodyStore& bodies, SceneRenderDevice& devic
             scene->flags &= ~SceneFlag::HasParticles;
         }
     }
-    std::stable_sort(cameras.begin(), cameras.end(),
-                     [](auto* a, auto* b) { return a->priority < b->priority; });
+    system::nativeSort(std::span(cameras), [](const auto* a, const auto* b) {
+        return int(a->priority > b->priority) - int(a->priority < b->priority);
+    });
     auto beginView = [&](const SceneView& view) {
         if (options.uploadTextures) {
             options.uploadTextures();
@@ -706,33 +713,33 @@ void renderScenes(SceneGraph& graph, BodyStore& bodies, SceneRenderDevice& devic
         }
         device.endView(view);
     };
+    auto rotateScene = [&](const SceneView& view) {
+        auto& camera = view.camera;
+        for (auto* root : view.scene.instances) {
+            if (camera.cameraFlags & CameraFlag::WrapStarfield) {
+                wrapStarfield(*root, camera, graph, bodies);
+            }
+            visitInstanceTree(*root, [&](SceneInstance& node) { rotateForCamera(node, camera); });
+        }
+    };
     auto drawView = [&](SceneView& view, bool isLensflare) {
         auto* camera = &view.camera;
         auto& scene = view.scene;
         if (view.width <= 0 || view.height <= 0) {
             return;
         }
-        if (!isLensflare) {
-            for (auto* root : scene.instances) {
-                if (camera->cameraFlags & CameraFlag::WrapStarfield) {
-                    wrapStarfield(*root, *camera, graph, bodies);
-                }
-                visitInstanceTree(*root, [camera](SceneInstance& node) { rotateForCamera(node, *camera); });
-            }
-        }
-        view.lights = collectCameraLights(view.scene, view.camera);
+        rotateScene(view);
         if (view.environmentFace < 0) {
+            view.lights = collectCameraLights(scene, *camera);
             beginView(view);
             if (camera->causticId && graph.textureAnimations) {
                 graph.textureAnimations->update(camera->causticAnimation, view.clock);
             }
         }
-        if (!isLensflare) {
-            for (auto* root : scene.instances) {
-                visibilityTree(*root, view, graph, bodies, false);
-            }
+        for (auto* root : scene.instances) {
+            visibilityTree(*root, view, graph, bodies, false);
         }
-        if (!isLensflare && view.environmentFace < 0 && graph.updateSceneSound) {
+        if (graph.updateSceneSound) {
             graph.updateSceneSound(scene, *camera);
         }
         submitSceneMeshes(view, graph, bodies, device, isLensflare);
@@ -792,6 +799,8 @@ void renderScenes(SceneGraph& graph, BodyStore& bodies, SceneRenderDevice& devic
                         view.y = 0;
                         view.x = 0;
                         view.width = view.height = 256;
+                        // ORIGINAL_BEHAVIOR: Sample lights before moving camera-relative roots on each face.
+                        view.lights = collectCameraLights(view.scene, *camera);
                         updateCameraMotion(*camera, graph.jobs.clock);
                         drawView(view, false);
                     }
@@ -811,6 +820,8 @@ void renderScenes(SceneGraph& graph, BodyStore& bodies, SceneRenderDevice& devic
             auto flags = camera->cameraFlags;
             camera->cameraFlags &= ~(CameraFlag::ClearColor | CameraFlag::ClearDepth);
             auto view = viewFor(*camera);
+            // ORIGINAL_BEHAVIOR: Fades repeat rotation without another visibility or LOD pass.
+            rotateScene(view);
             beginView(view);
             device.drawFade(view, camera->fadeValue);
             endView(view);

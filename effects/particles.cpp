@@ -203,7 +203,8 @@ void Particles::emit(System& s, int now, Vec3 position, Quaternion rot, Vec3 vel
                 active_.emplace_back();
             }
             auto& p = active_.back();
-            e.lastUpdate = std::max(add(e.lastUpdate, interval), s.lastUpdate);
+            const int next = add(e.lastUpdate, interval);
+            e.lastUpdate = sub(next, s.lastUpdate) < 0 ? s.lastUpdate : next;
             p.lastUpdate = e.lastUpdate;
             p.expiry = add(add(p.lastUpdate, d.lifetime),
                            d.lifetimeVariation ? data_.random.X_LongRandom(d.lifetimeVariation) : 0);

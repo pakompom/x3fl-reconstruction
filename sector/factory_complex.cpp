@@ -174,17 +174,31 @@ void createTube(SectorWorld& world, Station& connection, const Socket& from, con
         return;
     }
     float radius = float(pipe->instance->size);
+#ifdef _WIN32
+    float span = (radius + radius) - radius * 0.06f;
+#else
     float span = (radius + radius) - (radius / 100.0f) * 6.0f;
+#endif
     float length = float(distance(start, end));
     if (span <= 0 || length <= 0) {
         return;
     }
-    int count = truncateToWord(std::ceil(length / span));
+#ifdef _WIN32
+    // ORIGINAL_BEHAVIOR: The rounded reciprocal affects the section count at exact multiples.
+    float inverseSpan = 1.0f / span;
+    auto spans = [inverseSpan](float distance) { return distance * inverseSpan; };
+    float inverseLength = 1.0f / length;
+    auto direction = [inverseLength](int component) { return float(component) * inverseLength; };
+#else
+    auto spans = [span](float distance) { return distance / span; };
+    auto direction = [length](int component) { return float(component) / length; };
+#endif
+    int count = truncateToWord(std::ceil(spans(length)));
     if (count <= 0) {
         return;
     }
-    float step = length / float(count), zScale = step / span;
-    float dx = float(line.x) / length, dy = float(line.y) / length, dz = float(line.z) / length;
+    float step = length / float(count), zScale = spans(step);
+    float dx = direction(line.x), dy = direction(line.y), dz = direction(line.z);
     auto rotation = pipeOrientation(line, {0, kFixedOne, 0});
     for (int i = 0; i < count; ++i) {
         if (i) {

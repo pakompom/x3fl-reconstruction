@@ -152,15 +152,11 @@ RenderGroup prepareGroup(ModelMesh& mesh, MeshPart& part, FaceGroup& group, bool
             source[j + 3] = mesh.secondaryUV[i].v / 65536.0f;
         }
         auto n = toFloat(v.normal);
-#ifdef _WIN32
-        if (u > 1 || w > 1 || u < 0 || w < 0) {
-            flags |= 0x400;
-        }
-#else
-        // ORIGINAL_BEHAVIOR: [port] Linux tolerates UVs in [-0.11,1.11] and replaces zero normals;
-        // Windows checks [0,1] and keeps zero normals.
+#ifndef _WIN32
+        // ORIGINAL_BEHAVIOR: [port] Windows checks [0,1] but discards the result, preserving
+        // the part's explicit wrap setting. It also keeps zero normals.
         if (u > 1.11 || w > 1.11 || u < -.11 || w < -.11) {
-            flags |= 0x400;
+            part.flags |= MeshPart::WrapTexture;
         }
         if (n == Float3{}) {
             n.z = 1.f;
@@ -184,9 +180,6 @@ RenderGroup prepareGroup(ModelMesh& mesh, MeshPart& part, FaceGroup& group, bool
                 flags |= 0x800;
             }
         }
-    }
-    if (flags & 0x400) {
-        part.flags |= MeshPart::WrapTexture;
     }
     if (bump && (flags & 0x800)
 #ifdef _WIN32

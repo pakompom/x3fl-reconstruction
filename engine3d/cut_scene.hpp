@@ -91,6 +91,7 @@ struct Cut {
     std::vector<MotionPath> paths;
     Vec3 position{};
     Basis rotation{};
+    bool unloaded{};
 };
 
 // These calls reach the external B3D body/cut registry and the mesh body loader.

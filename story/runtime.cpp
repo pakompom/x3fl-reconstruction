@@ -1446,7 +1446,10 @@ template <bool singleStep> TaskState Runtime::execute(Task& task, const NativeDi
                 return task.state;
             }
             if (next == aot::missing) {
-                throw StoryFormatError("invalid compiled Story entry " + std::to_string(pc));
+                // ORIGINAL_BEHAVIOR: Same-version saves can resume at an instruction
+                // inside a compiled region. Decode from that PC just as after a step.
+                task.pc = pc;
+                break;
             }
             pc = next;
         }

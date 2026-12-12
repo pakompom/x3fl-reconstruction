@@ -102,7 +102,8 @@ std::optional<story::NativeResult> CutsceneTakes::dispatchCutQuery(std::uint16_t
                     bestDistance = distance;
                     result = i;
                 } else {
-                    // A one-in-five draw can finish early; when none succeeds, return the last match.
+                    // ORIGINAL_BEHAVIOR: Each match gets a one-in-five chance to end the search.
+                    // If all draws fail, the last matching path wins.
                     result = i;
                     if (!world_.randomInteger(5)) {
                         break;

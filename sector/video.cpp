@@ -191,6 +191,8 @@ void SectorWorld::updateSectorVideo(SectorObject& space) {
         auto& video = database.videos[v];
         auto& c = candidates[v];
         int count = channels(video);
+        // ORIGINAL_BEHAVIOR: A one-channel video only checks the nearest screen.
+        // A matching channel on a farther screen cannot qualify that video.
         int checked = std::min(int(nearby), count);
         for (int slot = 0; slot < count; ++slot) {
             auto& found = c.screens[slot];

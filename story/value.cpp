@@ -300,6 +300,8 @@ void Table::add(const Program& program, const Value& key, const Value& value) {
 
 // SV_TableNew. Linux 0x080b3500 | Windows 0x004c7db0
 std::int32_t Table::addWithNewKey(const Program& program, const Value& value) {
+    // ORIGINAL_BEHAVIOR: Creation and SE_TableClear both set the cursor to 1.
+    // SE_TableNew increments before searching, so its first key in an empty table is 2.
     const auto start = keyCursor_;
     do {
         keyCursor_ = keyCursor_ >= 0x7ffffffe ? 1 : keyCursor_ + 1;

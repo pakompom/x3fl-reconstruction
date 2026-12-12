@@ -98,6 +98,7 @@ void EffectSystem::movingObject(SectorObject& object) {
                     particles.attach(object, index, emitter, p, now_);
                 }
             }
+            // ORIGINAL_BEHAVIOR: Maneuver jets still consume attachment indices in the exhaust list.
             ++index;
         }
     }

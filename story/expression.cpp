@@ -315,6 +315,8 @@ std::optional<NativeResult> Runtime::dispatchVMCommand(std::uint16_t command, st
     case SE_GetNum:
         return nativeReturn(Int{1});
     case SE_SetMaxOpCount:
+        // ORIGINAL_BEHAVIOR: Both retail dispatchers store the limit, but neither
+        // SB_ExecuteBytecode loop checks it or yields when the limit is reached.
         maxOpCount_ = inlineWord(arg);
         break;
     case SE_GetStoryTasks:

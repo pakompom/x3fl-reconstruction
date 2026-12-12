@@ -257,7 +257,8 @@ struct GPURenderer::State {
         return cached.image;
     }
 
-    const Image& texture(const SceneView& view, Word id, unsigned unit) {
+    const Image& texture(const SceneView& view, Word id, unsigned unit,
+                         const RenderTexture* resolved = nullptr) {
         const auto& defs = view.definitions;
         if (unit == 4 && faces == 6 && view.environmentFace < 0 && view.environmentReady &&
             unsigned(id) < defs.textures.size() &&
@@ -265,7 +266,7 @@ struct GPURenderer::State {
             return environment;
         }
         if (id > 0 && owner.textureOverride) {
-            auto source = owner.textureOverride(id);
+            const auto source = resolved ? *resolved : owner.textureOverride(id);
             if (source.bitmap && source.bitmap->cube == (unit == 4)) {
                 const auto& image = update(id, source);
                 if (image.texture) {
@@ -469,6 +470,18 @@ void GPURenderer::draw(const SceneView& view, const DrawPart& draw) {
 
         PipelineKey key{material.program, material.features,
                         group.usesTangents ? Layout::Tangents : Layout::Mesh};
+        RenderTexture bump;
+#ifndef _WIN32
+        // ORIGINAL_BEHAVIOR: [port] Linux 0x0817ff31 tests the loaded t_BumpTexture bitmap's
+        // DDS flag before choosing the ship program and its sampler set.
+        if (key.program == ShaderProgram::BaseNormalShip && (key.features & ShaderFeature::Bump) &&
+            textureOverride) {
+            bump = textureOverride(material.texture[1]);
+            if (bump.bitmap && !(bump.bitmap->flags & 0x400)) {
+                key.program = ShaderProgram::BaseNormalShipBumpOld;
+            }
+        }
+#endif
         key.depth = !material.depthTest ? Depth::Off : material.depthWrite ? Depth::Write : Depth::Read;
         key.cull = material.cull;
         key.blend = material.blend;
@@ -490,7 +503,8 @@ void GPURenderer::draw(const SceneView& view, const DrawPart& draw) {
         while (mask) {
             const unsigned unit = std::countr_zero(mask);
             mask &= mask - 1;
-            const auto& image = s.texture(view, material.texture[unit], unit);
+            const auto& image =
+                s.texture(view, material.texture[unit], unit, unit == 1 && bump.resolved ? &bump : nullptr);
             Sampling sampling{};
             sampling.mip = image.mip;
             if (unit != 4) {

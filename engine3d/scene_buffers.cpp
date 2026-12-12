@@ -207,13 +207,16 @@ BodyBatch* SceneBuffers::findOrCreate(SceneInstance& node, BodyStore& bodies) {
                     mat = std::prev(batch.materials.end());
                     if (body->flags & ModelBody::LocalMaterials) {
                         const auto& source = body->materials[group.material];
-                        item.materialFlags = source.flags;
                         if (source.shader) {
                             item.effect = source.shader->effect;
                         }
-                    } else {
-                        item.materialFlags = defs.materials[group.material].flags;
                     }
+                }
+                // ORIGINAL_BEHAVIOR: Keep the first effect, but let later groups fill zero flags.
+                if (!mat->materialFlags) {
+                    mat->materialFlags = body->flags & ModelBody::LocalMaterials
+                                             ? body->materials[group.material].flags
+                                             : defs.materials[group.material].flags;
                 }
                 mat->verticesPerInstance += group.faces.size() * 3;
                 batch.verticesPerInstance += group.faces.size() * 3;

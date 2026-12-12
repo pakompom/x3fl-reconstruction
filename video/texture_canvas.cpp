@@ -82,13 +82,11 @@ int TextureCanvas::B3D_TexTextBlockCentered(Word id, std::string_view text, int 
 // B3D_SetTexturePixel. Linux 0x08088130 | Windows 0x004a7a40
 void TextureCanvas::pixel(int id, int x, int y, std::uint32_t color) {
     if (id < 0 && id != INT32_MIN) {
-        if (auto* def = animations_.find(-id)) {
-            for (auto& t : def->tiles) {
-                if (t.texture >= 0 && x >= t.x && x < t.x + t.width && y >= t.y && y < t.y + t.height) {
-                    pixel(t.texture, x - t.x + t.textureX, y - t.y + t.textureY, color);
-                }
+        drawTiles(id, [&](const auto& t) {
+            if (x >= t.x && x < t.x + t.width && y >= t.y && y < t.y + t.height) {
+                pixel(t.texture, x - t.x + t.textureX, y - t.y + t.textureY, color);
             }
-        }
+        });
     } else if (auto level = writable(id)) {
         if (recording) {
             recording->textureCommand("RTSP", {id, x, y, recording->textureColor(color)});
@@ -102,18 +100,16 @@ void TextureCanvas::pixel(int id, int x, int y, std::uint32_t color) {
 // B3D_TexRectFill. Linux 0x08087640 | Windows 0x004a7070
 void TextureCanvas::fill(int id, int x, int y, int w, int h, std::uint32_t color) {
     if (id < 0 && id != INT32_MIN) {
-        if (auto* def = animations_.find(-id)) {
-            for (auto& t : def->tiles) {
-                int left = std::max<int>(x, t.x);
-                int top = std::max<int>(y, t.y);
-                int right = std::min(x + w, t.x + t.width);
-                int bottom = std::min(y + h, t.y + t.height);
-                if (t.texture >= 0 && left < right && top < bottom) {
-                    fill(t.texture, left - t.x + t.textureX, top - t.y + t.textureY, right - left,
-                         bottom - top, color);
-                }
+        drawTiles(id, [&](const auto& t) {
+            int left = std::max<int>(x, t.x);
+            int top = std::max<int>(y, t.y);
+            int right = std::min(x + w, t.x + t.width);
+            int bottom = std::min(y + h, t.y + t.height);
+            if (left < right && top < bottom) {
+                fill(t.texture, left - t.x + t.textureX, top - t.y + t.textureY, right - left, bottom - top,
+                     color);
             }
-        }
+        });
         return;
     }
     if (auto level = writable(id)) {
@@ -135,17 +131,14 @@ int TextureCanvas::B3D_TexDrawText(int id, std::string_view text, int font, int 
     if (id < 0 && id != INT32_MIN) {
         int best = 0;
         auto* f = fonts_.find(font);
-        if (auto* def = animations_.find(-id); def && f) {
-            for (auto& t : def->tiles) {
-                if (t.texture < 0 || right <= t.x || x >= t.x + t.width || y + f->cellHeight <= t.y ||
-                    y >= t.y + t.height) {
-                    continue;
-                }
-                best = std::max(best, B3D_TexDrawText(t.texture, text, font, x - t.x + t.textureX,
-                                                      y - t.y + t.textureY, right - t.x + t.textureX, color,
-                                                      flags));
+        drawTiles(id, [&](const auto& t) {
+            if (!f || right <= t.x || x >= t.x + t.width || y + f->cellHeight <= t.y || y >= t.y + t.height) {
+                return;
             }
-        }
+            best =
+                std::max(best, B3D_TexDrawText(t.texture, text, font, x - t.x + t.textureX,
+                                               y - t.y + t.textureY, right - t.x + t.textureX, color, flags));
+        });
         return best;
     }
     auto* level = writable(id);
@@ -191,15 +184,13 @@ void TextureCanvas::textBlock(int id, std::string_view text, int font, int x, in
 // Linux 0x080882c0 | Windows 0x004a7b70
 void TextureCanvas::B3D_TexLine(int id, int x1, int y1, int x2, int y2, std::uint32_t color) {
     if (id < 0 && id != INT32_MIN) {
-        if (auto* def = animations_.find(-id)) {
-            for (auto& t : def->tiles) {
-                // ORIGINAL_BEHAVIOR: Collection culling compares endpoints in their supplied order.
-                if (t.texture >= 0 && t.x <= x2 && t.x + t.width > x1 && t.y <= y2 && t.y + t.height > y1) {
-                    B3D_TexLine(t.texture, x1 - t.x + t.textureX, y1 - t.y + t.textureY,
-                                x2 - t.x + t.textureX, y2 - t.y + t.textureY, color);
-                }
+        drawTiles(id, [&](const auto& t) {
+            // ORIGINAL_BEHAVIOR: Collection culling compares endpoints in their supplied order.
+            if (t.x <= x2 && t.x + t.width > x1 && t.y <= y2 && t.y + t.height > y1) {
+                B3D_TexLine(t.texture, x1 - t.x + t.textureX, y1 - t.y + t.textureY, x2 - t.x + t.textureX,
+                            y2 - t.y + t.textureY, color);
             }
-        }
+        });
         return;
     }
     auto* level = writable(id);
@@ -221,15 +212,13 @@ void TextureCanvas::B3D_TexLine(int id, int x1, int y1, int x2, int y2, std::uin
 void TextureCanvas::B3D_TexCircle(int id, int cx, int cy, int radius, int aspect, std::uint32_t color,
                                   bool filled) {
     if (id < 0 && id != INT32_MIN) {
-        if (auto* def = animations_.find(-id)) {
-            for (auto& t : def->tiles) {
-                if (t.texture >= 0 && cx + radius >= t.x && cx - radius < t.x + t.width &&
-                    cy + radius >= t.y && cy - radius < t.y + t.height) {
-                    B3D_TexCircle(t.texture, cx - t.x + t.textureX, cy - t.y + t.textureY, radius, aspect,
-                                  color, filled);
-                }
+        drawTiles(id, [&](const auto& t) {
+            if (cx + radius >= t.x && cx - radius < t.x + t.width && cy + radius >= t.y &&
+                cy - radius < t.y + t.height) {
+                B3D_TexCircle(t.texture, cx - t.x + t.textureX, cy - t.y + t.textureY, radius, aspect, color,
+                              filled);
             }
-        }
+        });
         return;
     }
     auto* level = writable(id);

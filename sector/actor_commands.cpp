@@ -216,7 +216,21 @@ void changeCutJobs(SceneJobs& jobs, SceneInstance& instance, int cut, bool resta
 // SA_CalcReward, within SA_SysCall. Linux 0x08124060 | Windows 0x0046a640
 int calculateReward(SectorWorld& world, const Arguments& a) {
     double difficulty = a[1];
-    double factor = (difficulty * difficulty * 11.0 - difficulty * 23.0 + 16.0) * 0.01;
+    double factor = difficulty * difficulty * 11.0 - difficulty * 23.0 + 16.0;
+#ifdef _WIN32
+    // ORIGINAL_BEHAVIOR: Windows folds the percentage into the rank coefficients.
+    // Rounding before the final product can change the integer reward by one.
+    if (a[0] == 1) {
+        double rank = a[5] + 5.0;
+        double reward = rank * rank * (0.7 * 0.01) - (a[5] * 0.215 + 1.075) + (165.0 * 0.01);
+        return truncateToWord(factor * reward);
+    }
+    if (a[0] == 2 || a[0] == 3) {
+        double rank = a[a[0] == 2 ? 4 : 3];
+        return truncateToWord(factor * (rank * rank * (0.07 * 0.01) - rank * 0.045 + 0.75));
+    }
+#else
+    factor *= 0.01;
     if (a[0] == 1) {
         double rank = a[5] + 5.0;
         return truncateToWord(factor * (rank * rank * 0.7 - rank * 21.5 + 165.0));
@@ -225,6 +239,7 @@ int calculateReward(SectorWorld& world, const Arguments& a) {
         double rank = a[a[0] == 2 ? 4 : 3];
         return truncateToWord(factor * (rank * rank * 0.07 - rank * 4.5 + 75.0));
     }
+#endif
     if (a[0] != 0 || !a[2]) {
         return 0;
     }
@@ -412,11 +427,7 @@ std::optional<NativeResult> SectorWorld::dispatchActors(std::uint16_t code, std:
                     std::array args{object->id};
                     queueStory(150, "NotifyDockingAbort", args);
                 } else if (object->flight.course == WarpIn) {
-                    if (object->instance) {
-                        object->instance->overrideEffect = 0;
-                        object->instance->position = object->instancePosition = object->coursePosition;
-                    }
-                    object->flags &= ~0x400u;
+                    resetWarp(*object);
                 }
                 object->flight.course = Stopped;
                 object->courseUpdateTime = now_;

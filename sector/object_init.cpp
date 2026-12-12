@@ -47,6 +47,8 @@ void SectorWorld::initializeAppearance(SectorObject& object, int flags, int flag
     auto& node = *object.instance;
     object.hasInstance = true;
     if (object.type != MainType::Nebula) {
+        // ORIGINAL_DEVIATION: Retail narrows the initial body ID to signed 16 bits. Keep the
+        // full ID here as in O_SetSubType so large mods retain the model and collision shape.
         data.graph.setBody(node, object.bodyId);
         if (object.type != MainType::Bullet) {
             data.graph.makeCollisionBox(node, 0);
@@ -183,7 +185,7 @@ void SectorWorld::initialize(SectorObject& object, MainType kind, std::int16_t s
         sound = ship.engineSound;
         modelIndex = ship.engineGlow;
         nativeFlags = 0x20000;
-        // ORIGINAL_BUG: The Linux constructor computes flags2 for the spacefly but only ORs it into bullet instances.
+        // ORIGINAL_BUG: Both constructors compute flags2 for the spacefly but only OR it into bullet instances.
         nativeFlags2 = subtype == SS_SH_SPACEFLY ? 0x20000000 : 0;
         object.skin = record->common.skin;
         break;

@@ -112,6 +112,8 @@ struct Fields {
     }
 
     bool text(std::string& s) {
+        // ORIGINAL_DEVIATION: Enforce O_Load's 1000-byte limit when saving too.
+        // Retail O_Save writes the whole object name even when it makes the slot unloadable.
         // Sector names retain the available prefix on a short read.
         return in ? in->text(s, 1000, true) : out->text(s, 1000);
     }

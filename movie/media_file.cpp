@@ -66,6 +66,8 @@ std::optional<MediaFile> findMediaFile(const vfs::AssetStore& assets, int id,
     if (auto result = match("soundtrack/" + song, MediaKind::Mp3)) {
         return result;
     }
+    // ORIGINAL_DEVIATION: [port] Linux stops after the two MP3 paths. Also search
+    // the Windows WMA paths so a Windows installation can supply the soundtrack.
     song = std::string(number) + ".wma";
     if (auto result = match("addon2/soundtrack/" + song, MediaKind::Wma)) {
         return result;

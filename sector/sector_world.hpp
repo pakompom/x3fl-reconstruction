@@ -64,7 +64,7 @@ struct WorldServices {
 
 class SectorWorld final : public CombatEffects, public WeaponHost {
 public:
-    explicit SectorWorld(GameData&);
+    SectorWorld(GameData&, std::uint32_t& inputFlags);
     ~SectorWorld() override;
     SectorWorld(const SectorWorld&) = delete;
     SectorWorld& operator=(const SectorWorld&) = delete;
@@ -219,6 +219,8 @@ private:
     bool decoupleShip(SectorObject*, int scriptOwner, int cutId, int context);
     int startInGameScene(SectorObject* owner, int scriptOwner, int cutId, int context, bool detachedPaths);
     void updateCourses(SectorObject&);
+    static void setLocalPosition(SectorObject&, engine3d::Vec3);
+    static void resetWarp(SectorObject&);
     std::optional<story::NativeResult> dispatchCourse(std::uint16_t, std::span<const story::Value>, int task);
     void updateShipCourse(SectorObject&, SectorObject& space, int dt);
     void updateAttackCourse(SectorObject&);

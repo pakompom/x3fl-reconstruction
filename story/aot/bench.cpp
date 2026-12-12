@@ -268,6 +268,13 @@ void exercise(const Program& program, bool timing) {
             vm.findObject(402)->variables.at(15) = known;
             auto task = vm.start(402, "GetKnownRaceMask");
             require(task && vm.step(*task, session->dispatch) == TaskState::Ready, "single step");
+            // A saved PC can be inside a compiled region. The debugger's step flag is transient.
+            Session restored(vm.program());
+            require(restored.vm.restoreState(vm.saveState()), "restore mid-block task");
+            auto resumed = restored.vm.findTask(task->id);
+            require(resumed && restored.vm.run(*resumed, restored.dispatch) == TaskState::Returned &&
+                        resumed->result.get<int>() == 0x7fe00000,
+                    "resume mid-block from save");
             require(vm.run(*task, session->dispatch) == TaskState::Returned &&
                         task->result.get<int>() == 0x7fe00000,
                     "resume mid-block after stepping");

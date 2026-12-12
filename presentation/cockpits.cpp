@@ -404,9 +404,19 @@ std::optional<GalaxyMapCamera> Cockpits::Impl::mapCamera(engine3d::JobScene* sce
         return {};
     }
     auto& c = *scene->cameras.front();
-    return GalaxyMapCamera{c.position,        c.viewport[2],      c.viewport[0],       c.viewport[3],
-                           c.viewport[1],     c.aspectX,          c.aspectY,           game.video.scaleX,
-                           game.video.scaleY, game.video.width(), game.video.height(), c.accumulatedRoll};
+    return GalaxyMapCamera{c.position,
+                           c.viewport[2],
+                           c.viewport[0],
+                           c.viewport[3],
+                           c.viewport[1],
+                           c.aspectX,
+                           c.aspectY,
+                           game.video.scaleX,
+                           game.video.scaleY,
+                           game.video.width(),
+                           game.video.height(),
+                           c.accumulatedRoll,
+                           {c.id}};
 }
 
 // ID_UpdateCockpits. Linux 0x08135620 | Windows 0x0041e550

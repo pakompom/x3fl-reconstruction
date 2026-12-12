@@ -4,7 +4,6 @@
 #include "live_fields.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <unordered_map>
 
 namespace x3fl::save {
@@ -199,6 +198,11 @@ template <bool loading> struct WorldFields : detail::LiveFields<loading> {
             for (int i = std::max(0, object.closeObjectCount);
                  i < static_cast<int>(object.closeObjects.size()); ++i) {
                 object.closeObjects[i] = nullptr;
+            }
+        } else {
+            // ORIGINAL_BEHAVIOR: Turrets added to TShips after the save retain the zeroed load-time basis.
+            for (std::size_t i = record.turrets.size(); i < object.turrets.size(); ++i) {
+                object.turrets[i].localOrientation = {};
             }
         }
         for (std::size_t i = 0; i < std::min(record.turrets.size(), object.turrets.size()); ++i) {
@@ -456,11 +460,7 @@ bool restoreSectorWorld(sector::SectorWorld& world, SectorState& image) {
             auto delta = object->instance && other && other->instance
                              ? object->instance->position - other->instance->position
                              : engine3d::Vec3{};
-            float x = static_cast<float>(delta.x);
-            float y = static_cast<float>(delta.y);
-            float z = static_cast<float>(delta.z);
-            object->closeDistances[i] =
-                engine3d::truncateToWord(std::sqrt(static_cast<double>(x * x + y * y + z * z)));
+            object->closeDistances[i] = engine3d::length(delta);
         }
         sector::setFlightMode(world.data.objects, *object, object->flight.profileMode, true, true);
     }

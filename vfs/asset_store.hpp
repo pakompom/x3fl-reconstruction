@@ -109,6 +109,7 @@ private:
     };
 
     bool loadCatalog(const std::filesystem::path& indexFile);
+    bool decodeCatalog(const std::filesystem::path& indexFile, std::span<char> index);
     mutable std::filesystem::path root_;
     std::vector<Catalog> catalogs_;
 };

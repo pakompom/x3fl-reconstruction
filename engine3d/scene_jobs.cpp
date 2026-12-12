@@ -518,13 +518,14 @@ void SceneJobs::update(Word gameClock) {
         bool active = false;
         for (auto* node : take->instances) {
             if (node) {
+                // ORIGINAL_BEHAVIOR: Stopped paths still accumulate the take's transform every frame.
                 node->position = transformByColumns(node->position, take->rotation) + take->position;
                 multiply(node->rotation, take->rotation, node->rotation);
                 node->velocity = transformByColumns(node->velocity, take->rotation) + take->velocity;
                 active |= (node->jobFlags & (JobFlag::Active | JobFlag::Stopped)) == JobFlag::Active;
             }
         }
-        if (take->state == 2 && !take->instances.empty() && !active) {
+        if (take->state == 2 && !take->cut->unloaded && !take->instances.empty() && !active) {
             stopTake(*take);
         }
     }

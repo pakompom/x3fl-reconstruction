@@ -32,6 +32,14 @@ template <class T> int objectId(const T* value) {
     return value ? value->id : 0;
 }
 
+float cameraScale(int percent) {
+#ifdef _WIN32
+    return percent * 0.01f;
+#else
+    return percent / 100.f;
+#endif
+}
+
 void applyLightType(SceneInstance& light, const LightType& type) {
     if (type.type == 1) {
         light.flags |= InstanceFlag::DirectionalLight;
@@ -57,7 +65,7 @@ std::optional<story::NativeResult> Game::B3D_SysCall(std::uint16_t command, std:
     using namespace engine3d;
     using enum story::SceneCommand;
     using story::nativeReturn;
-    auto argInt = [&](unsigned index) { return story::nativeInteger(args, index); };
+    auto argInt = [&](unsigned index) { return story::nativeIntegerOrStringOffset(args, index); };
     auto argString = [&](unsigned index) {
         return index < args.size() ? story::stringValue(*program_, args[index]).value_or("")
                                    : std::string_view{};
@@ -288,11 +296,14 @@ std::optional<story::NativeResult> Game::B3D_SysCall(std::uint16_t command, std:
         return nativeReturn();
     case B3D_SceneEnable:
     case B3D_SceneDisable:
-        if (auto* scene = findScene()) {
+        if (auto* scene = findScene();
+            scene && (command == B3D_SceneEnable || (scene->flags & SceneFlag::Active))) {
             graph.setActive(*scene, command == B3D_SceneEnable);
         }
         return nativeReturn();
     case B3D_SceneGetCamera:
+        // ORIGINAL_DEVIATION: The retail empty-list sentinel aliases a pointer. Return
+        // the null ID so a script never mistakes an empty scene for a live camera.
         if (auto* scene = findScene(); scene && !scene->cameras.empty()) {
             return nativeReturn(scene->cameras.front()->id);
         }
@@ -301,20 +312,23 @@ std::optional<story::NativeResult> Game::B3D_SysCall(std::uint16_t command, std:
     case B3D_InstFind:
     case B3D_CameraFind:
         if (auto* scene = findScene()) {
-            auto& list = command == B3D_CameraFind ? scene->cameras : scene->instances;
-            const int previous = argInt(command == B3D_InstFindByBodyID ? 2 : 1);
-            auto it = list.begin();
-            if (previous) {
-                it = std::find_if(it, list.end(), [&](auto* p) { return p->id == previous; });
-                if (it != list.end()) {
-                    ++it;
+            const bool byBody = command == B3D_InstFindByBodyID;
+            const int previous = argInt(byBody ? 2 : 1);
+            auto* cursor = previous ? graph.find(previous) : nullptr;
+            if (previous && !cursor && !byBody) {
+                return nativeReturn();
+            }
+            // ORIGINAL_BEHAVIOR: Follow the cursor's own sibling link. Only a body
+            // search restarts at the scene head when its cursor is gone or has moved.
+            std::span<SceneInstance* const> list =
+                command == B3D_CameraFind ? scene->cameras : scene->instances;
+            if (cursor && (!byBody || cursor->scene == scene)) {
+                list = graph.following(*cursor);
+            }
+            for (auto* candidate : list) {
+                if (!byBody || candidate->bodyId == argInt(1)) {
+                    return nativeReturn(candidate->id);
                 }
-            }
-            if (command == B3D_InstFindByBodyID) {
-                it = std::find_if(it, list.end(), [&](auto* p) { return p->bodyId == argInt(1); });
-            }
-            if (it != list.end()) {
-                return nativeReturn((*it)->id);
             }
         }
         return nativeReturn();
@@ -499,7 +513,9 @@ std::optional<story::NativeResult> Game::B3D_SysCall(std::uint16_t command, std:
         node->flags2 = argInt(1);
         return nativeReturn();
     case B3D_InstSetAnimTextureIndex:
-        return nativeReturn(data.animations.setIndex(node->textures, argInt(1), argInt(2)));
+        data.animations.setIndex(node->textures, argInt(1), argInt(2));
+        // ORIGINAL_BEHAVIOR: The second SB_ReturnInteger overwrites the selected texture ID.
+        return nativeReturn();
 
     case B3D_InstSetAnimTextureCoords: {
         engine3d::Basis uv;
@@ -660,16 +676,20 @@ std::optional<story::NativeResult> Game::B3D_SysCall(std::uint16_t command, std:
         constexpr double kMaxFieldOfView = 2500.;
         const float extent = float(argInt(1)) / kFixedOne;
         const float distance = float(argInt(2)) / kFixedOne;
-        const float scale = float(argInt(3)) / 100.f;
+        const float scale = cameraScale(argInt(3));
         const float radians = std::atan(extent / (distance * scale));
-        return nativeReturn(int(std::min(kMaxFieldOfView, double(radians) * kFovUnitsPerRadian)));
+        double fov = double(radians) * kFovUnitsPerRadian;
+#ifdef _WIN32
+        fov = float(fov);
+#endif
+        return nativeReturn(int(std::min(kMaxFieldOfView, fov)));
     }
 
     case B3D_CameraCalcDist: {
         constexpr double kRadiansPerFovUnit = 0.0003141592653589793;
         const float extent = float(argInt(1)) / kFixedOne;
         const float tangent = std::tan(float(double(argInt(2)) * kRadiansPerFovUnit));
-        const float scale = float(argInt(3)) / 100.f;
+        const float scale = cameraScale(argInt(3));
         const float distance = extent / (tangent * scale) * kFixedOne;
         return nativeReturn(truncateToWord(distance));
     }
@@ -684,6 +704,8 @@ std::optional<story::NativeResult> Game::B3D_SysCall(std::uint16_t command, std:
     }
 
     case B3D_CameraShake:
+        // ORIGINAL_BEHAVIOR: Each offset is amplitude minus a bounded draw. At
+        // amplitude 1 each angle can stay put or rise by one, but never decrease.
         if (argInt(1) > 0) {
             auto orientation = toEuler(camera->rotation);
             orientation.alpha =

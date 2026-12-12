@@ -101,19 +101,31 @@ template <typename Key> std::size_t keyAt(std::span<const Key> keys, Word time) 
 }
 
 Vec3 axisLog(const RotationKey& key) {
-    const float angle = static_cast<float>(key.axisAngle.angle) / kFixedOne;
+    auto rotation = key.axisAngle;
+#ifndef _WIN32
+    // ORIGINAL_BEHAVIOR: [port] Linux reads the next Euler key through the axis-angle union.
+    // On Windows the axis starts past all three Euler angles.
+    if (!(key.flags & AxisRotation)) {
+        rotation = {key.euler.alpha, {key.euler.beta, key.euler.gamma, 0}};
+    }
+#endif
+    const float angle = static_cast<float>(rotation.angle) / kFixedOne;
     float halfRadians = static_cast<float>(double(angle) * std::numbers::pi_v<float>);
     // ORIGINAL_BEHAVIOR: Only positive half-turns wrap here. Negative angles are left alone.
     if (halfRadians >= std::numbers::pi_v<float> / 2) {
         halfRadians -= std::numbers::pi_v<float>;
     }
-    return scale(key.axisAngle.axis, truncateToWord(halfRadians * kFixedOne));
+    return scale(rotation.axis, truncateToWord(halfRadians * kFixedOne));
 }
 
 Quaternion expTangent(Vec3 log) {
     float radians = static_cast<float>(length(log)) / kFixedOne;
     float sine = std::sin(radians);
+#ifdef _WIN32
+    Word cosine = truncateToWord(std::cos(radians) * kFixedOne);
+#else
     Word cosine = truncateToWord(std::cos(double(radians)) * kFixedOne);
+#endif
     if (std::abs(sine) >= 0.001) {
         log = scaleRatio(log, truncateToWord(sine * kFixedOne), truncateToWord(radians * kFixedOne));
     }

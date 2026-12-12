@@ -118,7 +118,7 @@ class LinuxMovie final : public MovieStream {
     ALuint source_{};
     ALenum audioFormat_{};
     int sampleRate_{};
-    std::int64_t audioSample_{}; // First unqueued sample in an audio-only stream.
+    std::int64_t audioSample_{}; // First unqueued sample in the FFmpeg audio-only fallback.
     bool trimToAudioStart_{};
     int startMs_{};
     int endMs_{-1};
@@ -168,19 +168,43 @@ class LinuxMovie final : public MovieStream {
     }
 
     // Linux 0x08182340 | Windows uses IAudioStreamSample.
-    void readVorbisBlock(int bytes) {
-        pcm_.resize(bytes);
+    double fillVorbisAudio(ALuint buffer) {
+        const int start = engine3d::truncateToWord(ov_time_tell(&vorbis_) * 1000.);
+        lastAudioMs_ = start;
+        if (start < 0 || (endMs_ >= 0 && start >= endMs_)) {
+            return -1;
+        }
+        pcm_.resize(kAudioBlockBytes);
         int size = 0;
         int section = 0;
-        while (size < bytes) {
-            long count = ov_read(&vorbis_, reinterpret_cast<char*>(pcm_.data()) + size, bytes - size, 0, 2, 1,
-                                 &section);
-            if (count <= 0) {
+        while (size < kAudioBlockBytes) {
+            long count = ov_read(&vorbis_, reinterpret_cast<char*>(pcm_.data()) + size,
+                                 kAudioBlockBytes - size, 0, 2, 1, &section);
+            if (count < 0) {
+                return -1;
+            }
+            if (!count) {
                 break;
             }
             size += static_cast<int>(count);
         }
-        pcm_.resize(size);
+        const int end = engine3d::truncateToWord(ov_time_tell(&vorbis_) * 1000.);
+        if (!size || end < start) {
+            return -1;
+        }
+        lastAudioMs_ = end;
+        if (endMs_ >= 0 && end > endMs_) {
+            // ORIGINAL_BEHAVIOR: Trim by whole milliseconds, then round the byte count
+            // up to 32. A short final block may have fewer decoded bytes available.
+            const int trimmed = int(size * (double(endMs_ - start) / (end - start)));
+            if (!trimmed) {
+                return -1;
+            }
+            size = std::min(size, (trimmed + 31) & ~31);
+            lastAudioMs_ = endMs_ + 1;
+        }
+        alBufferData(buffer, audioFormat_, pcm_.data(), size, sampleRate_);
+        return alGetError() == AL_NO_ERROR ? start / 1000. : -1;
     }
 
     bool appendDecodedAudio() {
@@ -238,6 +262,9 @@ class LinuxMovie final : public MovieStream {
 
     // Linux 0x08182590 | Windows uses IAudioStreamSample.
     double fillAudio(ALuint buffer) {
+        if (ownsVorbis_) {
+            return fillVorbisAudio(buffer);
+        }
         const bool audioOnly = flags_ & MovieFlag::AudioOnly;
         const int frameBytes = audioFormat_ == AL_FORMAT_MONO16 ? 2 : 4;
         std::size_t blockBytes = kAudioBlockBytes;
@@ -253,11 +280,7 @@ class LinuxMovie final : public MovieStream {
             pcm_.erase(pcm_.begin(), pcm_.begin() + pcmOffset_);
             pcmOffset_ = 0;
         }
-        if (ownsVorbis_) {
-            readVorbisBlock(static_cast<int>(blockBytes));
-        } else {
-            while (pcm_.size() < blockBytes && appendDecodedAudio()) {
-            }
+        while (pcm_.size() < blockBytes && appendDecodedAudio()) {
         }
         if (pcm_.empty()) {
             return -1;
@@ -405,7 +428,8 @@ public:
             if (flags_ & MovieFlag::NoAudio) {
                 return true;
             }
-            // Depot filenames can contain Linux Vorbis or Windows MP3 and WMA streams.
+            // ORIGINAL_DEVIATION: [port] Linux requires Vorbis for audio-only streams
+            // even under .mp3 names. The FFmpeg fallback accepts Windows depot audio.
             if (ov_fopen(path.c_str(), &vorbis_) == 0) {
                 ownsVorbis_ = true;
                 const auto* info = ov_info(&vorbis_, -1);
@@ -462,14 +486,17 @@ public:
             if (!source_) {
                 return true;
             }
+            if (ownsVorbis_) {
+                // ORIGINAL_BEHAVIOR: Only an explicit stop drains queued lines and timestamps.
+                // ORIGINAL_DEVIATION: Reject failed seeks instead of playing unrelated speech
+                // from the decoder's previous position.
+                return ov_time_seek(&vorbis_, time / 1000.) == 0;
+            }
             drainSource();
             lastAudioMs_ = std::max(time, 0);
             audioSample_ = av_rescale(lastAudioMs_, sampleRate_, 1000);
             pcm_.clear();
             pcmOffset_ = 0;
-            if (ownsVorbis_) {
-                return ov_time_seek(&vorbis_, lastAudioMs_ / 1000.0) == 0;
-            }
             const auto* stream = audio_.input->streams[audio_.index];
             const auto origin = stream->start_time == AV_NOPTS_VALUE ? 0 : stream->start_time;
             // WMA speech spans packets. Decode a short lead-in, then trim to the named line.

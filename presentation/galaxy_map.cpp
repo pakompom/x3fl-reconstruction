@@ -139,6 +139,9 @@ bool GalaxyMap::build(SceneRef scene, GalaxyMapCamera& camera, engine3d::Vec3 or
                                    interpolate(origin.y, to.y, transition),
                                    interpolate(origin.z, to.z, transition)};
             }
+            // ORIGINAL_BEHAVIOR: GetMapSectorState can query the new position during the label pass.
+            instances_.setPosition(camera.instance,
+                                   {camera.position.x, camera.position.y, camera.position.z});
         }
     }
     Projection project(camera);
@@ -234,6 +237,8 @@ bool GalaxyMap::nextSector(Coord from, MapDirection direction, bool revealAll, C
                 continue;
             }
             bool vertical = direction == MapDirection::Up || direction == MapDirection::Down;
+            // ORIGINAL_BEHAVIOR: The grid excludes the current row or column even when
+            // the CUT places another sector in that row or column ahead of the cursor.
             if (vertical ? from.y == y : from.x == x) {
                 continue;
             }

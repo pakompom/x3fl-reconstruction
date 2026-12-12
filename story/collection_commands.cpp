@@ -26,18 +26,22 @@ Value copied(const Value* source) {
 
 // SE_ArrayCopy. Linux 0x080b5960 | Windows 0x004c89e0
 void copyRange(ArrayRef destination, Int destStart, ArrayRef source, Int sourceStart, Int end) {
-    if (!destination) {
-        return;
-    }
+    const std::int64_t destSize = destination ? destination->elements.size() : 0;
     const std::int64_t sourceSize = source ? source->elements.size() : 0;
     const std::int64_t stop = end < 0 ? sourceSize : std::min<std::int64_t>(end, sourceSize);
-    const std::int64_t count =
-        std::min(stop - sourceStart, std::int64_t(destination->elements.size()) - destStart);
+    const auto count = std::min(stop - sourceStart, destSize - destStart);
+    const auto firstWrite = std::max<std::int64_t>(0, -std::int64_t(destStart));
+    // ORIGINAL_BEHAVIOR: The read precedes the destination bounds check. One
+    // in-range read materializes a deferred source even if all writes fail.
+    const auto firstRead = std::max<std::int64_t>(0, -std::int64_t(sourceStart));
+    if (firstRead < firstWrite && firstRead < count) {
+        cell(source, sourceStart + firstRead);
+    }
     // ORIGINAL_BEHAVIOR: The last argument is an exclusive source endpoint. Copies go
     // forward even when the two ranges overlap and share an array.
-    for (std::int64_t i = std::max<std::int64_t>(0, -std::int64_t(destStart)); i < count; ++i) {
-        auto& target = destination->elements[destStart + i];
+    for (std::int64_t i = firstWrite; i < count; ++i) {
         const auto* from = cell(source, sourceStart + i);
+        auto& target = destination->elements.writeCell(destStart + i);
         // SV_Copy clears its destination tag before reading its source tag.
         target = from == &target ? Value{} : copied(from);
     }
@@ -146,6 +150,8 @@ std::optional<NativeResult> dispatchCollectionCommand(const Program& p, std::uin
         case SE_TableExists:
             return nativeReturn(Int(table->find(p, arg(1)) != nullptr));
         case SE_TableNext:
+            // ORIGINAL_BEHAVIOR: A false cursor restarts iteration. Passing the valid
+            // integer key 0 back to this command can return the same key forever.
             return nativeReturn(copied(table->nextKey(p, truth(arg(1)) ? &arg(1) : nullptr)));
         case SE_TableRemove:
             return nativeReturn(table->remove(p, arg(1)));
@@ -178,7 +184,9 @@ std::optional<NativeResult> dispatchCollectionCommand(const Program& p, std::uin
         return a ? *a : ArrayRef{};
     };
     const auto array = arrayAt(0);
-    const auto index = nativeInteger(args, 1);
+    // ORIGINAL_BEHAVIOR: The dispatcher passes the raw index word to the array
+    // helpers. A static string contributes its pool offset.
+    const auto index = nativeIntegerOrStringOffset(args, 1);
     const Int length = array ? static_cast<Int>(array->elements.size()) : 0;
     switch (command) {
     case SE_QSortByName:
@@ -203,7 +211,7 @@ std::optional<NativeResult> dispatchCollectionCommand(const Program& p, std::uin
         return nativeReturn(copied(cell(array, index)));
     case SE_ArrayWrite:
         if (array && index >= 0 && index < length) {
-            array->elements[index] = copyValue(arg(2));
+            array->elements.writeCell(index) = copyValue(arg(2));
         }
         break;
     case SE_ArrayCopy:

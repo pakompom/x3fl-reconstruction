@@ -9,13 +9,6 @@ namespace x3fl::sector {
 using namespace engine3d;
 
 namespace {
-void place(SectorObject& object, Vec3 pos) {
-    object.instancePosition = pos;
-    if (object.instance) {
-        object.instance->position = pos;
-    }
-}
-
 Vec3 randomDirection(system::GameRandom& random) {
     auto part = [&] { return random.X_RandomBounded(10000) - 5000; };
     Vec3 p{part(), part(), part()};
@@ -33,11 +26,15 @@ bool SectorWorld::checkPlacement(SectorObject& object) {
     }
     for (;;) {
         bool repositioned = false;
-        for (const auto& list : object.parent->children) {
-            for (auto* obstacle : list) {
-                if (obstacle == &object || !obstacle->instance || (obstacle->flags & 0x400) ||
-                    obstacle->type == MainType::Camera || obstacle->type == MainType::Planet ||
-                    obstacle->type == MainType::Nebula) {
+        // ORIGINAL_BEHAVIOR: Detail changes can replace a debris object's type without relinking it.
+        const auto& groups = object.parent->children;
+        for (std::size_t i = 0; i < groups.size(); ++i) {
+            if (i == unsigned(MainType::Camera) || i == unsigned(MainType::Planet) ||
+                i == unsigned(MainType::Nebula)) {
+                continue;
+            }
+            for (auto* obstacle : groups[i]) {
+                if (obstacle == &object || !obstacle->instance || (obstacle->flags & 0x400)) {
                     continue;
                 }
                 auto diff = object.instancePosition - obstacle->instancePosition;
@@ -54,7 +51,7 @@ bool SectorWorld::checkPlacement(SectorObject& object) {
                         newPos.z == object.instancePosition.z) {
                         return true;
                     }
-                    place(object, newPos);
+                    setLocalPosition(object, newPos);
                     repositioned = true;
                     break;
                 }
@@ -80,7 +77,7 @@ bool SectorWorld::findClearPosition(SectorObject& object, const SectorObject* an
     for (int attempt = 0; attempt < 20; ++attempt) {
         Vec3 random = randomDirection(data.random);
         int r = add(base, wrap(std::int64_t(spread) * data.random.X_RandomBounded(64)) / 64);
-        place(object, (anchor ? anchor->instancePosition : Vec3{}) + normalizeTo(random, r));
+        setLocalPosition(object, (anchor ? anchor->instancePosition : Vec3{}) + normalizeTo(random, r));
         spread = add(spread, spread / 2);
         if (!checkPlacement(object)) {
             return true;
@@ -91,7 +88,7 @@ bool SectorWorld::findClearPosition(SectorObject& object, const SectorObject* an
 
 // O_FindSafePosition. Linux 0x080fe080 | Windows 0x0044c750
 bool SectorWorld::findSafePosition(SectorObject& object, Vec3 desired) {
-    place(object, desired);
+    setLocalPosition(object, desired);
     if (!checkPlacement(object)) {
         return true;
     }
@@ -104,7 +101,7 @@ bool SectorWorld::findSafePosition(SectorObject& object, Vec3 desired) {
         auto offset = [&](int axis) {
             return mulDiv(axis, wrap(std::int64_t(data.random.X_RandomBounded(16) + 1) * reach), divisor);
         };
-        place(object, desired + Vec3{offset(dir.x), offset(dir.y), offset(dir.z)});
+        setLocalPosition(object, desired + Vec3{offset(dir.x), offset(dir.y), offset(dir.z)});
         spread = add(spread, spread);
         if (!checkPlacement(object)) {
             return true;

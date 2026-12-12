@@ -16,6 +16,8 @@ TEXTURES = ("DIFFUSE", "NORMAL", "SPECULAR", "LIGHT", "ENVIRONMENT", "DETAIL", "
 PROGRAMS = [
     ("SceneBuffer", "01", "0", 0),
     ("BaseNormalShip", "012", "034", SURFACE),
+    # ORIGINAL_BEHAVIOR: [port] Linux BaseNormalShipBumpOld samples the specular map
+    # and uses the interpolated mesh normal directly (fragment shader at 0x08219aa4).
     ("BaseNormalShipBumpOld", "012", "0234", 0),
     ("XtStandardLighting", "012", "023456", XT_SURFACE),
     ("XtTerraformer", "012", "023456", XT_SURFACE),

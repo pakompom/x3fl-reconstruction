@@ -74,6 +74,13 @@ int packed(std::optional<TypeId> type) {
     return type ? (int(type->main) << 16) | static_cast<std::int16_t>(type->sub) : 0;
 }
 
+// Linux 0x080f44b0, 0x080f4520 | Windows 0x00445f20, 0x00445f80
+bool bodyInGroup(const auto& groups, int kind, const auto& matches) {
+    auto contains = [&](const auto& group) { return std::ranges::any_of(group, matches); };
+    return kind == -1 ? std::ranges::any_of(groups, contains)
+                      : unsigned(kind) < groups.size() && contains(groups[kind]);
+}
+
 // Scalar property commands name a C++ member. Keep the command numbers explicit because
 // other commands in the same ranges inspect nested records or compute a result.
 template <class Row, story::SectorCommand First, story::SectorCommand Last> struct PropertyFields {
@@ -278,13 +285,11 @@ std::optional<story::NativeResult> detail::dispatchTypeProperty(GameData& data, 
 
     case SA_IsSpecialBody:
         return nativeReturn(
-            int(unsigned(b) < database.specialBodies.size() &&
-                std::ranges::any_of(database.specialBodies[b], [a](const auto& v) { return v.id == a; })));
+            int(bodyInGroup(database.specialBodies, b, [a](const auto& v) { return v.id == a; })));
 
     case SA_IsDummyBody:
         return nativeReturn(
-            int(unsigned(b) < database.dummies.size() &&
-                std::ranges::any_of(database.dummies[b], [a](const auto& v) { return v.body.id == a; })));
+            int(bodyInGroup(database.dummies, b, [a](const auto& v) { return v.body.id == a; })));
 
     case SA_GetTypeSubTypeName:
         return common && !common->common.subtypeName.empty() ? nativeReturn(common->common.subtypeName)
@@ -315,7 +320,8 @@ std::optional<story::NativeResult> detail::dispatchTypeProperty(GameData& data, 
 
     case SA_MatchType:
     case SA_MatchTypeAndRace:
-        if (a != 0 || !valid(b, c) || !valid(n(3), n(4))) {
+        // The wildcard (-1) and SMTYPE_MINE (0) search the same single table in FL.
+        if ((a != 0 && a != -1) || !valid(b, c) || !valid(n(3), n(4))) {
             return nativeReturn();
         }
         return nativeReturn(
@@ -487,8 +493,7 @@ std::optional<story::NativeResult> detail::dispatchTypeProperty(GameData& data, 
         if (args.size() > 5) {
             for (int i = 0; i < 8; ++i) {
                 auto value = story::readIndex(program, args[5], i);
-                auto integer = value.getIf<int>();
-                background.dustRates[i] = integer ? *integer : 0;
+                background.dustRates[i] = story::nativeIntegerOrStringOffset(value);
             }
         }
         auto color = [](unsigned value) -> Triple {

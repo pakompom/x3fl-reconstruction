@@ -122,6 +122,8 @@ bool Recorder::B3D_ReplayRecording(std::string_view name, int priority, int xmin
         B3D_ExitReplay();
         return false;
     }
+    // ORIGINAL_BEHAVIOR: RFRA stores real time. Replay anchors the first frame to
+    // game time and applies the same offset to subsequent frame timestamps.
     state.timeOffset = sub(state.gameTime, static_cast<Word>(in.u32()));
     state.nextFrame = state.gameTime;
     return in.good();

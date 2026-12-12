@@ -323,6 +323,7 @@ void finishShip(Ship& s, const TableRow& row, const ObjectDatabase& database, co
             }
         }
     }
+    // ORIGINAL_BEHAVIOR: A zero mask from TCockpits inherits the ship's laser classes too.
     for (auto& t : s.turrets) {
         if (!t.laserClassMask) {
             t.laserClassMask = s.laserClassMask;
@@ -457,6 +458,21 @@ void ObjectDatabase::readTable(MainType type, EgoReader& in, SceneHost* host, co
         if (in.failed() && report) {
             report(std::string(tableStem(type)) + " invalid subtype " + std::to_string(subtype));
         }
+    }
+    // ORIGINAL_BEHAVIOR: A field error leaves the rest of the declared subtypes addressable as zero rows.
+    // ORIGINAL_DEVIATION: Only pad a damaged table within the 16-bit subtype range. A bogus count
+    // could otherwise exhaust memory. Complete larger tables still load normally.
+    if (!records.empty() && count <= 65536 && records.size() < unsigned(count)) {
+        ObjectType blank;
+        if (host) {
+            blank.common.body.id = 0;
+            blank.common.componentBody.id = 0;
+        }
+        std::visit([&]<class Row>(const Row&) { blank.data.emplace<Row>(); }, records.back().data);
+        if (auto ship = std::get_if<Ship>(&blank.data)) {
+            ship->flightProfile = 0;
+        }
+        records.resize(count, blank);
     }
 }
 

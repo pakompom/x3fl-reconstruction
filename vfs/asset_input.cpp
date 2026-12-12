@@ -10,6 +10,8 @@
 
 namespace x3fl::vfs {
 
+// ORIGINAL_DEVIATION: Allow DAT members past 2 GiB and reject failed seeks on open.
+// Both retail ports use signed 32-bit fseek and report open success even if it fails.
 bool seekPhysical(std::FILE* file, std::int64_t offset, int from) {
 #ifdef _WIN32
     return _fseeki64(file, offset, from) == 0;

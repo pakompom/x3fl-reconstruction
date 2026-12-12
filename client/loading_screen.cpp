@@ -99,6 +99,8 @@ void LoadingScreen::P_InitLoadingScreen() {
             names_.add(int(names_.count() + 1), "addon2\\loadscr\\" + name);
         }
     }
+    // ORIGINAL_BEHAVIOR: Adding a second loading JPG consumes one draw from
+    // the same random stream as Story and the simulation.
     if (names_.count() > 1) {
         index_ = random_.X_LongRandom(static_cast<int>(names_.count()));
     }

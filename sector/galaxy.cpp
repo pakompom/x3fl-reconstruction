@@ -475,8 +475,9 @@ Route GalaxyRoutes::weightedRoute(SectorCoord from, SectorCoord to, Position sta
             enqueue(other, cost + estimate);
         }
     }
-    // A one-way or damaged graph can pass the reverse search and fail the forward search.
-    // The original follows an uninitialized predecessor in that case.
+    // ORIGINAL_DEVIATION: A one-way graph can pass the reverse search and fail the forward
+    // search. Retail then follows stale predecessors, even returning a gate removed since
+    // the previous search. Report no route so ships never get sent to that missing gate.
     return {};
 }
 

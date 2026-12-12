@@ -131,7 +131,8 @@ void SDLInput::S_WaitForSDLEvent() {
         }
     }
     SDL_FlushEvents(SDL_EVENT_KEY_DOWN, SDL_EVENT_MOUSE_WHEEL);
-    // Key and button releases may have been consumed while waiting for focus.
+    // ORIGINAL_DEVIATION: [port] Linux flushes the event queue before and after the wait.
+    // Clear held keys and buttons here because the wait can consume their releases.
     input_.keyDown.fill(0);
     resetButtons_ = true;
     SDL_HideCursor();

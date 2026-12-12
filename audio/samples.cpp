@@ -122,13 +122,15 @@ bool SoundDefinitions::read(types::EgoReader* in) {
         Pool{}.swap(rows);
         if (count > 0) {
             try {
-                rows.reserve(static_cast<std::size_t>(count));
+                // ORIGINAL_BEHAVIOR: A parse error leaves later sound IDs addressable.
+                // Preallocate only the 100 slots reachable by ID in each pool.
+                rows.resize(std::min(count, 100));
             } catch (const std::bad_alloc&) {
                 return false;
             }
         }
         for (int i = 0; i < count; ++i) {
-            auto& definition = rows.emplace_back();
+            auto& definition = std::size_t(i) < rows.size() ? rows[i] : rows.emplace_back();
             definition.priority = static_cast<std::int16_t>(in->integer());
             definition.volume = in->integer();
             definition.flags = in->flags(kEffectFlagNames);

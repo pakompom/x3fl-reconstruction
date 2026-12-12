@@ -46,6 +46,8 @@ bool MovieSystem::load(int id, std::uint32_t flags) {
     if (!voices.active()) {
         return false;
     }
+    // ORIGINAL_BEHAVIOR: The first load fixes the decoder flags. Loading the same ID again
+    // reports success even if the caller now requests a different playback mode.
     if (find(id)) {
         return true;
     }
@@ -146,6 +148,8 @@ bool MovieSystem::startRange(Movie& movie, int start, int end, bool repeat, audi
             movie.endMs = end;
             // ORIGINAL_BUG: A previous loop request survives a later one-shot play on this stream.
             movie.flags |= repeat ? MovieFlag::Playing | MovieFlag::Loop : MovieFlag::Playing;
+            // ORIGINAL_BEHAVIOR: Replacing a range completes the previous Story call with success
+            // as soon as the new range starts, even if the old one had time left.
             if (movie.pending()) {
                 sendCompletion(movie);
             }

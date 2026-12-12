@@ -63,9 +63,9 @@ bool TextureAnimations::load(const vfs::AssetStore& assets, RenderDefinitions& r
 }
 
 bool TextureAnimations::read(types::EgoReader& file, RenderDefinitions& rendering,
-                             const types::Report& report) {
+                             [[maybe_unused]] const types::Report& report) {
     std::vector<TextureAnimationDefinition> definitions;
-    auto count = file.shortInteger();
+    const auto count = static_cast<std::int16_t>(file.integer());
     auto texture = [&] { return static_cast<std::int16_t>(rendering.textureId(file.string())); };
     auto uv = [&] { return Vec3{file.fixed(), file.fixed(), 0}; };
     for (Word i = 0; i < count && !file.failed(); ++i) {
@@ -124,9 +124,12 @@ bool TextureAnimations::read(types::EgoReader& file, RenderDefinitions& renderin
         Word declared = file.integer();
         if (definition.duration == -1) {
             definition.duration = declared;
-        } else if (declared != definition.duration && report) {
+        }
+#ifndef _WIN32
+        if (declared != definition.duration && report) {
             report("Texture animation " + std::to_string(i) + " duration differs from frame delays");
         }
+#endif
     }
     if (count < 0 || file.failed()) {
         return false;
@@ -197,7 +200,7 @@ Word TextureAnimations::setIndex(std::span<InstanceTexture> animations, Word id,
                  : definition->kind == TextureAnimationKind::ArraySingleStep
                      ? Word(definition->frames.size())
                      : definition->last - definition->first + 1;
-    if (count <= 0) {
+    if (count <= 0 && definition->kind != TextureAnimationKind::SingleStep) {
         return 0;
     }
     animation->frameIndex = (index < 0 || index >= count) ? 0 : index;
@@ -303,8 +306,10 @@ bool TextureAnimations::update(InstanceTexture& animation, Word clock) const {
         Word travelBase = animation.startTime;
         Word travelSpan = travel;
         Word rotationBase = animation.lastUpdate;
-        if (travel > 0 && sub(clock, animation.startTime) >= travel) {
-            travelBase = animation.startTime = sub(clock, sub(clock, animation.startTime) % travel);
+        // ORIGINAL_BEHAVIOR: Even negative translation durations wrap from the end clock.
+        const Word pastEnd = sub(clock, add(animation.startTime, travel));
+        if (travel && pastEnd >= 0) {
+            travelBase = animation.startTime = sub(clock, pastEnd % travel);
         }
         if (period > 0 && sub(clock, rotationBase) >= period) {
             animation.lastUpdate = sub(clock, sub(clock, rotationBase) % period);

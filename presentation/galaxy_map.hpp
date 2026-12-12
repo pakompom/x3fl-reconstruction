@@ -19,6 +19,7 @@ struct GalaxyMapCamera {
     Word screenWidth{};
     Word screenHeight{};
     Word accumulatedRoll{};
+    InstanceRef instance;
 };
 enum class MapDirection { Up, Down, Left, Right };
 

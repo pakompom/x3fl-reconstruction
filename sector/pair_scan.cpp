@@ -298,6 +298,10 @@ void SectorWorld::checkCollisions(SectorObject& space) {
             return;
         }
         int sum = add(a.radius, b.radius);
+        if ((a.type == MainType::Ship || b.type == MainType::Ship) &&
+            outsideBox(a.instance->position, b.instance->position, add(wrappingProduct(3, sum), 250000))) {
+            return;
+        }
         int d = distance(a.instance->position, b.instance->position);
         if (d <= fixedMul(sum, 66191) && !ignoreCollision(a, b)) {
             a.flags2 |= SectorObject::CollisionCandidateThisFrame;
@@ -378,14 +382,9 @@ void SectorWorld::checkCollisions(SectorObject& space) {
                     continue;
                 }
                 const auto& secondGroup = space.children[b];
-                const bool shipRange = (a == int(MainType::Ship) || b == int(MainType::Ship)) &&
-                                       a != int(MainType::Bullet) && a != int(MainType::Planet);
                 for (std::size_t j = a == b ? i + 1 : 0; j < secondGroup.size();) {
                     auto* second = secondGroup[j];
-                    if (!eligible(second) ||
-                        (shipRange && !boundary(*second) &&
-                         outsideBox(first.instance->position, second->instance->position,
-                                    add(wrappingProduct(3, add(first.radius, second->radius)), 250000)))) {
+                    if (!eligible(second)) {
                         ++j;
                         continue;
                     }

@@ -172,12 +172,17 @@ BitmapRef S_ReadDDS(std::span<const std::uint8_t> bytes, std::uint32_t flags, in
         bytes = bytes.subspan(size);
         return true;
     };
-    // Both renderers sample the authored cube faces and mip levels in DDS order.
-    // The retail GL loader treated cube data as raw RGBA and exchanged the Y faces.
+    // ORIGINAL_DEVIATION: [port] Both renderers use DDS cube face and mip order.
+    // Linux read six raw RGBA base images and exchanged the Y faces, even for DXT data.
     const bool compressed = format >= Format::Dxt1;
 #ifdef _WIN32
     const int limit = std::max(requested + quality - 2, 7);
 #else
+    // ORIGINAL_BEHAVIOR: Linux uploads only the base of an RGB image and generates
+    // lower levels from it. Quality selects a smaller base only for compressed DDS.
+    if (!cube && !compressed && (pixelFlags & DDPF_RGB)) {
+        count = 1;
+    }
     const int limit = std::max(quality + requested - 2, quality + 9);
 #endif
     const int skip = cube || (flags & 0x40000) ? 0 : std::clamp(requested - limit, 0, count - 1);

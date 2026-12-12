@@ -163,6 +163,8 @@ void Cockpits::Impl::trackNext(Cockpit& cockpit, int direction, int filter) {
         }
     }
     if (!chosen) {
+        // ORIGINAL_BEHAVIOR: Filters 4 and 5 lose their hostility and target checks in the
+        // nearest-marker fallback, so even a friendly can become the new lock.
         int nearest = INT32_MAX;
         for (std::size_t i = 0; i < overlay.visible; ++i) {
             auto& m = overlay.markers[i];
@@ -451,6 +453,8 @@ void Cockpits::Impl::updateOverlay(Cockpit& cockpit) {
         auto& m = o.markers[count++];
         m.object = {target->id};
         m.distance = contact.distance;
+        // ORIGINAL_BEHAVIOR: An over-limit tracked object still renders. The flag controls
+        // eligibility for target cycling, which only mission targets retain above the limit.
         m.draw = missionTarget || counts[group] <= (*overlayLimits)[group];
         if ((target->flags2 & SectorObject::HitByWeaponThisFrame) && !target->hudFlashRemaining) {
             target->hudFlashRemaining = 1000;

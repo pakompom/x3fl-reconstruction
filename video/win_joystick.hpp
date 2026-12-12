@@ -30,9 +30,11 @@ private:
     ReadPad readPad_{};
     int padIndex_{-1};
     int filteredRudder_{};
+    unsigned failedPolls_{};
     std::array<IDirectInputEffect*, 4> effects_{};
     bool create(REFGUID);
     void prepare();
+    void releaseDevice();
     void createEffects();
     void useXInput();
     void readXInput();

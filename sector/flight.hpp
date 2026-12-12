@@ -33,7 +33,8 @@ inline constexpr std::uint32_t AlternateEngine = 1u << 15;
 } // namespace EngineNozzleFlag
 
 struct ThrottleInput {
-    std::uint32_t inputFlags{};
+    // ORIGINAL_BEHAVIOR: Story can disengage the live throttle between input polls.
+    std::uint32_t& inputFlags;
     bool touched{};
     bool accelerationRequested{};
     bool boostRequested{};

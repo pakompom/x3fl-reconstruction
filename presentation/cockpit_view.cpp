@@ -175,6 +175,8 @@ void Cockpits::Impl::updateView(Cockpit& cockpit) {
                 cockpit.targetViewRotation = angles(aim - asVector(cockpit.viewPosition));
             }
         } else if (cockpit.positionDuration && cockpit.viewDuration) {
+            // ORIGINAL_BEHAVIOR: Camera travel extrapolates past its duration. Only the
+            // aim offset and angle offsets clamp to the end of their interpolation.
             Word positionTime = sub(now, cockpit.positionStartedAt);
             auto local = interpolate(asVector(cockpit.viewCameraOffset), asVector(cockpit.viewCameraOffset2),
                                      positionTime, cockpit.positionDuration);
@@ -201,7 +203,7 @@ void Cockpits::Impl::updateView(Cockpit& cockpit) {
                                    time, cockpit.viewDuration);
             cockpit.viewPointPosition = storeVector(aim);
             auto look = angles(aim - asVector(cockpit.viewPosition));
-            // The direction helper writes alpha/beta only. Roll feeds back into the next call.
+            // ORIGINAL_BEHAVIOR: The direction helper writes alpha/beta only. Roll feeds back into the next call.
             look[2] = cockpit.targetViewRotation[2];
             for (int i = 0; i < 3; ++i) {
                 cockpit.targetViewRotation[i] = sub(
@@ -439,9 +441,12 @@ void Cockpits::Impl::updateCockpit(Cockpit& cockpit) {
     });
     hud.updateCameraMessage(cockpit);
     updateTip(cockpit);
-    if (!ref) {
+    // Immediate HUD calls can replace the reference objects and cameras.
+    if (!game.world.find(cockpit.reference.id)) {
         return;
     }
+    ship = game.world.find(cockpit.cockpitReference.id);
+    local = graph.find(cockpit.camera.id);
     Word focus = owner.manager.focus;
     Word localFocus = 16384;
     if (ship && cockpit.viewMode == 1) {
@@ -500,6 +505,8 @@ void Cockpits::Impl::updateCockpit(Cockpit& cockpit) {
         }
     }
     updateInstruments(cockpit);
+    observer = graph.find(cockpit.sectorCamera.id);
+    space = game.world.find(cockpit.space.id);
     if (!observer || !space) {
         return;
     }

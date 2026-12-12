@@ -339,13 +339,19 @@ void reportValueError(std::string_view format, std::initializer_list<const Value
 }
 
 // Linux 0x080ab8f0 | Windows 0x004c4150
-std::string formatAssetString(const Program& program, std::string_view format,
-                              std::span<const Value> values) {
+static std::string formatAssetString(const Program& program, std::string_view format,
+                                     std::span<const Value> values, std::size_t deferredZeros) {
     format = format.substr(0, format.find('\0'));
     std::string out;
     std::size_t cursor = 0;
     std::size_t nextArgument = 0;
-    const auto take = [&](std::size_t n) -> const Value* { return n < values.size() ? &values[n] : nullptr; };
+    const Value zero = Int{0};
+    const auto take = [&](std::size_t n) -> const Value* {
+        if (n < deferredZeros) {
+            return &zero;
+        }
+        return n < values.size() ? &values[n] : nullptr;
+    };
     while (cursor < format.size()) {
         char ch = format[cursor++];
         if (ch != '%') {
@@ -450,6 +456,11 @@ std::string formatAssetString(const Program& program, std::string_view format,
     return out;
 }
 
+std::string formatAssetString(const Program& program, std::string_view format,
+                              std::span<const Value> values) {
+    return formatAssetString(program, format, values, 0);
+}
+
 // SE_FPrintf, SE_DMprintf and SE_Dprintf. Linux 0x080b5960 | Windows 0x004c89e0
 std::string formatTemporaryAssetString(const Program& program, std::string_view format,
                                        std::span<const Value> values) {
@@ -514,19 +525,28 @@ std::optional<NativeResult> dispatchAssetCommand(const Program& program, const v
     } else if (cmd == SE_SPrintf || cmd == SE_VSPrintf) {
         auto pattern = asString(0).value_or("");
         std::span<const Value> values;
+        std::size_t deferredZeros = 0;
         if (cmd == SE_SPrintf) {
             if (!args.empty()) {
                 values = args.subspan(1);
             }
         } else if (args.size() > 1) {
             if (auto a = args[1].getIf<ArrayRef>(); a && *a) {
-                values = (*a)->elements;
+                // ORIGINAL_BEHAVIOR: VSPrintf borrows the backing pointer without
+                // materializing the array, even for a format containing only literals.
+                // ORIGINAL_DEVIATION: If a conversion needs a deferred cell, read
+                // its logical zero instead of dereferencing a null backing pointer.
+                if ((*a)->elements.deferred()) {
+                    deferredZeros = (*a)->elements.size();
+                } else {
+                    values = (*a)->elements;
+                }
             }
         }
         // The measuring pass can itself allocate transient Story strings through %a.
-        auto measured = formatAssetString(program, pattern, values);
+        auto measured = formatAssetString(program, pattern, values, deferredZeros);
         value = makeString(std::move(measured));
-        auto result = formatAssetString(program, pattern, values);
+        auto result = formatAssetString(program, pattern, values, deferredZeros);
         result.resize(std::min(result.size(), result.find('\0')));
         if (auto string = value.getIf<HeapStringRef>()) {
             (*string)->text = std::move(result);

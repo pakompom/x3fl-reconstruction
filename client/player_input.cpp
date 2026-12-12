@@ -154,6 +154,5 @@ void PlayerInput::CL_ProcessPlayerInput(Game& game, presentation::Cockpit* cockp
     if (delta[0] || delta[1]) {
         game.queue(150, "InputMouseDelta", {delta[0], delta[1]});
     }
-    game.settings.inputFlags = game.video.input.flags;
 }
 } // namespace x3fl::client

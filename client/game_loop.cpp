@@ -125,14 +125,14 @@ void Game::CL_InitGame(const LaunchOptions& options) {
     textures.loadDefaultTextures();
     data.B3DB_InitCatalogs(services.report);
     data.rendering.lowBumpTextures = (settings.renderFlags2 & system::RenderFlag2::LowQualityBumpMaps) != 0;
-    settings.inputFlags = video.input.flags | InputFlag::ReadLatestKey;
+    video.input.flags |= InputFlag::ReadLatestKey;
     const int background = options.runInBackground >= 0
                                ? options.runInBackground
                                : system::Registry(directory).S_ReadRegistryInt("RunInBackground");
     if (background) {
-        settings.inputFlags |= InputFlag::RunInBackground;
+        video.input.flags |= InputFlag::RunInBackground;
     } else {
-        settings.inputFlags &= ~InputFlag::RunInBackground;
+        video.input.flags &= ~InputFlag::RunInBackground;
     }
     video.initializeHeadTracking();
     if (openAudio) {
@@ -264,12 +264,15 @@ void Game::CL_BeginLocation(const LaunchOptions& options) {
     world.configureSimulation(true, true);
     instruments.initialize();
     callInput(current.object, "Run", {current.parameter});
+    // ORIGINAL_BEHAVIOR: Run gets two timer and Story updates before the first simulation frame.
+    // The saved-game path above resumes with Restart and skips both updates.
     CL_UpdateAudioMovieAndTimerEvents();
     CL_UpdateAudioMovieAndTimerEvents();
 }
 
 // Intro input handling in CL_GameLoop. Linux 0x08054150 | Windows 0x00477c60
 bool Game::introInput() {
+    data.graph.flags &= ~engine3d::SceneGraphFlag::EnvironmentMapReady;
     const auto object = state.current.object;
     auto& input = video.input;
     int key = input.S_PopKeyEvent();
@@ -347,6 +350,8 @@ bool Game::CL_PollPlayerInput() {
             state.flags &= ~ClientState::SuppressResumeKey;
         }
     }
+    // ORIGINAL_BEHAVIOR: After a synthesized press, an empty key queue reuses
+    // the previous poll's Input result. A result of 2 still suppresses controls.
     if (!playerInput_.synthesized || key) {
         inputResult_ = CL_InvokeStoryInput(key);
         if (inputResult_ == -1) {
@@ -423,6 +428,7 @@ bool Game::CL_RunFrame() {
         const int result = saveSlot && saveSlot(state.saveSlot);
         state.gameName.clear();
         state.secondName.clear();
+        // ORIGINAL_BEHAVIOR: Fall back only if SaveFinished2 failed to start. Its return value is ignored.
         if (!callInput(state.current.object, "SaveFinished2", {result})) {
             callInput(state.current.object, "SaveFinished", {result});
         }

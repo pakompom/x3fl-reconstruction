@@ -174,6 +174,8 @@ Word explosionEffectId(const types::ObjectDatabase& database, types::TypeId type
             if constexpr (std::is_same_v<T, types::Bullet>) {
                 return (value.flags & types::Bullet::Flak) ? value.impactEffect : 48;
             } else if constexpr (std::is_same_v<T, types::Missile>) {
+                // ORIGINAL_BEHAVIOR: Any set flag enables the missile's explosion effect.
+                // Only the separate body explosion lookup tests LaunchedMissile.
                 return flags ? value.explosionEffect : 0;
             } else if constexpr (requires { value.explosionEffect; }) {
                 return value.explosionEffect;

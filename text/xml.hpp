@@ -22,17 +22,19 @@ struct FreeString {
 using String = std::unique_ptr<xmlChar, FreeString>;
 using Document = std::unique_ptr<xmlDoc, decltype(&xmlFreeDoc)>;
 
-// Linux 0x080ccca0 | Windows 0x00504660 (xmlReadMemory also inlined in MOV_LoadVoices)
-inline Document read(std::string_view bytes, std::string_view path) {
-    bytes = bytes.substr(0, bytes.find('\0'));
+// Linux 0x080ccca0 | Windows inlined in MOV_LoadVoices at 0x004b5b20
+inline Document readBuffer(std::string_view bytes, std::string_view path) {
     if (bytes.empty() || bytes.size() >= INT32_MAX) {
         return {nullptr, xmlFreeDoc};
     }
-    // ORIGINAL_BEHAVIOR: The bundled libxml2 accepts the terminal NUL in the input length.
-    // Trim the NUL for the current parser to accept the same input.
     return {xmlReadMemory(bytes.data(), static_cast<int>(bytes.size()), std::string(path).c_str(), nullptr,
                           XML_PARSE_PEDANTIC | XML_PARSE_NOBLANKS),
             xmlFreeDoc};
+}
+
+// Linux 0x080ccce0 | Windows 0x00504660
+inline Document read(std::string_view bytes, std::string_view path) {
+    return readBuffer(bytes.substr(0, bytes.find('\0')), path);
 }
 
 inline bool named(const xmlNode* node, const char* name) {

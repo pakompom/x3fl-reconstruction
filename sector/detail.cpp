@@ -64,8 +64,13 @@ bool SectorWorld::shouldUseHighDetail(const SectorObject& object) const {
 
 // Debris-density chain in O_UpdateDetailLevel and SA_SysCall. Linux 0x0810fe60, 0x08124060 | Windows 0x0045aba0, 0x0046a640
 types::TypeId SectorWorld::debrisTypeAtDensity(types::TypeId model, int density) {
+    if (model.main != MainType::Debris) {
+        return model;
+    }
+    // ORIGINAL_BEHAVIOR: Each reduction uses the new subtype in TDebris, even if the body
+    // belongs to a different main type. Bound the walk in case a mod introduces a cycle.
     auto count = data.objects.tables[unsigned(MainType::Debris)].size();
-    for (std::size_t depth = 0; model.main == MainType::Debris && depth < count; ++depth) {
+    for (std::size_t depth = 0; depth < count; ++depth) {
         auto* typeRecord = data.objects.find(MainType::Debris, model.sub);
         const auto* debris = typeRecord ? std::get_if<types::Debris>(&typeRecord->data) : nullptr;
         if (!debris || !debris->density || density >= debris->density) {

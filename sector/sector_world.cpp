@@ -17,19 +17,19 @@ bool hasChildLists(const SectorObject& object) {
 }
 
 // Linux 0x080e7c20 | Windows 0x0043dc30
-SectorWorld::SectorWorld(GameData& game)
+SectorWorld::SectorWorld(GameData& game, std::uint32_t& inputFlags)
     : data(game), combat(data.objects, *this), weapons{combat, *this, 0, 0, 0, 0, 0, {}},
-      natives{weapons,
-              throttle,
-              flight,
-              [this](int id) { return SA_FindObjectByID(id); },
-              [this](std::string_view name, int id, int value) {
-                  if (services.report) {
-                      services.report(std::string(name) + "(" + std::to_string(id) + ", " +
-                                      std::to_string(value) + ")");
-                  }
-              },
-              this} {
+      throttle{inputFlags}, natives{weapons,
+                                    throttle,
+                                    flight,
+                                    [this](int id) { return SA_FindObjectByID(id); },
+                                    [this](std::string_view name, int id, int value) {
+                                        if (services.report) {
+                                            services.report(std::string(name) + "(" + std::to_string(id) +
+                                                            ", " + std::to_string(value) + ")");
+                                        }
+                                    },
+                                    this} {
     weapons.lasers.storyFiringMask = [this](const SectorObject& object, int turret) {
         std::array<int, 1> args{turret};
         return services.callStory ? services.callStory(object, "GetTurretFiringMask", args).value_or(0) : -1;

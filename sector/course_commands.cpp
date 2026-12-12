@@ -157,13 +157,14 @@ SectorWorld::dispatchCourse(std::uint16_t commandId, std::span<const story::Valu
         flightState.course = inbound ? WarpIn : WarpAway;
         flightState.courseStage = inbound ? 1 : -1;
         s.courseStageTime = add(now_, 900);
-        s.coursePosition = s.instancePosition;
+        s.coursePosition = s.instance ? s.instance->position : s.instancePosition;
         s.courseTarget = destination && destination->type == MainType::WarpGate ? destination : nullptr;
         if (s.courseTarget) {
             s.flags |= 0x400;
             if (inbound) {
-                setPosition(s,
-                            s.coursePosition + scale(forwardAxis(destination->flight.orientation), 1348650));
+                const auto& gate =
+                    destination->instance ? destination->instance->rotation : destination->flight.orientation;
+                setLocalPosition(s, s.coursePosition + scale(forwardAxis(gate), 1348650));
             } else {
                 destination->flags |= SectorObject::GateDeparture;
             }
@@ -273,7 +274,7 @@ SectorWorld::dispatchCourse(std::uint16_t commandId, std::span<const story::Valu
 
     case story::SA_Idle:
         flightState.course = Idle;
-        s.coursePosition = s.instancePosition;
+        s.coursePosition = s.instance ? s.instance->position : s.instancePosition;
         s.courseUpdateTime = now_;
         s.courseTimeout = add(now_, arguments[1]);
         break;
@@ -353,8 +354,9 @@ SectorWorld::dispatchCourse(std::uint16_t commandId, std::span<const story::Valu
         s.courseTarget = destination;
         s.coursePosition = arguments.triple(2, 0);
         s.courseUpdateTime = now_;
-        // __CaptureObject passes the remaining time after the coordinates. Retail
-        // misreads the coordinate array's address as a signed delay at Linux 0x0813173c.
+        // ORIGINAL_DEVIATION: Both builds read the coordinate array's address as a signed
+        // delay (Linux 0x0813173c, Windows SA_SysCall case 375). Use the remaining time
+        // that __CaptureObject passes after the coordinates.
         timeout(arguments[3]);
         break;
     }

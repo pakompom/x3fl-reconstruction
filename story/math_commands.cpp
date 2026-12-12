@@ -83,11 +83,22 @@ Int sigmoid(Int xMin, Int xMax, Int yMin, Int yMax, Int x) {
     return truncateToWord((float(yMax) - float(yMin)) / (e + 1.0f) + float(yMin));
 }
 
+// ORIGINAL_BEHAVIOR: [port] Windows rounds one reciprocal before either product.
+// Even x / x can then fall just below 1 and change the final integer.
+auto curveDivision(Int denominator) {
+#ifdef _WIN32
+    return [reciprocal = 1.0 / denominator](double n) { return n * reciprocal; };
+#else
+    return [denominator](double n) { return n / denominator; };
+#endif
+}
+
 // SB_LogarithmicScale, SB_ExponentialScale. Linux 0x080aa690, 0x080aa720 | Windows in SE dispatcher 0x004c89e0
 Int scaled(Int x, Int xMin, Int xMax, Int yMin, Int yMax, bool logarithmic) {
     const auto limit = std::min(std::max(x, xMin), xMax);
-    const double v = double(limit) / xMin;
-    const double max = double(xMax) / xMin;
+    const auto normalize = curveDivision(xMin);
+    const double v = normalize(limit);
+    const double max = normalize(xMax);
     auto curve = [&](double u) { return logarithmic ? std::log(u) : std::exp(u); };
     return truncateToWord(sub(yMax, yMin) * curve(v) / curve(max) + yMin);
 }
@@ -96,8 +107,9 @@ Int scaled(Int x, Int xMin, Int xMax, Int yMin, Int yMax, bool logarithmic) {
 Int cubic(Int cx, Int cy, Int dx, Int dy, Int denominator, Int numerator, Int x) {
     // ORIGINAL_BEHAVIOR: The clamping range is based on the center coordinate, independently of dx.
     const double t = std::min(double(cx), std::max(double(sub(0, cx)), double(sub(x, cx))));
-    const double a = (dy - double(dx) * numerator / denominator) / (double(dx) * dx * dx);
-    return truncateToWord(a * t * t * t + t * numerator / denominator + cy);
+    const auto divide = curveDivision(denominator);
+    const double a = (dy - divide(double(dx) * numerator)) / (double(dx) * dx * dx);
+    return truncateToWord(a * t * t * t + divide(t * numerator) + cy);
 }
 
 // SE_PointInsideSphereArray. Linux 0x080bc720 | Windows 0x004cc900

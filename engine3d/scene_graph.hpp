@@ -5,7 +5,9 @@
 #include "scene_jobs.hpp"
 
 #include <list>
+#include <span>
 #include <unordered_map>
+#include <vector>
 
 namespace x3fl::engine3d {
 
@@ -29,6 +31,7 @@ public:
     SceneInstance* createInstance();
     SceneInstance* createInstanceWithId(Word id, bool camera = false);
     SceneInstance* find(Word id) const;
+    std::span<SceneInstance* const> following(SceneInstance& cursor);
     SceneInstance* createBody(Word id);
     SceneInstance* createLight();
     SceneInstance* createCamera();
@@ -102,6 +105,7 @@ private:
     JobScene* allocateScene(Word savedId);
     SceneInstance* allocateInstance(Word savedId, bool camera);
     void releaseLensflares(Word instance);
+    std::vector<SceneInstance*>& instanceList(SceneInstance&);
     void unlink(SceneInstance&);
     void setSceneRecursive(SceneInstance&, JobScene*);
     void setEnabled(SceneInstance&, bool);

@@ -102,7 +102,6 @@ struct SystemState : audio::MixerVolumes {
     int joyDeadzone{20};
     std::array<int, 8> axisDeadzone{};
     std::array<bool, 32> ignoredButtons{};
-    std::uint32_t inputFlags{};
 
     void S_ResetVideoDefaultsFromHardware();
     void S_InitVideoFlagPresets(std::uint32_t surfaceFlags, std::uint32_t activeVideoFlags);

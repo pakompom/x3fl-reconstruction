@@ -28,17 +28,26 @@ void SectorWorld::finishCourse(SectorObject& ship, CourseResult result, int next
     stopTask(ship, static_cast<int>(result));
 }
 
+// B3D_InstSetOverrideEffect at warp completion or interrupted arrival. Linux 0x08084370 | Windows 0x004a40d0
+void SectorWorld::resetWarp(SectorObject& ship) {
+    ship.alphaOverride = 0;
+    if (ship.instance) {
+        visitInstanceTree(*ship.instance, [](SceneInstance& node) {
+            node.overrideEffect = 0;
+            node.alphaOverride = 0;
+        });
+    }
+    if (ship.flight.course == WarpIn) {
+        setLocalPosition(ship, ship.coursePosition);
+    }
+    ship.flags &= ~0x400u;
+}
+
 // Linux 0x08112400 | Windows 0x0045c810 (Sector_UpdateObjectCourses ship switch)
 void SectorWorld::updateShipCourse(SectorObject& ship, SectorObject& space, int frameDeltaMs) {
     auto& flightState = ship.flight;
     auto* target = ship.courseTarget;
     auto& goal = ship.coursePosition;
-    auto moveLocal = [&](Vec3 p) {
-        ship.instancePosition = p;
-        if (ship.instance) {
-            ship.instance->position = p;
-        }
-    };
     switch (flightState.course) {
     case Spin:
         if (auto* type = data.objects.find(ship.type, ship.subtype)) {
@@ -151,9 +160,14 @@ void SectorWorld::updateShipCourse(SectorObject& ship, SectorObject& space, int 
         } else {
             Vec3 line = normalize(goal - ship.instancePosition);
             Vec3 face = normalize(engine3d::forwardAxis(flightOrientation(ship)));
-            double cosAngle = (double(float(line.x)) * float(face.x) + double(float(line.y)) * float(face.y) +
-                               double(float(line.z)) * float(face.z)) /
-                              (double(kFixedOne) * kFixedOne);
+            // ORIGINAL_BEHAVIOR: Linux accumulates in double, then both builds test a float.
+#ifdef _WIN32
+            using Scalar = float;
+#else
+            using Scalar = double;
+#endif
+            Scalar sum = Scalar(line.x) * face.x + Scalar(line.y) * face.y + Scalar(line.z) * face.z;
+            float cosAngle = float(sum / (Scalar(kFixedOne) * kFixedOne));
             flightState.desiredSpeed =
                 cosAngle > 0.75 ? topSpeed
                                 : truncateToWord(topSpeed * (cosAngle < 0 ? 0.25 : cosAngle * 0.6 + 0.4));
@@ -189,19 +203,14 @@ void SectorWorld::updateShipCourse(SectorObject& ship, SectorObject& space, int 
                     time = add(time, 900);
                 }
                 ship.flags |= 0x400;
-                moveLocal(goal + scale(engine3d::forwardAxis(target->flight.orientation),
-                                       mulDiv(1665000, wrap(std::int64_t(time) * time), 1000000)));
+                int offset = mulDiv(1665000, wrap(std::int64_t(time) * time), 1000000);
+                setLocalPosition(ship,
+                                 goal + scale(engine3d::forwardAxis(target->flight.orientation), offset));
                 flightState.desiredSpeed = 0;
                 flightState.speed = 0;
             }
         } else {
-            if (inbound) {
-                if (ship.instance) {
-                    ship.instance->overrideEffect = 0;
-                }
-                moveLocal(goal);
-            }
-            ship.flags &= ~0x400u;
+            resetWarp(ship);
             flightState.courseStage = 0;
             finishCourse(ship, CourseResult::Completed);
         }

@@ -143,7 +143,7 @@ NativeResult Game::P_SysCall(std::uint16_t command, std::span<const Value> value
         const std::uint32_t liveBits =
             InputFlag::InvertMouseTilt | InputFlag::InvertStickPitch | InputFlag::InvertStickYaw;
         settings.ioRequirements = arguments.integer(0);
-        settings.inputFlags = (settings.inputFlags & ~liveBits) | (settings.ioRequirements & liveBits);
+        video.input.flags = (video.input.flags & ~liveBits) | (settings.ioRequirements & liveBits);
         break;
     }
 
@@ -159,7 +159,8 @@ NativeResult Game::P_SysCall(std::uint16_t command, std::span<const Value> value
 Value Game::X2_LoadSaveNames() const {
     auto titles = save::listSlots(saveDirectory());
     auto result = story::makeArray();
-    result->elements.allocateZeroes(titles.size());
+    // ORIGINAL_BEHAVIOR: Even an empty profile exports as 13 initialized cells.
+    result->elements.resize(titles.size());
     for (std::size_t i = 0; i < titles.size(); ++i) {
         if (!titles[i]) {
             continue;
@@ -303,15 +304,15 @@ NativeResult Game::X2_SysCall(std::uint16_t command, std::span<const Value> valu
 
     case story::X2_SetRunInBackground:
         if (arguments.truth(0)) {
-            settings.inputFlags |= InputFlag::RunInBackground;
+            video.input.flags |= InputFlag::RunInBackground;
         } else {
-            settings.inputFlags &= ~InputFlag::RunInBackground;
+            video.input.flags &= ~InputFlag::RunInBackground;
         }
         registry_.S_WriteRegistryInt("RunInBackground", arguments.truth(0));
         break;
 
     case story::X2_IsRunInBackground:
-        return nativeReturn((settings.inputFlags & InputFlag::RunInBackground) != 0);
+        return nativeReturn((video.input.flags & InputFlag::RunInBackground) != 0);
     case story::X2_SetModified:
         state.modified = arguments.truth(0);
         break;

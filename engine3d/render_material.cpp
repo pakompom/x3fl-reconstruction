@@ -131,10 +131,16 @@ void bindShaderParameters(BoundShaderMaterial& pass, const ShaderMaterial& shade
     defaults();
     for (const auto& param : shader.parameters) {
         if (auto* u = pass.uniform(param.name)) {
-            if (param.type == ShaderParamType::Integer) {
+            // ORIGINAL_DEVIATION: [port] Linux aborts on a type mismatch, even for a float2
+            // g_TexOffsetScale. Accept mod parameters with enough numeric components for the shader.
+            if ((param.type == ShaderParamType::Integer || param.type == ShaderParamType::Boolean) &&
+                u->size <= 1) {
                 u->value[0] = float(param.integer);
-            } else {
-                u->value = {param.values[0], param.values[1], param.values[2], param.values[3]};
+            } else if (param.type >= ShaderParamType::Real && param.type <= ShaderParamType::Float4) {
+                const auto components = unsigned(param.type) - unsigned(ShaderParamType::Real) + 1;
+                if (components >= u->size) {
+                    u->value = param.values;
+                }
             }
             continue;
         }
@@ -720,17 +726,9 @@ MaterialPass materialPass(const DrawPart& draw, const RenderGroup& group, const 
             diffuse = replacement;
         }
     }
-    if (m && m->shader) {
-        if (pass.texture[1] > 0 && (pass.flags & 2) && group.usesTangents &&
-            !(node.flags2 & InstanceFlag2::DisableBumpMapping)) {
-            pass.features |= ShaderFeature::Bump;
-            const auto normal = m->bumpMap;
-            if (pass.program == ShaderProgram::BaseNormalShip && normal > 0 &&
-                unsigned(normal) < view.definitions.textures.size() &&
-                !(view.definitions.textures[normal].flags & 0x400)) {
-                pass.program = ShaderProgram::BaseNormalShipBumpOld;
-            }
-        }
+    if (m && m->shader && pass.texture[1] > 0 && (pass.flags & 2) && group.usesTangents &&
+        !(node.flags2 & InstanceFlag2::DisableBumpMapping)) {
+        pass.features |= ShaderFeature::Bump;
     }
     const bool hasDetail = pass.texture[5] > 0
 #ifndef X3FL_D3D9

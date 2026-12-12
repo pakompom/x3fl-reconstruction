@@ -11,19 +11,17 @@ namespace x3fl::video {
 void TextureCanvas::B3D_TexBltBlock(int src, int dst, int sx, int sy, int dx, int dy, int w, int h, int key,
                                     int clip, bool alpha) {
     if (dst < 0 && dst != INT32_MIN) {
-        if (auto* def = animations_.find(-dst)) {
-            for (auto& t : def->tiles) {
-                int l = std::max<int>(dx, t.x);
-                int r = std::min(dx + w, t.x + t.width);
-                int top = std::max<int>(dy, t.y);
-                int bottom = std::min(dy + h, t.y + t.height);
-                if (l >= r || top >= bottom || t.texture < 0) {
-                    continue;
-                }
-                B3D_TexBltBlock(src, t.texture, sx + l - dx, sy + top - dy, l - t.x + t.textureX,
-                                top - t.y + t.textureY, r - l, bottom - top, key, 0, alpha);
+        drawTiles(dst, [&](const auto& t) {
+            int l = std::max<int>(dx, t.x);
+            int r = std::min(dx + w, t.x + t.width);
+            int top = std::max<int>(dy, t.y);
+            int bottom = std::min(dy + h, t.y + t.height);
+            if (l >= r || top >= bottom) {
+                return;
             }
-        }
+            B3D_TexBltBlock(src, t.texture, sx + l - dx, sy + top - dy, l - t.x + t.textureX,
+                            top - t.y + t.textureY, r - l, bottom - top, key, 0, alpha);
+        });
         return;
     }
     auto source = TC_GetTextureEBM(src, true);

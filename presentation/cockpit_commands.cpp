@@ -135,7 +135,6 @@ story::NativeResult Cockpits::dispatch(std::uint16_t command, std::span<Value> a
             instruments.map.build({scene->id}, *cam, {integerArg(1), integerArg(2), integerArg(3)},
                                   sectorArg(4), integerArg(6), integerArg(7));
         }
-        scene->cameras[0]->position = cam->position;
         break;
     }
 
@@ -201,6 +200,8 @@ story::NativeResult Cockpits::dispatch(std::uint16_t command, std::span<Value> a
 
     default:
         if (!cockpit) {
+            // ORIGINAL_DEVIATION: INS_CockpitSetTracking never replies for a missing cockpit
+            // in retail. Return zero here too so a stale ID cannot stall a task.
             return story::nativeReturn(command == story::INS_CockpitGetMonitorNumber ? -1 : 0);
         }
         auto& h = instruments.hud;
@@ -255,8 +256,9 @@ story::NativeResult Cockpits::dispatch(std::uint16_t command, std::span<Value> a
             return story::nativeReturn(cockpit->dustCamera.id);
 
         case story::INS_CockpitSetSectorSpace: {
-            auto* object = game.world.find(integerArg(1));
-            instruments.setSpace(*cockpit, object && object->type == MainType::Space ? object : nullptr);
+            if (auto* space = game.world.findSpace(integerArg(1))) {
+                instruments.setSpace(*cockpit, space);
+            }
             break;
         }
 
@@ -363,8 +365,6 @@ story::NativeResult Cockpits::dispatch(std::uint16_t command, std::span<Value> a
                 instruments.targeting.setTracking(*cockpit, TrackingMode::Off, nullptr, now);
             } else if (auto* object = game.world.find(integerArg(1))) {
                 instruments.targeting.setTracking(*cockpit, TrackingMode::Locked, object, now);
-            } else {
-                return {story::NativeAction::Wait, 0};
             }
             break;
 

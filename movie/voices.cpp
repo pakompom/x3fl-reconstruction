@@ -53,7 +53,7 @@ bool Voices::import(int fileId, std::string_view document, std::string_view sour
     if (!index_) {
         return false;
     }
-    auto doc = xml::read(document, sourceName);
+    auto doc = xml::readBuffer(document, sourceName);
     if (!doc) {
         return false;
     }

@@ -17,7 +17,7 @@ void ResourceCatalog::countBodyUses(const SceneJobs& jobs) {
     for (auto* root : jobs.detached) {
         visitInstanceTree(*root, count);
     }
-    // Attached cameras have their own list, which the original flush never traverses.
+    // ORIGINAL_BEHAVIOR: The flush skips the separate list of attached cameras and their children.
     for (auto* scene : jobs.scenes) {
         for (auto* root : scene->instances) {
             visitInstanceTree(*root, count);

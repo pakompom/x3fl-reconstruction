@@ -87,9 +87,6 @@ std::string escapeXML(View text, bool encode) {
         if (encode && text.substr(i).starts_with("%u")) {
             if (auto code = hexValue(text, i + 2, 4)) {
                 // ORIGINAL_BUG: This path writes the decoded character verbatim, even XML metacharacters.
-                if (!*code) {
-                    break;
-                }
                 appendCodeUnit(output, *code);
                 i += 5;
                 continue;
@@ -173,6 +170,16 @@ Value splitOrSubstitute(View text, View separator, std::optional<View> replaceme
 }
 
 // SE_CTime and SE_TimeString. Linux 0x080b5960 | Windows 0x004c89e0
+std::time_t explicitEpoch(Int value) {
+    // ORIGINAL_BEHAVIOR: [port] Windows clears the high word before calling the
+    // 64-bit CRT. Linux interprets the same Story word as signed time_t.
+#ifdef _WIN32
+    return static_cast<std::uint32_t>(value);
+#else
+    return value;
+#endif
+}
+
 std::string timestamp(std::time_t value, std::optional<View> format) {
     std::tm local{};
 #ifdef _WIN32
@@ -186,6 +193,8 @@ std::string timestamp(std::time_t value, std::optional<View> format) {
 #endif
     char buffer[50]{};
     if (format) {
+        // ORIGINAL_DEVIATION: Retail ignores strftime failure and terminates byte 49.
+        // Return an empty string when the formatted timestamp does not fit.
         if (!std::strftime(buffer, sizeof(buffer) - 1, std::string(*format).c_str(), &local)) {
             return {};
         }
@@ -333,7 +342,9 @@ std::optional<NativeResult> dispatchStringCommand(const Program& p, std::uint16_
             auto buffer = temporaryText(std::uint32_t(std::max(bound, std::bit_cast<Int>(n))) + 1u);
             return nativeReturn(splitOrSubstitute(text, *needle, *repl));
         }
-        return nativeReturn(copyValue(arg(0))); // Retains the static-string tag on a miss.
+        // ORIGINAL_BEHAVIOR: A miss copies the original cell. SE_GetExprType can
+        // distinguish a static string returned here from a newly allocated match.
+        return nativeReturn(copyValue(arg(0)));
     }
 
     case SE_strcmp:
@@ -347,9 +358,11 @@ std::optional<NativeResult> dispatchStringCommand(const Program& p, std::uint16_
         return nativeReturn(2);
 
     case SE_CTime:
-        return nativeReturn(timestamp(args.empty() ? std::time(nullptr) : nativeInteger(args, 0), {}));
+        return nativeReturn(
+            timestamp(args.empty() ? std::time(nullptr) : explicitEpoch(nativeInteger(args, 0)), {}));
     case SE_TimeString:
-        return nativeReturn(timestamp(args.size() == 1 ? std::time(nullptr) : nativeInteger(args, 1), text));
+        return nativeReturn(
+            timestamp(args.size() == 1 ? std::time(nullptr) : explicitEpoch(nativeInteger(args, 1)), text));
     case SE_Time:
         return nativeReturn(static_cast<Int>(std::time(nullptr)));
 
@@ -357,6 +370,11 @@ std::optional<NativeResult> dispatchStringCommand(const Program& p, std::uint16_
     case SE_StringXMLEscape: {
         auto encoded = escapeXML(text, command == SE_StringXMLEncode);
         auto buffer = temporaryText(encoded.size() + 1);
+        // ORIGINAL_BEHAVIOR: %u0000 ends the returned C string, but the encoder
+        // still measures and writes the suffix into the temporary buffer.
+        if (auto end = encoded.find('\0'); end != encoded.npos) {
+            encoded.resize(end);
+        }
         return nativeReturn(makeString(std::move(encoded)));
     }
 

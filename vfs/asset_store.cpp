@@ -1,5 +1,7 @@
 #include "asset_store.hpp"
 
+#include "../system/native_sort.hpp"
+
 #include <algorithm>
 #include <array>
 #include <charconv>
@@ -191,7 +193,14 @@ AssetStore::AssetStore(fs::path assetRoot) : root_(fs::absolute(std::move(assetR
 
 // Linux 0x080cbd60 | Windows 0x0050b6b0 (one selected mod per call)
 bool AssetStore::appendMod(std::string_view name) {
-    return loadCatalog(root_ / "addon2" / "mods" / hostPath(std::string(name) + ".cat"));
+    // ORIGINAL_BEHAVIOR: Mounted catalogs can supply the selected mod's index. Its DAT
+    // still comes from the mods directory. Numbered startup catalogs use loose indexes.
+    const auto path = "addon2/mods/" + std::string(name) + ".cat";
+    auto index = readRaw(path);
+    if (!index) {
+        return false;
+    }
+    return decodeCatalog(root_ / hostPath(path), {reinterpret_cast<char*>(index->data()), index->size()});
 }
 
 // Linux 0x080cb8b0 | Windows 0x0050b070
@@ -209,6 +218,10 @@ bool AssetStore::loadCatalog(const fs::path& indexFile) {
     if (!input.read(index.data(), length)) {
         throw std::runtime_error("Short catalogue: " + indexFile.string());
     }
+    return decodeCatalog(indexFile, index);
+}
+
+bool AssetStore::decodeCatalog(const fs::path& indexFile, std::span<char> index) {
     std::uint8_t mask = 0xdb;
     for (char& ch : index) {
         ch = static_cast<char>(static_cast<unsigned char>(ch) ^ mask++);
@@ -281,8 +294,9 @@ bool AssetStore::loadCatalog(const fs::path& indexFile) {
                        dosCharacter);
     }
     // Linux 0x080ca820 | Windows 0x0050a340 (X_CompareCatalogEntryNames)
-    std::sort(catalog.entries.begin(), catalog.entries.end(),
-              [&](const Entry& a, const Entry& b) { return catalog.name(a) < catalog.name(b); });
+    system::nativeSort(std::span(catalog.entries), [&](const Entry& a, const Entry& b) {
+        return catalog.name(a).compare(catalog.name(b));
+    });
     catalogs_.push_back(std::move(catalog));
     return true;
 }

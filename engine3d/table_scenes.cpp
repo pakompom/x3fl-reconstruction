@@ -99,6 +99,7 @@ void TableScenes::freeCut(Word id) {
     // Keep the address of that ID valid across unload and reload for their C++ references.
     cut.mapped() = {};
     cut.mapped().id = id;
+    cut.mapped().unloaded = true;
     unloadedCuts_.insert(std::move(cut));
 }
 

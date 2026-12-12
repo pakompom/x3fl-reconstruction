@@ -439,9 +439,6 @@ void SectorWorld::setMountedLaserVisibility(SectorObject& ship, int slot, bool v
             } else {
                 instance->flags |= engine3d::InstanceFlag::Invisible;
             }
-            if (instance == ship.instance) {
-                ship.instanceFlags = instance->flags;
-            }
         }
         return;
     }
@@ -504,8 +501,8 @@ Vec3 SectorWorld::turretDirection(const SectorObject& object, int turret) {
 
 // Linux 0x080840e0 | Windows 0x004a3db0
 void SectorWorld::setBodySound(SectorObject& object, int sound) {
-    if (object.instance && audio::setBodySound(data.bodies, *object.instance, sound)) {
-        object.bodySound = sound;
+    if (object.instance) {
+        audio::setBodySound(data.bodies, *object.instance, sound);
     }
 }
 
@@ -523,8 +520,6 @@ void SectorWorld::setMissileAppearance(SectorObject& object, const types::Body& 
     }
     setBodySound(object, sound);
     object.instanceSize = object.instance->size;
-    object.instanceFlags = object.instance->flags;
-    object.instanceFlags2 = object.instance->flags2;
 }
 
 void SectorWorld::buildBulletCollision(SceneInstance& instance, Vec3 dimensions, int offset, bool eight) {
@@ -536,7 +531,6 @@ void SectorWorld::buildEightTriangleCollision(SectorObject& object, Vec3 dimensi
         return;
     }
     buildBulletCollision(*object.instance, dimensions, offset, true);
-    object.instanceFlags = object.instance->flags;
 }
 
 // Linux 0x08084220, 0x080976b0 | Windows 0x004a3eb0
@@ -567,8 +561,6 @@ void SectorWorld::syncLocalTransform(SectorObject& object) {
     if (instance->size != object.instanceSize) {
         data.graph.setSize(*instance, object.instanceSize);
     }
-    instance->flags = object.instanceFlags;
-    instance->flags2 = object.instanceFlags2;
     if (object.instanceScale.x != instance->scale.x || object.instanceScale.y != instance->scale.y ||
         object.instanceScale.z != instance->scale.z) {
         data.graph.setScale(*instance, object.instanceScale);
@@ -576,7 +568,6 @@ void SectorWorld::syncLocalTransform(SectorObject& object) {
     if (object.alphaOverride != instance->alphaOverride) {
         data.graph.setAlpha(*instance, object.alphaOverride);
     }
-    instance->soundFlags = object.soundFlags;
 }
 
 // Linux 0x08133e70 | Windows inlined in O_FireLasers 0x0044e310

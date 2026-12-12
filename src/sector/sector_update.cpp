@@ -97,9 +97,6 @@ void SectorWorld::update(int now, int duration) {
                 object->instanceSize = instance->size;
                 object->instanceScale = instance->scale;
                 object->alphaOverride = instance->alphaOverride;
-                object->instanceFlags = instance->flags;
-                object->instanceFlags2 = instance->flags2;
-                object->soundFlags = instance->soundFlags;
             }
         }
     });

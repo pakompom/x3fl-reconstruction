@@ -96,7 +96,6 @@ void scalePlayerStandIn(GameData& game, SectorObject& object) {
         }
     }
     node.flags2 &= ~1u;
-    object.instanceFlags2 = node.flags2;
     for (auto* child : node.children) {
         if (child->flags2 & 1) {
             child->flags |= engine3d::InstanceFlag::Invisible;
@@ -221,7 +220,6 @@ bool CutsceneTakes::loadCut(Take& take, int cutId, SceneInstance& camera) {
                                         std::get<types::Missile>(record->data).ambientSound);
                 }
                 game.graph.makeCollisionBox(*node, 0);
-                object->instanceFlags = node->flags;
             }
             if (cutPath) {
                 object->flags |= SectorObject::AttachedTransform;
@@ -231,7 +229,6 @@ bool CutsceneTakes::loadCut(Take& take, int cutId, SceneInstance& camera) {
             node = object->instance;
             if (node && (path.flags & 0x20)) {
                 disableDistanceCulling(*node);
-                object->instanceFlags = node->flags;
             }
         } else {
             node = game.graph.createInstance();

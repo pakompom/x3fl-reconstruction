@@ -103,14 +103,10 @@ template <bool loading> struct WorldFields : detail::LiveFields<loading> {
                 live.worldPosition = instance->worldPosition;
                 motion.orientation = instance->rotation;
                 live.worldRotation = instance->worldRotation;
-                live.instanceFlags = instance->flags;
-                live.instanceFlags2 = instance->flags2;
                 live.bodyId = instance->bodyId;
                 live.instanceSize = instance->size;
                 live.instanceScale = instance->scale;
                 live.inRenderScene = instance->scene != nullptr;
-                live.bodySound = instance->soundId;
-                live.soundFlags = instance->soundFlags;
                 live.alphaOverride = instance->alphaOverride;
                 live.skin = instance->skin;
             }

@@ -239,8 +239,6 @@ void SectorWorld::setPlayer(SectorObject& object, bool enable) {
             combat.player = nullptr;
         }
     }
-    object.instanceFlags = object.instance->flags;
-    object.soundFlags = object.instance->soundFlags;
 }
 
 // Linux 0x080f83a0 | Windows 0x00449810
@@ -586,7 +584,7 @@ std::optional<NativeResult> SectorWorld::dispatch(std::uint16_t code, std::span<
 
     case story::SA_SetRenderLast:
         if (object && object->instance) {
-            object->instanceFlags2 = object->instance->flags2 |= engine3d::InstanceFlag2::QueueMeshParts;
+            object->instance->flags2 |= engine3d::InstanceFlag2::QueueMeshParts;
         }
         return story::nativeReturn();
 

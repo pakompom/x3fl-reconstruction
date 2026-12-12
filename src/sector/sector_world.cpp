@@ -365,7 +365,6 @@ void SectorWorld::setGroup(SectorObject& object, int value) {
             node.flags2 |= 0x40;
         }
     });
-    object.instanceFlags2 = object.instance->flags2;
 }
 
 // Linux 0x08107b20 | Windows 0x00453e00

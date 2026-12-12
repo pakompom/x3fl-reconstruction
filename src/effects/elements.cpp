@@ -130,7 +130,6 @@ void EffectSystem::finishWreck(Effect& e) {
         if (object) {
             if (object->instance) {
                 hideWreck(*object->instance);
-                object->instanceFlags = object->instance->flags;
             }
             object->flags |= 0x400;
         }

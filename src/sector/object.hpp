@@ -336,17 +336,12 @@ struct SectorObject {
 
     bool hasInstance{};
     bool inRenderScene{};
-    std::uint32_t instanceFlags{};
     std::uint32_t spaceFlags{};
     int bodyId{};
     int cutId{};
     int instanceSize{};
     int alphaOverride{};
-    int bodySound{};
     int skin{};
-    int soundDistance{};
-    std::uint32_t instanceFlags2{};
-    std::uint32_t soundFlags{};
 
     engine3d::SceneInstance* instance{};
     engine3d::SceneInstance* originalInstance{};

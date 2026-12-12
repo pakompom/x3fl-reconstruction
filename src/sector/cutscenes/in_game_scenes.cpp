@@ -223,8 +223,6 @@ bool SectorWorld::decoupleShip(SectorObject* source, int scriptOwner, int cutId,
         }
         data.graph.destroy(*old);
         source->instance = source->originalInstance = shell;
-        source->instanceFlags = shell->flags;
-        source->instanceFlags2 = shell->flags2;
         source->bodyId = shell->bodyId;
         source->instanceSize = shell->size;
         source->instanceScale = shell->scale;
@@ -322,7 +320,6 @@ bool SectorWorld::decoupleShip(SectorObject* source, int scriptOwner, int cutId,
     }
     if (shell) {
         setInvisible(*shell, true);
-        source->instanceFlags = shell->flags;
     }
     return animated;
 }

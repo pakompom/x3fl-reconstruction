@@ -199,7 +199,6 @@ bool SectorWorld::updateDetailLevel(SectorObject& object, bool force, bool high)
             }
         }
     }
-    object.instanceFlags = object.instance->flags;
     return true;
 }
 } // namespace x3::sector

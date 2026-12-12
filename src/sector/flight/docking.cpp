@@ -478,7 +478,6 @@ void SectorWorld::animateGate(SectorObject& gate) {
         gate.gateLightNext = add(count ? gate.gateLightNext : now_, 150);
         if (!count && departing) {
             root->flags |= 0x200000;
-            gate.instanceFlags = root->flags;
         }
         return;
     }

@@ -1,6 +1,6 @@
 #include "combat.hpp"
 
-#include "engine3d/scene/scene_flags.hpp"
+#include "engine3d/scene/scene_jobs.hpp"
 #include "game/profile.hpp"
 #include "sector/object_subtypes.hpp"
 #include "types/dock_flags.hpp"
@@ -667,7 +667,7 @@ void SectorCombat::applyDamage(SectorObject& object, const SectorObject& attacke
         const int intensity = mulDiv(100, amount, std::max(1, object.mass));
         effects.cockpitDamageFeedback(object, std::clamp(intensity, 5, 100));
     }
-    if (!object.hasInstance || (object.instanceFlags & engine3d::InstanceFlag::Invisible) ||
+    if (!object.instance || (object.instance->flags & engine3d::InstanceFlag::Invisible) ||
         (object.flags & SectorObject::BulletObject)) {
         return;
     }

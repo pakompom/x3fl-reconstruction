@@ -85,8 +85,6 @@ void SectorWorld::initializeAppearance(SectorObject& object, int flags, int flag
         }
     }
     object.instanceSize = node.size;
-    object.instanceFlags = node.flags;
-    object.instanceFlags2 = node.flags2;
 }
 
 // Linux 0x080f8530, 0x0810fb40 | Windows 0x00449910, 0x0045a8f0
@@ -378,15 +376,13 @@ void SectorWorld::initialize(SectorObject& object, MainType kind, std::int16_t s
             object.instance->size = 110000000;
         }
         object.instanceSize = object.instance->size;
-        object.instanceFlags = object.instance->flags;
-        object.instanceFlags2 = object.instance->flags2;
         if (kind == MainType::Bullet) {
             auto& b = std::get<types::Bullet>(record->data);
             int extent = std::max({0, b.hitBox[0], b.hitBox[1], object.bullet.longitudinalScale});
             object.radius = extent ? fixedMul(extent, object.instanceSize) : object.instanceSize;
             if (b.flags & Bullet::Beam) {
-                object.soundDistance = 10000;
-                object.soundFlags |= audio::SceneSoundFlag::LineSource;
+                object.instance->soundReferenceDistanceOffset = 10000;
+                object.instance->soundFlags |= audio::SceneSoundFlag::LineSource;
             }
         } else if (kind == MainType::Planet || kind == MainType::Sun) {
             object.radius = object.instanceSize;
@@ -395,8 +391,8 @@ void SectorWorld::initialize(SectorObject& object, MainType kind, std::int16_t s
         } else {
             object.radius = cachedTotalSize(object);
         }
-        if (!(object.soundFlags & audio::SceneSoundFlag::LineSource)) {
-            object.soundDistance = object.radius;
+        if (!(object.instance->soundFlags & audio::SceneSoundFlag::LineSource)) {
+            object.instance->soundReferenceDistanceOffset = object.radius;
         }
         syncWorldTransform(object);
     }

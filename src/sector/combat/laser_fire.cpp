@@ -1,5 +1,5 @@
 #include "engine3d/fixed_math.hpp"
-#include "engine3d/scene/scene_flags.hpp"
+#include "engine3d/scene/scene_jobs.hpp"
 #include "sector/object_subtypes.hpp"
 #include "weapons.hpp"
 
@@ -451,7 +451,9 @@ int SectorWeapons::fireLasers(SectorObject& ship, SectorObject* target, int turr
             b->bullet.localAim = localAim;
             b->bullet.localScatter = localActual - localAim;
             b->bullet.localOrientation = aimBasis(localActual);
-            b->instanceFlags |= engine3d::InstanceFlag::IgnoreScaleForChildOffsets;
+            if (b->instance) {
+                b->instance->flags |= InstanceFlag::IgnoreScaleForChildOffsets;
+            }
         }
         if (type.flags & Bullet::Charged) {
             b->bullet.chargedDamage = 0;

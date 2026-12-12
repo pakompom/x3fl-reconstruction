@@ -249,7 +249,6 @@ void EffectSystem::objectDeath(SectorObject& object, SectorObject* attacker, Wor
     }
     if (def->flags & DefinitionFlag::HideObject) {
         body->instance->flags |= engine3d::InstanceFlag::Invisible;
-        body->instanceFlags = body->instance->flags;
     }
     copyTransform(*body, object);
     body->flight.speed = 0;
@@ -267,7 +266,6 @@ void EffectSystem::objectDeath(SectorObject& object, SectorObject* attacker, Wor
         copy = newBody();
         if (copy && copy->instance) {
             cloneChildren(data_.graph, *copy->instance, node);
-            copy->instanceFlags2 = copy->instance->flags2;
             copy->instanceSize = copy->instance->size;
             copyTransform(*copy, object);
             copy->flight.speed = 0;

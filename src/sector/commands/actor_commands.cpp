@@ -295,7 +295,6 @@ void SectorWorld::restoreObjectBodies(SectorObject& object) {
         if (instance->flags & engine3d::InstanceFlag::CollisionBox) {
             restoreChildBodies(data.graph, *instance);
         }
-        object.instanceFlags = instance->flags;
     }
     if (canContainObjects(object)) {
         for (const auto& children : object.children) {

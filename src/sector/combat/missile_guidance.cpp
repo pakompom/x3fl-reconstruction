@@ -71,8 +71,6 @@ void SectorWorld::decoupleMissile(SectorObject& missile, int cutId) {
     }
     data.graph.destroy(*old);
     missile.instance = missile.originalInstance = shell;
-    missile.instanceFlags = shell->flags;
-    missile.instanceFlags2 = shell->flags2;
     missile.bodyId = shell->bodyId;
     missile.instanceSize = shell->size;
     missile.instanceScale = shell->scale;
@@ -116,7 +114,6 @@ void SectorWorld::decoupleMissile(SectorObject& missile, int cutId) {
         }
     }
     shell->flags |= engine3d::InstanceFlag::Invisible;
-    missile.instanceFlags = shell->flags;
 }
 
 // Linux 0x08112400 | Windows 0x0045c810 (guided and unguided missile courses)

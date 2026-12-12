@@ -6,7 +6,7 @@
 #include <cstdlib>
 #include <fstream>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 namespace {
 using types::EgoWriter;
 
@@ -184,4 +184,4 @@ void BodyStore::B3DB_ConvertAllBodiesToBinary() {
             std::clamp<long>(std::strtol(name.c_str(), nullptr, 10), INT32_MIN, INT32_MAX)));
     }
 }
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

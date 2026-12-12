@@ -4,7 +4,7 @@
 #include <cstdio>
 #include <cstdlib>
 
-namespace x3fl::video {
+namespace x3::video {
 namespace {
 constexpr int kMaxRectangles = 100;
 
@@ -430,4 +430,4 @@ void Display::X_ClipDisplayDirtyRegions(EBMDisplay& parent, int x, int y,
         optimize(*this, child, x + r.x, y + r.y, frameRate);
     }
 }
-} // namespace x3fl::video
+} // namespace x3::video

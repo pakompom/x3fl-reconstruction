@@ -9,12 +9,12 @@
 #include <optional>
 #include <string>
 
-namespace x3fl::system {
+namespace x3::system {
 struct ClockState;
 class Timers;
 }
 
-namespace x3fl::save {
+namespace x3::save {
 
 struct SaveTitle {
     std::string gameName;
@@ -86,4 +86,4 @@ bool saveSlot(const std::filesystem::path& directory, int slot, const SaveTitle&
 bool loadSlot(const std::filesystem::path& directory, int slot, GameSaveState& state, GameSaveHost& host);
 std::array<std::optional<SlotInfo>, kSlotCount> listSlots(const std::filesystem::path& directory);
 
-} // namespace x3fl::save
+} // namespace x3::save

@@ -5,7 +5,7 @@
 #include "system/random.hpp"
 #include "video/display.hpp"
 
-namespace x3fl::client {
+namespace x3::client {
 
 class LoadingScreen {
 public:
@@ -51,4 +51,4 @@ private:
     std::int16_t slow_{};
     std::int16_t fast_{};
 };
-} // namespace x3fl::client
+} // namespace x3::client

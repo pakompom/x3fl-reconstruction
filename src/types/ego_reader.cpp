@@ -5,7 +5,7 @@
 #include <cmath>
 #include <limits>
 
-namespace x3fl::types {
+namespace x3::types {
 namespace {
 bool space(int c) {
     return c == ' ' || c == '\t' || c == '\r' || c == '\n';
@@ -367,4 +367,4 @@ std::int16_t EgoReader::shortFlags(Names names) {
     return static_cast<std::int16_t>(binary_ ? shortInteger() : flags(names));
 }
 
-} // namespace x3fl::types
+} // namespace x3::types

@@ -4,7 +4,7 @@
 #include "movie_system.hpp"
 #include "vfs/asset_store.hpp"
 
-namespace x3fl::movie {
+namespace x3::movie {
 
 struct NativeMovieOptions {
     audio::NativeOutput* audio{};
@@ -33,4 +33,4 @@ std::optional<MediaFile> findMediaFile(const vfs::AssetStore& assets, int id,
 bool copyLinuxMovieFrame(std::span<const std::uint8_t> source, int width, int height,
                          VideoSurface& destination);
 
-} // namespace x3fl::movie
+} // namespace x3::movie

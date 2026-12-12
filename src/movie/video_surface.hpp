@@ -4,7 +4,7 @@
 #include <functional>
 #include <span>
 
-namespace x3fl::movie {
+namespace x3::movie {
 
 enum class PixelFormat { Rgb24, Bgr24, Rgba32, Bgra32 };
 
@@ -17,4 +17,4 @@ struct VideoSurface {
     std::function<void()> upload;
 };
 
-} // namespace x3fl::movie
+} // namespace x3::movie

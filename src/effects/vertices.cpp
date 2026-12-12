@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace x3fl::effects {
+namespace x3::effects {
 using namespace engine3d;
 
 namespace {
@@ -157,4 +157,4 @@ std::vector<InstanceVertex> verticesInRange(GameData& data, SceneInstance& root,
     });
     return result;
 }
-} // namespace x3fl::effects
+} // namespace x3::effects

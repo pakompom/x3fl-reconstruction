@@ -1,6 +1,6 @@
 #include "display.hpp"
 
-namespace x3fl::video {
+namespace x3::video {
 namespace {
 // Linux 0x082795c0 and 0x08279798. Indexed by SDL scancode and by internal game key.
 constexpr short kFromSDL[] = {
@@ -102,4 +102,4 @@ int Win_MapDirectInputScanCodeToKey(unsigned scan) {
 int Win_MapGameKeyToDirectInputScanCode(unsigned key) {
     return key < 477 ? kToDI[key] : 0;
 }
-} // namespace x3fl::video
+} // namespace x3::video

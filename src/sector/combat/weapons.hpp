@@ -6,11 +6,11 @@
 #include <optional>
 #include <span>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 class SceneGraph;
 }
 
-namespace x3fl::sector {
+namespace x3::sector {
 
 struct TurretGun {
     const engine3d::SceneInstance* gun{};
@@ -129,4 +129,4 @@ private:
                                     int component = 0);
 };
 
-} // namespace x3fl::sector
+} // namespace x3::sector

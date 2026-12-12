@@ -9,7 +9,7 @@
 #include <bit>
 #include <utility>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 using namespace gpu;
 namespace RenderFlag2 = system::RenderFlag2;
 
@@ -751,4 +751,4 @@ bool GPURenderer::saveScreen(const std::filesystem::path& base) {
     SDL_UnmapGPUTransferBuffer(s.device, transfer.get());
     return ok;
 }
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

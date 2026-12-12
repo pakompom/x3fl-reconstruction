@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <charconv>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 namespace {
 using types::EgoReader;
 using types::NameValue;
@@ -288,4 +288,4 @@ void RenderDefinitions::readLensflares(EgoReader* file, ResourceCatalog& catalog
     }
 }
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

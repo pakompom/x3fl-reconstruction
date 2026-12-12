@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <cstdio>
 
-namespace x3fl::client {
+namespace x3::client {
 
 // CL_InitReplyContext and CL_AllocateReplyContext. Linux 0x08051e50, 0x08051ca0.
 // Windows initializes the client's lookup tables in CL_InitClientState 0x00475e70.
@@ -121,4 +121,4 @@ void Benchmark::frame(int gameTime, unsigned averageFps, std::uint32_t profiling
     display = text;
 }
 
-} // namespace x3fl::client
+} // namespace x3::client

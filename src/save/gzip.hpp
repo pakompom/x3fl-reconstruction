@@ -8,7 +8,7 @@
 #include <utility>
 #include <zlib.h>
 
-namespace x3fl::save {
+namespace x3::save {
 
 // Linux 0x080dc1c0 | Windows 0x00506b60 (XF_gzOpen)
 class Gzip {
@@ -56,4 +56,4 @@ private:
     gzFile file_{};
 };
 
-} // namespace x3fl::save
+} // namespace x3::save

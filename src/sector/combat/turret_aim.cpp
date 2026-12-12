@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using namespace engine3d;
 
 namespace {
@@ -182,4 +182,4 @@ void SectorWorld::updateTurretAimAndModels(SectorObject& ship) {
         }
     }
 }
-} // namespace x3fl::sector
+} // namespace x3::sector

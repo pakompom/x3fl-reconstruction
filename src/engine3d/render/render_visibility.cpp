@@ -5,7 +5,7 @@
 
 #include <cmath>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 namespace RenderFlag = system::RenderFlag;
 
@@ -227,4 +227,4 @@ float projectedBoxArea(Float3 eye, std::span<const Float3, 8> box,
     return area * .5f;
 }
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace x3fl::system {
+namespace x3::system {
 
 enum class RandomABI { LinuxCRT, WindowsCRT };
 
@@ -32,4 +32,4 @@ private:
     std::size_t rear_{};
 };
 
-} // namespace x3fl::system
+} // namespace x3::system

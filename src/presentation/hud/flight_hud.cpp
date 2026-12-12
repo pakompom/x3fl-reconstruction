@@ -10,7 +10,7 @@
 #include <cmath>
 #include <numbers>
 
-namespace x3fl::presentation {
+namespace x3::presentation {
 namespace {
 using namespace engine3d;
 
@@ -320,4 +320,4 @@ void Cockpits::Impl::updateHud(Cockpit& cockpit) {
         updateLocator(cockpit);
     }
 }
-} // namespace x3fl::presentation
+} // namespace x3::presentation

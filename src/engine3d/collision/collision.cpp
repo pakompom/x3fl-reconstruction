@@ -8,7 +8,7 @@
 #include <cmath>
 #include <limits>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 namespace {
 FloatTriangle vertices(const ModelCollision& mesh, Word id) {
     auto& t = mesh.triangles[id].vertices;
@@ -483,4 +483,4 @@ Word SceneGraph::testFilteredCollision(SceneInstance& a, SceneInstance& b, Word 
     InstanceQuery query{*this, bodies_};
     return query.intersect(a, b, ar, br, a.collisionPartner, b.collisionPartner);
 }
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

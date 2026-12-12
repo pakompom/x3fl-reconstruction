@@ -2,7 +2,7 @@
 #include "engine3d/render/renderer.hpp"
 #include "engine3d/scene/scene_flags.hpp"
 
-namespace x3fl::recording {
+namespace x3::recording {
 
 // B3D_RecordInst. Linux 0x08069de0 | Windows 0x0048c850
 void Recorder::State::B3D_RecordInst(SceneInstance& node) {
@@ -176,4 +176,4 @@ void Recorder::B3D_RecordFrame() {
     removeMissing(state.generators, "RPGE", [&](int id) { return state.particles.find(id); });
 }
 
-} // namespace x3fl::recording
+} // namespace x3::recording

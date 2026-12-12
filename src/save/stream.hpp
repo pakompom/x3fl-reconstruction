@@ -8,7 +8,7 @@
 #include <string_view>
 #include <vector>
 
-namespace x3fl::save {
+namespace x3::save {
 
 // A cursor over uncompressed XFile bytes. A span returned by bytes() remains
 // valid until the next read. A short read sets the sticky error flag.
@@ -71,4 +71,4 @@ private:
     bool good_ = true;
 };
 
-} // namespace x3fl::save
+} // namespace x3::save

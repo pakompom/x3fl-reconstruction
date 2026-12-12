@@ -4,7 +4,7 @@
 
 #include <algorithm>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 namespace {
 // SA_SetComponents. Linux 0x080e8070 | Windows 0x0043df90
 void setComponents(types::ComponentGroups& groups, const ModelBody& body, const ResourceCatalog& catalog,
@@ -125,4 +125,4 @@ void TableScenes::scanComponentBodies(types::ComponentGroups& groups, std::unord
     }
     freeCut(cutId);
 }
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

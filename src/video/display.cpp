@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace x3fl::video {
+namespace x3::video {
 
 namespace VideoFlag = system::VideoFlag;
 
@@ -266,4 +266,4 @@ void SurfaceDisplay::stretch(const Bitmap& bitmap, Rect src, Rect dst, bool blen
     }
 }
 
-} // namespace x3fl::video
+} // namespace x3::video

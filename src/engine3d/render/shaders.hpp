@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 enum class ShaderProgram : std::uint8_t {
     SceneBuffer,
@@ -36,4 +36,4 @@ inline constexpr unsigned TwoSided = 1u << 1;
 inline constexpr unsigned XtFresnel = 1u << 2;
 } // namespace ShaderFeature
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-namespace x3fl::types {
+namespace x3::types {
 
 // Shipped icon names. Linux 0x081b8f80 | Windows 0x00577e58
 enum IconId : std::int32_t {
@@ -45,4 +45,4 @@ enum IconId : std::int32_t {
     ICON_ACT_LFL_BAR3_RIGHT = 580,
 };
 
-} // namespace x3fl::types
+} // namespace x3::types

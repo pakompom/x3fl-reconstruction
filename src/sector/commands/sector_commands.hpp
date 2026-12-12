@@ -3,7 +3,7 @@
 #include "sector/combat/weapons.hpp"
 #include "story/native/native_result.hpp"
 
-namespace x3fl::sector {
+namespace x3::sector {
 class SectorWorld;
 
 // Object IDs are independent of story object IDs. The caller supplies the sector's
@@ -28,4 +28,4 @@ struct SectorNativeCommands {
                                                 int frameDelta = 0, int taskId = 0);
 };
 
-} // namespace x3fl::sector
+} // namespace x3::sector

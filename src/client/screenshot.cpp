@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cstdio>
 
-namespace x3fl::client {
+namespace x3::client {
 
 // Linux 0x080d7cd0 | Windows 0x00511380
 void Game::X_SaveScreenshot() {
@@ -48,4 +48,4 @@ void Game::X_SaveScreenshot() {
     clock.S_OverrideNextGameTimeStep(carry ? 34 : 33);
 }
 
-} // namespace x3fl::client
+} // namespace x3::client

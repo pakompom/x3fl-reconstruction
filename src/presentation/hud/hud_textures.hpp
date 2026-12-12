@@ -4,7 +4,7 @@
 #include <optional>
 #include <string_view>
 
-namespace x3fl::presentation {
+namespace x3::presentation {
 
 using Word = std::int32_t;
 
@@ -23,4 +23,4 @@ public:
     virtual void pixel(Word texture, Word x, Word y, std::uint32_t rgb) = 0;
 };
 
-} // namespace x3fl::presentation
+} // namespace x3::presentation

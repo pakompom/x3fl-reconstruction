@@ -2,11 +2,11 @@
 
 #include "runtime.hpp"
 
-namespace x3fl::vfs {
+namespace x3::vfs {
 class AssetStore;
 }
 
-namespace x3fl::story {
+namespace x3::story {
 
 enum class StorySignaturePlatform { Linux, Windows };
 #ifdef _WIN32
@@ -25,4 +25,4 @@ std::optional<NativeResult> dispatchSignatureCommand(const Program& program, con
                                                      std::uint16_t command, std::span<const Value> arguments,
                                                      const StatsSigner& signer);
 
-} // namespace x3fl::story
+} // namespace x3::story

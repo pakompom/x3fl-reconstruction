@@ -4,7 +4,7 @@
 
 #include <algorithm>
 
-namespace x3fl::presentation {
+namespace x3::presentation {
 using engine3d::add;
 using engine3d::atan2FromTable;
 using engine3d::fixedMul;
@@ -170,4 +170,4 @@ void Cockpits::Impl::updateLocator(Cockpit& cockpit) {
              fixedMul(95, -engine3d::cosine(ang)));
     }
 }
-} // namespace x3fl::presentation
+} // namespace x3::presentation

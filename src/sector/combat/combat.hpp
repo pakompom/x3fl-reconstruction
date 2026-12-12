@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace x3fl::sector {
+namespace x3::sector {
 
 struct HullSettings {
     int container{100};
@@ -88,4 +88,4 @@ public:
     SectorObject* nearestEnemyByStrength(const SectorObject&, int lower, int upper, int radius) const;
 };
 
-} // namespace x3fl::sector
+} // namespace x3::sector

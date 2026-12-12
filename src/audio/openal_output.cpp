@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace x3fl::audio {
+namespace x3::audio {
 namespace {
 using engine3d::Vec3;
 
@@ -306,5 +306,5 @@ std::unique_ptr<NativeOutput> NativeOutput::allocate(const WindowsAudioOptions&)
     return std::make_unique<OpenALOutput>();
 }
 
-} // namespace x3fl::audio
+} // namespace x3::audio
 #endif

@@ -5,7 +5,7 @@
 #include <limits>
 #include <numeric>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 Float3 BoxAxes::rotate(Float3 p) const {
     return axis[0] * p.x + axis[1] * p.y + axis[2] * p.z;
@@ -336,4 +336,4 @@ void buildCollisionTree(ModelCollision& model) {
     }
     model.tree = std::move(tree);
 }
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

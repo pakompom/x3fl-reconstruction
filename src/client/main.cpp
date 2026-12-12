@@ -20,13 +20,13 @@
 #include <iostream>
 #include <optional>
 
-namespace x3fl::text::xml {
+namespace x3::text::xml {
 
 void initialize();
 }
 
 namespace fs = std::filesystem;
-using namespace x3fl;
+using namespace x3;
 
 // CL_RunGameWithExceptionHandler / CL_GameMain. Linux 0x08052ef0 / 0x08052fd0 | Windows 0x00476be0 / 0x00476c60
 int CL_RunGameWithExceptionHandler(int argc, char** argv) {

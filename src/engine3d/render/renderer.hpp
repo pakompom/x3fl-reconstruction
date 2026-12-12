@@ -5,7 +5,7 @@
 #include "engine3d/scene/scene_graph.hpp"
 #include "render_mesh.hpp"
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 FloatMatrix cameraViewMatrix(const SceneInstance& camera, float systemScale);
 FloatMatrix instanceWorldMatrix(const SceneInstance& node, float systemScale);
@@ -168,4 +168,4 @@ void transformPositionToCamera(SceneInstance& node, const SceneInstance& camera)
 void renderScenes(SceneGraph& graph, BodyStore& bodies, SceneRenderDevice& device,
                   const RenderFrameOptions& options);
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

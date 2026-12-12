@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace x3fl::client {
+namespace x3::client {
 namespace {
 using namespace engine3d;
 using story::Value;
@@ -720,4 +720,4 @@ std::optional<story::NativeResult> Game::B3D_SysCall(std::uint16_t command, std:
     }
 }
 
-} // namespace x3fl::client
+} // namespace x3::client

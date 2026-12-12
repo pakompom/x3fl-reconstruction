@@ -1,6 +1,6 @@
 #include "random.hpp"
 
-namespace x3fl::system {
+namespace x3::system {
 
 GameRandom::GameRandom(RandomABI abi) : abi_(abi) {
     seed(1);
@@ -71,4 +71,4 @@ int GameRandom::X_RandomBounded(std::int16_t exclusiveMaximum) {
     return X_LongRandom(exclusiveMaximum);
 }
 
-} // namespace x3fl::system
+} // namespace x3::system

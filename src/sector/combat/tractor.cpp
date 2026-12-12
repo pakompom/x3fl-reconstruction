@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using namespace engine3d;
 
 namespace {
@@ -118,4 +118,4 @@ void SectorWorld::applyTractorForce(SectorObject& source, int dt) {
                  scale(transformByColumns(anchor, source.instance->rotation), fixedMul(alignment, spring));
     source.flight.glide = source.flight.glide + scaleRatio(force, dt, 1000);
 }
-} // namespace x3fl::sector
+} // namespace x3::sector

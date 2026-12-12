@@ -11,7 +11,7 @@
 
 #include <algorithm>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using namespace engine3d;
 
 namespace {
@@ -592,4 +592,4 @@ CutsceneTakes::dispatch(std::uint16_t command, std::span<const story::Value> arg
     return story::NativeResult{story::NativeAction::Return, result};
 }
 
-} // namespace x3fl::sector
+} // namespace x3::sector

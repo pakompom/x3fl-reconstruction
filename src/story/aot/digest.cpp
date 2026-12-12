@@ -10,7 +10,7 @@
 #include <openssl/evp.h>
 #endif
 
-namespace x3fl::story::aot {
+namespace x3::story::aot {
 
 std::optional<Digest> digest(const Program& program) {
     // The linked CODE includes native IDs and switch targets. A replacement can
@@ -58,4 +58,4 @@ std::optional<Digest> digest(const Program& program) {
     return ok ? std::optional{result} : std::nullopt;
 }
 
-} // namespace x3fl::story::aot
+} // namespace x3::story::aot

@@ -2,7 +2,7 @@
 
 #include "renderer.hpp"
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 struct FrustumPlane {
     Float3 normal;
@@ -23,4 +23,4 @@ bool updateInstanceProjectedSize(SceneInstance& node, const SceneInstance& camer
 float projectedBoxArea(Float3 eye, std::span<const Float3, 8> box,
                        std::span<const std::array<float, 2>, 8> screen);
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

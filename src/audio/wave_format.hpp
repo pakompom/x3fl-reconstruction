@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-namespace x3fl::audio {
+namespace x3::audio {
 
 // AudioWaveFormat in the launcher registry. Windows 0x004d8fb0, 0x004d7df0, 0x004d8450.
 #pragma pack(push, 2)
@@ -20,4 +20,4 @@ struct WaveFormat {
 #pragma pack(pop)
 static_assert(sizeof(WaveFormat) == 18);
 
-} // namespace x3fl::audio
+} // namespace x3::audio

@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 namespace {
 
 // TC_MaterialCastsOpaqueShadow. Linux 0x080cd920 | Windows eliminated
@@ -245,4 +245,4 @@ bool createInstanceShadow2(std::optional<ShadowMesh>& cache, BodyStore& bodies, 
     return false;
 }
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

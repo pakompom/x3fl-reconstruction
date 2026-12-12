@@ -8,7 +8,7 @@
 #include <utility>
 #include <vector>
 
-namespace x3fl::system {
+namespace x3::system {
 
 // Game integer-key table. Save files expose the order in which it visits keys.
 template <class T> class HashTable {
@@ -218,4 +218,4 @@ private:
     }
 };
 
-} // namespace x3fl::system
+} // namespace x3::system

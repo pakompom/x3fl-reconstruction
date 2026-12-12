@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-namespace x3fl::system {
+namespace x3::system {
 
 namespace VideoFlag {
 inline constexpr std::uint32_t DoubleBuffer = 1u << 5;
@@ -92,4 +92,4 @@ inline constexpr std::uint32_t ActiveRudder = RudderPresent | RudderEnabled;
 inline constexpr std::uint32_t ActiveThrottle = ThrottlePresent | ThrottleActive;
 } // namespace InputFlag
 
-} // namespace x3fl::system
+} // namespace x3::system

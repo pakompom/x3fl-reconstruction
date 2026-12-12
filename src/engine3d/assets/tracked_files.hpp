@@ -4,11 +4,11 @@
 #include <string>
 #include <string_view>
 
-namespace x3fl::vfs {
+namespace x3::vfs {
 class AssetStore;
 }
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 class SceneGraph;
 class BodyStore;
 class TableScenes;
@@ -42,4 +42,4 @@ private:
     Paths textBodies_;
     Paths cuts_;
 };
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

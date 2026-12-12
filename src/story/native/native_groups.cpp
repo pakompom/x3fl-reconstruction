@@ -2,7 +2,7 @@
 #include "native_commands.hpp"
 #include "story/program.hpp"
 
-namespace x3fl::story {
+namespace x3::story {
 namespace {
 
 // Linux 0x082a5480 | Windows 0x005a8288
@@ -153,4 +153,4 @@ const NativeGroups& shippedNativeGroups() {
     return gameEdition() == GameEdition::TC ? tc : gameEdition() == GameEdition::AP ? ap : fl;
 }
 
-} // namespace x3fl::story
+} // namespace x3::story

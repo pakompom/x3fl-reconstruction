@@ -5,7 +5,7 @@
 
 #include <utility>
 
-namespace x3fl {
+namespace x3 {
 
 GameData::GameData(std::filesystem::path root, int language, system::RandomABI abi)
     : random(abi), assets(std::move(root)), models(engine3d::ResourceCatalog::Initialization::Deferred),
@@ -86,4 +86,4 @@ void GameData::loadDefinitions(const types::Report& report) {
     objects.load(assets, &scenes, report, language_);
 }
 
-} // namespace x3fl
+} // namespace x3

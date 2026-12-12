@@ -3,7 +3,7 @@
 #include "object_classes.hpp"
 #include "object_types.hpp"
 
-namespace x3fl::types {
+namespace x3::types {
 namespace {
 #define ICON_WITH_HIGHLIGHT(base, firstId) {base, firstId}, {base "_HL", firstId + 1}
 #define TARGET_ICONS(base, firstId) {base "_ENEMY", firstId}, {base "_OWN", firstId + 1}, {base, firstId + 2}
@@ -1122,4 +1122,4 @@ Names groupNames(MainType type) {
         return {};
     }
 }
-} // namespace x3fl::types
+} // namespace x3::types

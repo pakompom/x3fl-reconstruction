@@ -2,7 +2,7 @@
 
 #include "story/runtime.hpp"
 
-namespace x3fl::story::aot {
+namespace x3::story::aot {
 
 // Unsigned arithmetic implements the VM's wrapping words. Relational operators,
 // division, remainder and right shift use the signed interpretation.
@@ -75,4 +75,4 @@ inline std::optional<Word> equalElement(Execution& frame, const Value* left, con
     }
     return {};
 }
-} // namespace x3fl::story::aot
+} // namespace x3::story::aot

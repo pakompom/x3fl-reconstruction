@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <array>
 
-namespace x3fl::video {
+namespace x3::video {
 
 namespace RenderFlag = system::RenderFlag;
 
@@ -185,4 +185,4 @@ bool S_CheckAdapterMode(IDirect3D9& d3d, unsigned adapter, HWND window, const sy
     return true;
 }
 
-} // namespace x3fl::video
+} // namespace x3::video

@@ -3,7 +3,7 @@
 
 #include <algorithm>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 namespace {
 struct ParameterName {
     std::string_view name;
@@ -193,4 +193,4 @@ void updateMaterialTextures(ModelMaterial& m, RenderDefinitions& definitions) {
     }
 }
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

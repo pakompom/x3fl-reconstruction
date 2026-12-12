@@ -8,7 +8,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace x3fl::sector {
+namespace x3::sector {
 namespace DockPortFlag = types::DockPortFlag;
 using namespace engine3d;
 
@@ -648,4 +648,4 @@ void SectorWorld::updateAvoidCourse(SectorObject& ship) {
         flightState.desiredSpeed = mapClampedRange(0, 45875, std::max(5000, flightState.speed), top, facing);
     }
 }
-} // namespace x3fl::sector
+} // namespace x3::sector

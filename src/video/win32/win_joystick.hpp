@@ -6,7 +6,7 @@
 #include <dinput.h>
 #include <xinput.h>
 
-namespace x3fl::video {
+namespace x3::video {
 class WinJoystick {
 public:
     explicit WinJoystick(InputState& input) : input_(input) {}
@@ -40,4 +40,4 @@ private:
     void readXInput();
     static BOOL CALLBACK enumerateObject(const DIDEVICEOBJECTINSTANCEW*, void*);
 };
-} // namespace x3fl::video
+} // namespace x3::video

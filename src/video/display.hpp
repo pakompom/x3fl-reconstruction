@@ -6,7 +6,7 @@
 
 struct SDL_Window;
 
-namespace x3fl::video {
+namespace x3::video {
 
 struct Rect {
     int left{};
@@ -284,4 +284,4 @@ int Win_MapGameKeyToDirectInputScanCode(unsigned key);
 int S_SDLScancodeToGameKey(unsigned scancode);
 int S_GetSDLScancodeForGameKey(unsigned gameKey);
 
-} // namespace x3fl::video
+} // namespace x3::video

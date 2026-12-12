@@ -8,7 +8,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 class BodyStore;
 struct ModelBody;
@@ -163,4 +163,4 @@ private:
     system::HashTable<Scenes::iterator> sceneIds_;
 };
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

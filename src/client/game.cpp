@@ -8,7 +8,7 @@
 #include "system/native_memory.hpp"
 #include "types/type_commands.hpp"
 
-namespace x3fl::client {
+namespace x3::client {
 
 using story::NativeGroup;
 
@@ -434,4 +434,4 @@ story::NativeResult Game::dispatch(std::uint16_t group, std::uint16_t cmd, std::
                                   " at story PC " + std::to_string(task ? task->pc : 0));
 }
 
-} // namespace x3fl::client
+} // namespace x3::client

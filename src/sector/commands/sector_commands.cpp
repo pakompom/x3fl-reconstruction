@@ -10,7 +10,7 @@
 #include <algorithm>
 #include <limits>
 
-namespace x3fl::sector {
+namespace x3::sector {
 namespace {
 
 int id(const SectorObject* object) {
@@ -417,4 +417,4 @@ std::optional<story::NativeResult> SectorNativeCommands::dispatch(std::uint16_t 
     return story::nativeReturn(0);
 }
 
-} // namespace x3fl::sector
+} // namespace x3::sector

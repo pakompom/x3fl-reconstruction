@@ -24,7 +24,7 @@
 #include <map>
 #include <utility>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 namespace RenderFlag2 = system::RenderFlag2;
 
@@ -2331,4 +2331,4 @@ void D3DRenderer::endFrame() {
         state_->frame = false;
     }
 }
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

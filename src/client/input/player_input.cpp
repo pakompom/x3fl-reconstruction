@@ -3,7 +3,7 @@
 #include "client/game.hpp"
 #include "story/native/native_commands.hpp"
 
-namespace x3fl::client {
+namespace x3::client {
 
 namespace InputFlag = system::InputFlag;
 using video::GameKey;
@@ -155,4 +155,4 @@ void PlayerInput::CL_ProcessPlayerInput(Game& game, presentation::Cockpit* cockp
         game.queue(150, "InputMouseDelta", {delta[0], delta[1]});
     }
 }
-} // namespace x3fl::client
+} // namespace x3::client

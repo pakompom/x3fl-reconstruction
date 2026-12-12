@@ -5,11 +5,11 @@
 #include <cstdio>
 #include <unordered_set>
 
-namespace x3fl::story {
+namespace x3::story {
 namespace {
 
 using Int = std::int32_t;
-using namespace x3fl::text::xml;
+using namespace x3::text::xml;
 
 std::string property(const xmlNode* node, const char* key) {
     String value(xmlGetProp(node, BAD_CAST key));
@@ -222,4 +222,4 @@ std::optional<NativeResult> dispatchXmlCommand(const Program& program, std::uint
     return nativeReturn(std::move(result));
 }
 
-} // namespace x3fl::story
+} // namespace x3::story

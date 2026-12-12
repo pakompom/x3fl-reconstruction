@@ -5,7 +5,7 @@
 #include <cmath>
 #include <cstring>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 Float3 operator+(Float3 a, Float3 b) {
     return {a.x + b.x, a.y + b.y, a.z + b.z};
@@ -298,4 +298,4 @@ void releaseBodyGeometry(ModelBody& body) {
         }
     }
 }
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <limits>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 namespace {
 using types::EgoReader;
 
@@ -388,4 +388,4 @@ std::optional<ModelBody> readBinaryBody(std::span<const std::uint8_t> bytes, Wor
     return {};
 }
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

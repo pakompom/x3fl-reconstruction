@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 // B3DB_LoadSkins. Linux 0x08060d90 | Windows 0x00483e30
 bool RenderDefinitions::readSkins(types::EgoReader* file) {
@@ -57,4 +57,4 @@ void RenderDefinitions::setTextureFlags(Word id, Word flags) const {
         stored |= materials[id].flags & kInheritedMaterialFlags;
     }
 }
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

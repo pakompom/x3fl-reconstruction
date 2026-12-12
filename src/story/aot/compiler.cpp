@@ -11,7 +11,7 @@
 #include <iostream>
 #include <sstream>
 
-namespace x3fl::story::aot {
+namespace x3::story::aot {
 namespace {
 using enum Opcode;
 namespace fs = std::filesystem;
@@ -565,14 +565,14 @@ void compile(const std::vector<fs::path>& roots, const fs::path& output, unsigne
     }
     std::vector<std::ostringstream> parts(count);
     std::ostringstream image, header, source;
-    header << "#pragma once\n#include \"story/aot/native.hpp\"\nnamespace x3fl::story::aot {\n";
-    source << "#include \"fused.hpp\"\nnamespace x3fl::story::aot {\n";
+    header << "#pragma once\n#include \"story/aot/native.hpp\"\nnamespace x3::story::aot {\n";
+    source << "#include \"fused.hpp\"\nnamespace x3::story::aot {\n";
     Expressions expressions(header, source);
     Sharing sharing;
     std::vector<Layout> layouts;
-    image << "#include \"story/execution.hpp\"\nnamespace x3fl::story::aot {\n";
+    image << "#include \"story/execution.hpp\"\nnamespace x3::story::aot {\n";
     for (auto& part : parts) {
-        part << "#include \"fused.hpp\"\nnamespace x3fl::story::aot {\n";
+        part << "#include \"fused.hpp\"\nnamespace x3::story::aot {\n";
     }
     for (unsigned n = 0; n < programs.size(); ++n) {
         layouts.push_back(Compiler(programs[n], expressions).generate(sharing, parts, image, n));
@@ -604,19 +604,19 @@ void compile(const std::vector<fs::path>& roots, const fs::path& output, unsigne
     writeSource(output / "fused.cpp", source);
 }
 } // namespace
-} // namespace x3fl::story::aot
+} // namespace x3::story::aot
 
 int main(int argc, char** argv) try {
     const auto parts = argc >= 4 ? std::stoul(argv[3]) : 0;
     if (!parts || parts > 1024) {
-        throw std::invalid_argument("usage: x3fl_storyc ASSETS OUTPUT PARTS [MORE_ASSETS...]");
+        throw std::invalid_argument("usage: x3_storyc ASSETS OUTPUT PARTS [MORE_ASSETS...]");
     }
     std::vector<std::filesystem::path> roots{argv[1]};
     for (int i = 4; i < argc; ++i) {
         roots.emplace_back(argv[i]);
     }
-    x3fl::story::aot::compile(roots, argv[2], static_cast<unsigned>(parts));
+    x3::story::aot::compile(roots, argv[2], static_cast<unsigned>(parts));
 } catch (const std::exception& e) {
-    std::cerr << "x3fl_storyc: " << e.what() << '\n';
+    std::cerr << "x3_storyc: " << e.what() << '\n';
     return 1;
 }

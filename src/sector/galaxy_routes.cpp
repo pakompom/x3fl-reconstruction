@@ -11,7 +11,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace x3fl::sector {
+namespace x3::sector {
 namespace {
 
 constexpr int kPositionScale = 500000;
@@ -594,4 +594,4 @@ int GalaxyRoutes::dispatch(GalaxyCommand command, std::span<const story::Value> 
     return command == GalaxyCommand::RouteDistance ? result.distance : result.hops;
 }
 
-} // namespace x3fl::sector
+} // namespace x3::sector

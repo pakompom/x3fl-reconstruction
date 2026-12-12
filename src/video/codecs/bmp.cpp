@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace x3fl::video {
+namespace x3::video {
 
 // Linux 0x080e6270 | Windows 0x00517a20
 BitmapRef X_ReadBMP(std::span<const std::uint8_t> bytes) {
@@ -41,4 +41,4 @@ BitmapRef X_ReadBMP(std::span<const std::uint8_t> bytes) {
     return bitmap;
 }
 
-} // namespace x3fl::video
+} // namespace x3::video

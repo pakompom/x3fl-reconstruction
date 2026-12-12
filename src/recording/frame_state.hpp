@@ -5,7 +5,7 @@
 #include "recorder.hpp"
 #include "save/gzip.hpp"
 
-namespace x3fl::recording {
+namespace x3::recording {
 using engine3d::Basis;
 using engine3d::JobScene;
 using engine3d::Quaternion;
@@ -228,4 +228,4 @@ struct Recorder::State {
     bool replayTexture(std::string_view tag, video::TextureCanvas* canvas);
 };
 
-} // namespace x3fl::recording
+} // namespace x3::recording

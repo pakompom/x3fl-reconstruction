@@ -8,7 +8,7 @@
 #include <algorithm>
 #include <cstdio>
 
-namespace x3fl::effects {
+namespace x3::effects {
 namespace {
 using types::NameValue;
 constexpr NameValue kDefinitionFlags[] = {{"EDF_NONE", 0},
@@ -228,4 +228,4 @@ bool Definitions::typeCreatesDebris(const types::ObjectDatabase& database, types
                return el.flags & (ElementFlag::Debris | ElementFlag::DebrisMap);
            });
 }
-} // namespace x3fl::effects
+} // namespace x3::effects

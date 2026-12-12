@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cstring>
 
-namespace x3fl::video::raster {
+namespace x3::video::raster {
 namespace {
 PixelFormat layout(Format f) {
     switch (f) {
@@ -209,4 +209,4 @@ bool changeEbmType(Source from, Surface to) {
     return true;
 }
 
-} // namespace x3fl::video::raster
+} // namespace x3::video::raster

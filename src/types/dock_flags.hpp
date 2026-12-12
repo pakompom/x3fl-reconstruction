@@ -2,7 +2,7 @@
 
 #include "object_classes.hpp"
 
-namespace x3fl::types {
+namespace x3::types {
 
 // g_AnimatedDummyFlagsNames. Linux 0x081bac20 | Windows 0x00579bc0
 namespace DockPortFlag {
@@ -41,4 +41,4 @@ inline constexpr std::uint32_t UndockBack = 1u << 25;
 inline constexpr std::uint32_t ForwardPush = 1u << 26;
 } // namespace DockPortFlag
 
-} // namespace x3fl::types
+} // namespace x3::types

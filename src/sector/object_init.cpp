@@ -6,7 +6,7 @@
 
 #include <algorithm>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using types::Bullet;
 using namespace engine3d;
 
@@ -405,4 +405,4 @@ void SectorWorld::initialize(SectorObject& object, MainType kind, std::int16_t s
     setGroup(object, object.group);
     object.flags |= 0x80000004;
 }
-} // namespace x3fl::sector
+} // namespace x3::sector

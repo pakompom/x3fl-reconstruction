@@ -5,7 +5,7 @@
 
 #include <optional>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 using Rgb = std::array<std::uint8_t, 3>;
 
@@ -173,4 +173,4 @@ private:
     std::optional<std::array<std::int16_t, 6>> interfaceTextureIds_;
 };
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

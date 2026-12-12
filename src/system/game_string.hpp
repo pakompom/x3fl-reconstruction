@@ -6,7 +6,7 @@
 #include <string_view>
 #include <utility>
 
-namespace x3fl::system {
+namespace x3::system {
 
 // X_CopyString / X_FreeString. Linux 0x080cc440, 0x080cc570 | Windows 0x0050bbf0, 0x0050bd00
 template <unsigned Class> class GameString {
@@ -65,4 +65,4 @@ public:
 private:
     char* text_{};
 };
-} // namespace x3fl::system
+} // namespace x3::system

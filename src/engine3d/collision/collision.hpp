@@ -3,7 +3,7 @@
 #include "engine3d/render/render_mesh.hpp"
 #include "engine3d/scene/scene_jobs.hpp"
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 class BodyStore;
 using FloatTriangle = std::array<Float3, 3>;
@@ -75,4 +75,4 @@ inline CollisionContact collide(const SceneInstance& first, ModelCollision& a, c
     return collide(first, a, second, b, {!closestZ, closestZ, closestZ, closestZ ? 8 : 1, range, nearest});
 }
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

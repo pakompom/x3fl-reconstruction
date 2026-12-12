@@ -3,7 +3,7 @@
 #include "movie_system.hpp"
 #include "story/native/native_result.hpp"
 
-namespace x3fl::movie {
+namespace x3::movie {
 
 using QueueStoryInteger = std::function<void(story::ClassId, std::string_view, std::int32_t)>;
 
@@ -13,4 +13,4 @@ story::NativeResult dispatchMovieCommand(MovieSystem& movies, const vfs::AssetSt
                                          std::span<const story::Value> arguments,
                                          const QueueStoryInteger& queueStory);
 
-} // namespace x3fl::movie
+} // namespace x3::movie

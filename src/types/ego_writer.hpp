@@ -4,7 +4,7 @@
 
 #include <ostream>
 
-namespace x3fl::types {
+namespace x3::types {
 
 // EGOFile emits the same fields as semicolon-delimited text or as big-endian binary values.
 class EgoWriter {
@@ -34,4 +34,4 @@ private:
     bool binary_;
     bool compact_;
 };
-} // namespace x3fl::types
+} // namespace x3::types

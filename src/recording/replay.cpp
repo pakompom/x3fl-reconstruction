@@ -3,7 +3,7 @@
 
 #include <cmath>
 
-namespace x3fl::recording {
+namespace x3::recording {
 using namespace engine3d;
 
 namespace {
@@ -341,4 +341,4 @@ void Recorder::B3D_ReplayFrame() {
     B3D_ExitReplay();
 }
 
-} // namespace x3fl::recording
+} // namespace x3::recording

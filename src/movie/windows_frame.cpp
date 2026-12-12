@@ -4,7 +4,7 @@
 #include <array>
 #include <bit>
 
-namespace x3fl::movie {
+namespace x3::movie {
 
 // DirectShow_CopyMovieFrameToSurface. Linux 0x081839d0 (separate GL copy) | Windows 0x004ff280
 bool copyDirectDrawFrame(const DirectDrawFrame& src, VideoSurface& target) {
@@ -77,4 +77,4 @@ bool copyDirectDrawFrame(const DirectDrawFrame& src, VideoSurface& target) {
     }
     return true;
 }
-} // namespace x3fl::movie
+} // namespace x3::movie

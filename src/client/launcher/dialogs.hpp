@@ -11,7 +11,7 @@
 #include <initializer_list>
 #include <string_view>
 
-namespace x3fl::client::launcher {
+namespace x3::client::launcher {
 
 struct Context {
     system::SystemState& settings;
@@ -33,4 +33,4 @@ INT_PTR CALLBACK Win_CaptureFolderDialogProc(HWND, UINT, WPARAM, LPARAM);
 INT_PTR CALLBACK Win_ModSelectionDialogProc(HWND, UINT, WPARAM, LPARAM);
 bool show(Context&);
 
-} // namespace x3fl::client::launcher
+} // namespace x3::client::launcher

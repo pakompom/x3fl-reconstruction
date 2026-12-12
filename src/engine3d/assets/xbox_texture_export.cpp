@@ -4,7 +4,7 @@
 #include <filesystem>
 #include <fstream>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 // TC_WriteXboxTextureResourceFiles. Windows 0x00515a70 | Linux has no RDF generator
 void RenderDefinitions::writeXboxTextureResourceFiles() const {
@@ -71,4 +71,4 @@ void RenderDefinitions::writeXboxTextureResourceFiles() const {
     batch << work << "bundler " << tex << "tex.rdf\n";
 #endif
 }
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

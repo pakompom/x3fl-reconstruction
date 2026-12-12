@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace x3fl::client {
+namespace x3::client {
 using engine3d::add;
 using engine3d::mulDiv;
 using engine3d::sub;
@@ -135,4 +135,4 @@ int CursorSteering::CL_GetCursorSteeringGain(int unprojectedAxis, int cameraFocu
     return damping ? engine3d::wrap(std::int64_t(numerator) / damping) : 0;
 }
 
-} // namespace x3fl::client
+} // namespace x3::client

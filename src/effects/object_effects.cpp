@@ -7,7 +7,7 @@
 
 #include <algorithm>
 
-namespace x3fl::effects {
+namespace x3::effects {
 using types::Bullet;
 using namespace engine3d;
 
@@ -332,4 +332,4 @@ bool EffectSystem::breakupObject(SectorObject& object) {
     world_.markForRemoval(object);
     return true;
 }
-} // namespace x3fl::effects
+} // namespace x3::effects

@@ -5,7 +5,7 @@
 #include <cstring>
 #include <type_traits>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 // The body and cut loaders reserve stable virtual addresses when B3DB initializes.
 // Linux 0x08067ba0 | Windows 0x0048aac0 (B3DB_InitCatalogs)
@@ -124,4 +124,4 @@ public:
 };
 
 bool readPathState(types::EgoReader&, std::uint32_t flags, Word& time, CutLoadWorkspace&, Diagnostic);
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

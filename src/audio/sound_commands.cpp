@@ -2,7 +2,7 @@
 
 #include "story/native/native_commands.hpp"
 
-namespace x3fl::audio {
+namespace x3::audio {
 
 // Linux 0x0809ce70 | Windows 0x004b8810
 story::NativeResult dispatchSoundCommand(SoundSystem& sound, const story::Program& program,
@@ -106,4 +106,4 @@ story::NativeResult dispatchSoundCommand(SoundSystem& sound, const story::Progra
     }
 }
 
-} // namespace x3fl::audio
+} // namespace x3::audio

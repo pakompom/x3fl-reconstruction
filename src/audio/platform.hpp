@@ -3,7 +3,7 @@
 #include "sound_system.hpp"
 #include "wave_format.hpp"
 
-namespace x3fl::audio {
+namespace x3::audio {
 
 // Sound effects and movies share a 50 dB range. Each backend handles muting separately.
 constexpr int volumeToMillibels(int level) {
@@ -53,4 +53,4 @@ protected:
     system::RecordCharge<0, 20> driverState_;
 };
 
-} // namespace x3fl::audio
+} // namespace x3::audio

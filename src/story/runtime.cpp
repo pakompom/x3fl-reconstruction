@@ -14,7 +14,7 @@
 #include <iterator>
 #include <utility>
 
-namespace x3fl::story {
+namespace x3::story {
 namespace {
 using enum Opcode;
 using Integer = std::int32_t;
@@ -1810,4 +1810,4 @@ template <bool singleStep> TaskState Runtime::execute(Task& task, const NativeDi
     return task.state;
 }
 
-} // namespace x3fl::story
+} // namespace x3::story

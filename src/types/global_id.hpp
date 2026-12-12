@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-namespace x3fl::types {
+namespace x3::types {
 
 // SA Globals table. Linux 0x081bb380 | Windows 0x00577580
 enum GlobalId : std::int32_t {
@@ -55,4 +55,4 @@ enum GlobalId : std::int32_t {
     SG_LFLPOINTER_ANGLE_DEADZONE = 182,
 };
 
-} // namespace x3fl::types
+} // namespace x3::types

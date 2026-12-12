@@ -4,7 +4,7 @@
 #include <charconv>
 #include <stdexcept>
 
-namespace x3fl::story::aot {
+namespace x3::story::aot {
 
 std::size_t Sharing::add(std::string name, std::string body, PC base, bool hot) {
     std::vector<PC> literals;
@@ -85,4 +85,4 @@ void Sharing::emit(std::vector<std::ostringstream>& parts, std::ostream& image) 
     }
 }
 
-} // namespace x3fl::story::aot
+} // namespace x3::story::aot

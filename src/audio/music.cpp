@@ -3,7 +3,7 @@
 
 #include <algorithm>
 
-namespace x3fl::audio {
+namespace x3::audio {
 namespace ModuleFlag {
 constexpr std::int16_t Persistent = 1u << 1;
 }
@@ -182,4 +182,4 @@ void SoundSystem::cdFinished() {
     }
 }
 
-} // namespace x3fl::audio
+} // namespace x3::audio

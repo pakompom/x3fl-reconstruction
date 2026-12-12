@@ -17,7 +17,7 @@
 #include <stdexcept>
 #include <windowsx.h>
 
-namespace x3fl::video {
+namespace x3::video {
 
 namespace InputFlag = system::InputFlag;
 namespace VideoFlag = system::VideoFlag;
@@ -727,4 +727,4 @@ std::unique_ptr<Display> allocateDisplay(const system::SystemState& settings) {
 std::unique_ptr<Display> allocateDisplay(const system::SystemState& settings, const AdapterCatalog& catalog) {
     return std::make_unique<WinDisplay>(settings.width, settings.height, settings.depth, catalog.api);
 }
-} // namespace x3fl::video
+} // namespace x3::video

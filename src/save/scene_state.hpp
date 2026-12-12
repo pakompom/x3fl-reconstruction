@@ -9,7 +9,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace x3fl::save {
+namespace x3::save {
 
 using SceneWord = std::int32_t;
 using Uv = std::array<SceneWord, 2>;
@@ -218,4 +218,4 @@ void finishLoadedInstances(SceneState&, SceneSaveHost&);
 bool writeSceneState(Writer&, SceneState&, const engine3d::ResourceCatalog&, SceneSaveHost&);
 bool readSceneState(Reader&, SceneState&, engine3d::ResourceCatalog&, SceneSaveHost&);
 
-} // namespace x3fl::save
+} // namespace x3::save

@@ -6,7 +6,7 @@
 #include <cmath>
 #include <limits>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using namespace engine3d;
 
 // Linux 0x081105d0, 0x08079db0 | Windows 0x0045b0b0, 0x00499770 (SC3D_DistanceToNearestActiveCamera)
@@ -202,4 +202,4 @@ bool SectorWorld::updateDetailLevel(SectorObject& object, bool force, bool high)
     object.instanceFlags = object.instance->flags;
     return true;
 }
-} // namespace x3fl::sector
+} // namespace x3::sector

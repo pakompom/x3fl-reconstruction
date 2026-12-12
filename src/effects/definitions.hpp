@@ -3,7 +3,7 @@
 #include "engine3d/assets/resource_catalog.hpp"
 #include "types/type_queries.hpp"
 
-namespace x3fl::effects {
+namespace x3::effects {
 using engine3d::Vec3;
 using engine3d::Word;
 
@@ -98,4 +98,4 @@ public:
 
 Word explosionEffectId(const types::ObjectDatabase&, types::TypeId, Word flags);
 Word bodyExplosionDefinition(const types::ObjectDatabase&, types::TypeId, Word flags);
-} // namespace x3fl::effects
+} // namespace x3::effects

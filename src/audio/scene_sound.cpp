@@ -6,7 +6,7 @@
 
 #include <algorithm>
 
-namespace x3fl::audio {
+namespace x3::audio {
 
 using namespace engine3d;
 
@@ -230,4 +230,4 @@ void SceneSound::stopSceneChannels() {
         }
     }
 }
-} // namespace x3fl::audio
+} // namespace x3::audio

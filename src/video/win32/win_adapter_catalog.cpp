@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <array>
 
-namespace x3fl::video {
+namespace x3::video {
 namespace {
 constexpr std::array kBackBuffers{D3DFMT_X1R5G5B5, D3DFMT_R5G6B5, D3DFMT_X8R8G8B8, D3DFMT_A8R8G8B8};
 using Resolution = std::pair<int, int>;
@@ -256,4 +256,4 @@ bool S_ApplyDefault3DSettings(system::SystemState& settings, const AdapterCatalo
 bool S_ApplyDefault3DSettings(system::SystemState& settings, const vfs::AssetStore& assets) {
     return S_ApplyDefault3DSettings(settings, AdapterCatalog(assets));
 }
-} // namespace x3fl::video
+} // namespace x3::video

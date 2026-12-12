@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace x3fl::effects {
+namespace x3::effects {
 
 struct ParticleVertex {
     std::array<float, 3> position;
@@ -28,4 +28,4 @@ struct ParticleBuffer {
     std::vector<ParticleBatch> batches;
 };
 
-} // namespace x3fl::effects
+} // namespace x3::effects

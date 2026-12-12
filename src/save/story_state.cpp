@@ -7,7 +7,7 @@
 #include <limits>
 #include <unordered_map>
 
-namespace x3fl::save {
+namespace x3::save {
 namespace {
 constexpr std::uint32_t kStorySectionVersion = 4;
 
@@ -404,4 +404,4 @@ bool readStory(Reader& in, StoryState& state, const LoadStoryLocation& loadLocat
     return in.good();
 }
 
-} // namespace x3fl::save
+} // namespace x3::save

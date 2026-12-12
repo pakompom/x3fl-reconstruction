@@ -2,7 +2,7 @@
 
 #include "object_types.hpp"
 
-namespace x3fl::types {
+namespace x3::types {
 struct TypeId {
     MainType main;
     Word sub;
@@ -23,4 +23,4 @@ bool canInstallMissile(const ObjectDatabase&, Word shipSubtype, Word missileSubt
 enum class BackgroundPart { Other, Stars, Nebula };
 BackgroundPart backgroundPart(const ObjectDatabase&, Word body);
 Word specialBodyFlags(const ObjectDatabase&, Word body);
-} // namespace x3fl::types
+} // namespace x3::types

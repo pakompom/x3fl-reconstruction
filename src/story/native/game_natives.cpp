@@ -13,7 +13,7 @@
 #include <algorithm>
 #include <bit>
 
-namespace x3fl::story {
+namespace x3::story {
 namespace {
 
 unsigned timerOperands(system::TimerCommand command, std::size_t count) {
@@ -212,4 +212,4 @@ void GameNatives::returnToTask(std::int32_t task, std::int32_t value) {
     runtime_.resume(task, value);
 }
 
-} // namespace x3fl::story
+} // namespace x3::story

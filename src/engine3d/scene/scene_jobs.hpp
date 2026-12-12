@@ -10,7 +10,7 @@
 #include <memory>
 #include <unordered_map>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 struct InstanceTexture {
     Word definition{};
@@ -286,4 +286,4 @@ Basis absoluteRotation(const SceneInstance& node);
 void transformInstanceByCut(SceneInstance& node, const Cut& cut);
 void setCutRotation(Cut& cut, const Basis& rotation);
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

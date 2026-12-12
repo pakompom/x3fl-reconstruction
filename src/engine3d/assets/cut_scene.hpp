@@ -10,11 +10,11 @@
 #include <string_view>
 #include <vector>
 
-namespace x3fl::types {
+namespace x3::types {
 class EgoReader;
 }
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 struct SplineParameters {
     Word tension{};
@@ -138,4 +138,4 @@ struct MotionSample {
 // Samples the six data tracks. Scene graph ownership, target-facing and device updates are applied by the job.
 MotionSample sampleTracks(const MotionPath& path, Word time, Diagnostic report = nullptr);
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

@@ -3,7 +3,7 @@
 #include <bit>
 #include <iterator>
 
-namespace x3fl::story {
+namespace x3::story {
 
 // SV_Release. Linux 0x080ad880 | Windows 0x004c56a0
 void HeapBlock::release(HeapBlock* block) noexcept {
@@ -434,4 +434,4 @@ void moveIndex(const Program& program, Value& container, const Value& key, Value
     value = {};
 }
 
-} // namespace x3fl::story
+} // namespace x3::story

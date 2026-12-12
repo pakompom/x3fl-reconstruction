@@ -8,7 +8,7 @@
 #include <libxml/xmlmemory.h>
 #include <mutex>
 
-namespace x3fl::text::xml {
+namespace x3::text::xml {
 namespace {
 
 // X_XMLFree / X_XMLMalloc / X_XMLRealloc / X_XMLStrdup. Linux 0x080ccb50 through 0x080ccbd0
@@ -64,4 +64,4 @@ void initialize() {
     });
     xmlSetGenericErrorFunc(nullptr, logError);
 }
-} // namespace x3fl::text::xml
+} // namespace x3::text::xml

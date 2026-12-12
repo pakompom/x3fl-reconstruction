@@ -1,7 +1,7 @@
 #include "engine3d/render/render_material.hpp"
 #include "texture_canvas.hpp"
 
-namespace x3fl::video {
+namespace x3::video {
 
 // TC_LoadOriginalTexture and TC_ReloadTexture. Linux 0x080cd040, 0x080ce800 | Windows 0x00512650, 0x00513730
 BitmapRef TextureCanvas::TC_LoadOriginalTexture(int id) {
@@ -185,4 +185,4 @@ std::optional<movie::VideoSurface*> TextureCanvas::movieSurface(std::int16_t id)
     return getMovieSurface(id, slots_[id]);
 }
 
-} // namespace x3fl::video
+} // namespace x3::video

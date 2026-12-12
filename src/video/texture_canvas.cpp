@@ -6,7 +6,7 @@
 
 #include <algorithm>
 
-namespace x3fl::video {
+namespace x3::video {
 
 using engine3d::MPF_FONTSCALE;
 
@@ -242,4 +242,4 @@ void TextureCanvas::B3D_TexCircle(int id, int cx, int cy, int radius, int aspect
     raster::ellipse(raster::surface(*level), cx, cy, radius, aspect, color, filled);
 }
 
-} // namespace x3fl::video
+} // namespace x3::video

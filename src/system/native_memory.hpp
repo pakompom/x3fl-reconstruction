@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-namespace x3fl::system {
+namespace x3::system {
 
 constexpr std::uint32_t memoryClass(unsigned index) {
     return (index & 127u) << 24;
@@ -77,4 +77,4 @@ template <class T, unsigned Class> struct NativeAllocator {
 
 template <class T, unsigned Class> using NativeVector = std::vector<T, NativeAllocator<T, Class>>;
 
-} // namespace x3fl::system
+} // namespace x3::system

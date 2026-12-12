@@ -4,7 +4,7 @@
 #include "movie/movie_flags.hpp"
 #include "sector/galaxy_routes.hpp"
 
-namespace x3fl::save {
+namespace x3::save {
 
 // Linux 0x080987e0 | Windows 0x004b4da0
 bool writeMovies(Writer& out, const MovieState* movies) {
@@ -168,4 +168,4 @@ bool loadGalaxy(Reader& in, sector::GalaxyRoutes& galaxy) {
     return true;
 }
 
-} // namespace x3fl::save
+} // namespace x3::save

@@ -6,7 +6,7 @@
 #include <cmath>
 #include <limits>
 
-namespace x3fl::audio {
+namespace x3::audio {
 using engine3d::add;
 using engine3d::sub;
 using engine3d::wrap;
@@ -491,4 +491,4 @@ save::SoundState SoundSystem::saveState() const {
     return state;
 }
 
-} // namespace x3fl::audio
+} // namespace x3::audio

@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace x3fl::save {
+namespace x3::save {
 
 // Linux 0x080f0800 | Windows in SA_Load 0x00448bb0
 void AssetGameSaveHost::reloadTypes() {
@@ -50,4 +50,4 @@ bool AssetGameSaveHost::applyCutTransform(const CutTransform& saved) {
     return true;
 }
 
-} // namespace x3fl::save
+} // namespace x3::save

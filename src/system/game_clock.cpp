@@ -12,7 +12,7 @@
 #include <windows.h>
 #endif
 
-namespace x3fl::system {
+namespace x3::system {
 namespace {
 using engine3d::add;
 using engine3d::fixedMul;
@@ -158,4 +158,4 @@ void GameClock::X_UpdateClock() {
     }
 }
 
-} // namespace x3fl::system
+} // namespace x3::system

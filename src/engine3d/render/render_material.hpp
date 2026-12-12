@@ -4,7 +4,7 @@
 #include "shaders.hpp"
 #include "video/bitmap.hpp"
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 struct RenderTexture {
     video::BitmapRef bitmap;
@@ -123,4 +123,4 @@ video::BitmapRef loadMaterialTexture(video::TextureLoader&, const RenderDefiniti
                                      Word interfaceScale = 1, std::uint32_t renderFlags = 0x100);
 FloatMatrix textureMatrix(const Basis& transform);
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

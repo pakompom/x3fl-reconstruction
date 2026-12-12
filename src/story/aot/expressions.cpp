@@ -2,7 +2,7 @@
 
 #include <stdexcept>
 
-namespace x3fl::story::aot {
+namespace x3::story::aot {
 namespace {
 using enum Opcode;
 using std::to_string;
@@ -282,4 +282,4 @@ unsigned Expressions::emit(std::ostream& out, std::span<const Instruction> block
     out << name << "(s" << args << ")" << (condition ? ") " : ";\n");
     return n;
 }
-} // namespace x3fl::story::aot
+} // namespace x3::story::aot

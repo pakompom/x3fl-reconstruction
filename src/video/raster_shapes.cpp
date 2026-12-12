@@ -5,7 +5,7 @@
 #include <cmath>
 #include <cstring>
 
-namespace x3fl::video::raster {
+namespace x3::video::raster {
 namespace {
 void put(Surface to, int x, int y, std::uint32_t pixel, int count) {
     if (unsigned(x) >= unsigned(to.width) || unsigned(y) >= unsigned(to.height)) {
@@ -197,4 +197,4 @@ void ellipse(Surface to, int cx, int cy, int radius, int aspect, std::uint32_t c
     }
 }
 
-} // namespace x3fl::video::raster
+} // namespace x3::video::raster

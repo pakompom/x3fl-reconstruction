@@ -8,7 +8,7 @@
 #include <new>
 #include <utility>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 // Windows 0x004d67b0 | Linux initializes its GL dispatch at 0x08199890.
 CBaseStateManager::CBaseStateManager(IDirect3DDevice9& device) : device_(device) {
@@ -370,4 +370,4 @@ CBaseStateManager* createEffectStateManager(IDirect3DDevice9& device) {
     return allocate();
 }
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

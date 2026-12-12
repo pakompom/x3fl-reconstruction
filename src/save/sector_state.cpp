@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <unordered_map>
 
-namespace x3fl::save {
+namespace x3::save {
 namespace {
 constexpr std::uint32_t kSectorSectionVersion = 2;
 constexpr std::uint32_t kTakeHeaderBytes = 5 * sizeof(std::uint32_t);
@@ -375,4 +375,4 @@ bool readSectors(Reader& in, SectorState& state, SceneState& scene, SectorSaveHo
     return in.cookie("/SEC");
 }
 
-} // namespace x3fl::save
+} // namespace x3::save

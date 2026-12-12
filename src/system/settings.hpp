@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-namespace x3fl::system {
+namespace x3::system {
 
 struct SystemState : audio::MixerVolumes {
     std::uint32_t flags{0x21};
@@ -130,4 +130,4 @@ private:
     std::filesystem::path directory_;
 };
 
-} // namespace x3fl::system
+} // namespace x3::system

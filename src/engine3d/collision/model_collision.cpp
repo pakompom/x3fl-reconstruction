@@ -6,7 +6,7 @@
 #include <limits>
 #include <stdexcept>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 // RAPID_BeginModel. Linux 0x0815b670 | Windows 0x00518ec0
 CollisionStatus ModelCollision::beginModel() {
@@ -209,4 +209,4 @@ void buildSegmentedCollisionModel(BodyStore& bodies, SceneInstance& instance, Ve
     }
     instance.flags |= InstanceFlag::CollisionBox;
 }
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

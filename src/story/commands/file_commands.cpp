@@ -15,7 +15,7 @@
 #include <sys/stat.h>
 #endif
 
-namespace x3fl::story {
+namespace x3::story {
 namespace {
 namespace fs = std::filesystem;
 using View = std::string_view;
@@ -278,4 +278,4 @@ std::optional<NativeResult> FileCommands::dispatch(const Program& p, const vfs::
     return nativeReturn(std::move(result));
 }
 
-} // namespace x3fl::story
+} // namespace x3::story

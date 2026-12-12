@@ -6,7 +6,7 @@
 #include <cmath>
 #include <limits>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using namespace engine3d;
 
 namespace {
@@ -254,4 +254,4 @@ story::Value SectorWorld::createFactoryConnections(SectorObject& dock, const sto
     }
     return links;
 }
-} // namespace x3fl::sector
+} // namespace x3::sector

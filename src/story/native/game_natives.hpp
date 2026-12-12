@@ -4,16 +4,16 @@
 #include "story/signatures.hpp"
 #include "system/timers.hpp"
 
-namespace x3fl::sector {
+namespace x3::sector {
 class GalaxyRoutes;
 struct SectorNativeCommands;
 }
 
-namespace x3fl::text {
+namespace x3::text {
 class TextDatabase;
 }
 
-namespace x3fl::story {
+namespace x3::story {
 
 // The runtime and game systems outlive this binding. Use the same timer queue for
 // frame updates and the TIME save section. The fallback owns the remaining groups.
@@ -97,4 +97,4 @@ private:
     std::function<int(int)> random_ = [this](int bound) { return timers_.random(bound); };
 };
 
-} // namespace x3fl::story
+} // namespace x3::story

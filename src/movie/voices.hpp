@@ -7,11 +7,11 @@
 #include <string_view>
 #include <vector>
 
-namespace x3fl::vfs {
+namespace x3::vfs {
 class AssetStore;
 }
 
-namespace x3fl::movie {
+namespace x3::movie {
 
 struct VoiceEntry {
     int startMs;
@@ -57,4 +57,4 @@ private:
     system::RecordPtr<Index, 0, 0xfb0> index_;
 };
 
-} // namespace x3fl::movie
+} // namespace x3::movie

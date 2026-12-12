@@ -11,7 +11,7 @@
 #include <austream.h>
 #include <dsound.h>
 
-namespace x3fl::movie {
+namespace x3::movie {
 
 template <class T> void releaseMediaInterface(T*& value) {
     if (value) {
@@ -96,5 +96,5 @@ private:
     bool write(DWORD offset, DWORD count, const BYTE* source);
 };
 
-} // namespace x3fl::movie
+} // namespace x3::movie
 #endif

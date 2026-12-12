@@ -4,15 +4,15 @@
 #include "save/scene_state.hpp"
 #include "story/native/native_result.hpp"
 
-namespace x3fl::client {
+namespace x3::client {
 class Game;
 }
 
-namespace x3fl::sector {
+namespace x3::sector {
 struct SectorObject;
 }
 
-namespace x3fl::presentation {
+namespace x3::presentation {
 
 class Cockpits {
 public:
@@ -38,4 +38,4 @@ private:
     std::unique_ptr<Impl> impl_;
 };
 
-} // namespace x3fl::presentation
+} // namespace x3::presentation

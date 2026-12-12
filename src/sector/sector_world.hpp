@@ -6,23 +6,23 @@
 
 #include <memory>
 
-namespace x3fl {
+namespace x3 {
 class GameData;
 }
 
-namespace x3fl::types {
+namespace x3::types {
 struct TypeId;
 }
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 class SceneGraph;
 }
 
-namespace x3fl::movie {
+namespace x3::movie {
 class MovieSystem;
 }
 
-namespace x3fl::sector {
+namespace x3::sector {
 struct WorldServices {
     std::function<int()> systemTimer;
     std::function<std::optional<std::string_view>(const story::Value&)> resolveString;
@@ -258,4 +258,4 @@ private:
     bool ignoreCollision(const SectorObject& first, const SectorObject& second) const;
     SectorObject* testBulletTree(SectorObject&);
 };
-} // namespace x3fl::sector
+} // namespace x3::sector

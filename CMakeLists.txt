@@ -1,11 +1,11 @@
 cmake_minimum_required(VERSION 3.20)
-project(x3fl LANGUAGES CXX)
+project(x3 LANGUAGES CXX)
 
 find_package(ZLIB REQUIRED)
 find_package(libdeflate CONFIG QUIET)
 find_package(LibXml2 REQUIRED)
 
-add_library(x3fl STATIC
+add_library(x3 STATIC
     src/audio/music.cpp
     src/audio/samples.cpp
     src/audio/scene_sound.cpp
@@ -211,61 +211,61 @@ add_library(x3fl STATIC
     src/video/codecs/jpeg.cpp
     src/video/codecs/tga.cpp
 )
-target_compile_features(x3fl PUBLIC cxx_std_20)
+target_compile_features(x3 PUBLIC cxx_std_20)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    target_compile_definitions(x3fl PUBLIC _FILE_OFFSET_BITS=64)
+    target_compile_definitions(x3 PUBLIC _FILE_OFFSET_BITS=64)
 endif()
-target_include_directories(x3fl PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
-target_link_libraries(x3fl PRIVATE ZLIB::ZLIB LibXml2::LibXml2 ${CMAKE_DL_LIBS})
+target_include_directories(x3 PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_link_libraries(x3 PRIVATE ZLIB::ZLIB LibXml2::LibXml2 ${CMAKE_DL_LIBS})
 if(TARGET libdeflate::libdeflate_static OR TARGET libdeflate::libdeflate_shared)
     if(TARGET libdeflate::libdeflate_static)
-        target_link_libraries(x3fl PRIVATE libdeflate::libdeflate_static)
+        target_link_libraries(x3 PRIVATE libdeflate::libdeflate_static)
     else()
-        target_link_libraries(x3fl PRIVATE libdeflate::libdeflate_shared)
+        target_link_libraries(x3 PRIVATE libdeflate::libdeflate_shared)
     endif()
-    target_compile_definitions(x3fl PRIVATE X3FL_HAVE_LIBDEFLATE)
+    target_compile_definitions(x3 PRIVATE X3FL_HAVE_LIBDEFLATE)
 endif()
 if(WIN32)
     option(X3FL_D3D9 "Use the legacy Direct3D 9 renderer and Win32 launcher" OFF)
-    target_sources(x3fl PRIVATE
+    target_sources(x3 PRIVATE
         src/audio/directsound_output.cpp
         src/movie/directshow_audio.cpp
         src/movie/directshow_movie.cpp
         src/movie/windows_frame.cpp
     )
-    target_link_libraries(x3fl PRIVATE advapi32 shell32 windowscodecs ole32 dsound dxguid
+    target_link_libraries(x3 PRIVATE advapi32 shell32 windowscodecs ole32 dsound dxguid
                                        amstrmid strmiids dmoguids oleaut32 wbemuuid)
 else()
-    target_sources(x3fl PRIVATE src/audio/openal_output.cpp src/movie/ffmpeg_movie.cpp)
+    target_sources(x3 PRIVATE src/audio/openal_output.cpp src/movie/ffmpeg_movie.cpp)
     find_package(OpenSSL REQUIRED COMPONENTS Crypto)
-    target_link_libraries(x3fl PRIVATE OpenSSL::Crypto)
+    target_link_libraries(x3 PRIVATE OpenSSL::Crypto)
     find_path(LIBYAML_INCLUDE_DIR yaml.h REQUIRED)
     find_library(LIBYAML_LIBRARY NAMES yaml REQUIRED)
-    target_include_directories(x3fl PRIVATE ${LIBYAML_INCLUDE_DIR})
-    target_link_libraries(x3fl PRIVATE ${LIBYAML_LIBRARY})
+    target_include_directories(x3 PRIVATE ${LIBYAML_INCLUDE_DIR})
+    target_link_libraries(x3 PRIVATE ${LIBYAML_LIBRARY})
     find_package(OpenAL REQUIRED)
     if(TARGET OpenAL::OpenAL)
-        target_link_libraries(x3fl PRIVATE OpenAL::OpenAL)
+        target_link_libraries(x3 PRIVATE OpenAL::OpenAL)
     else()
         # FindOpenAL first provided the imported target in CMake 3.25.
-        target_include_directories(x3fl PRIVATE ${OPENAL_INCLUDE_DIR})
-        target_link_libraries(x3fl PRIVATE ${OPENAL_LIBRARY})
+        target_include_directories(x3 PRIVATE ${OPENAL_INCLUDE_DIR})
+        target_link_libraries(x3 PRIVATE ${OPENAL_LIBRARY})
     endif()
     find_package(PkgConfig QUIET)
     if(PkgConfig_FOUND)
         pkg_check_modules(MOVIE_CODECS QUIET IMPORTED_TARGET libavformat libavcodec libavutil libswscale libswresample vorbisfile)
         if(MOVIE_CODECS_FOUND)
-            target_link_libraries(x3fl PRIVATE PkgConfig::MOVIE_CODECS)
-            target_compile_definitions(x3fl PRIVATE X3FL_HAVE_MOVIE_CODECS)
+            target_link_libraries(x3 PRIVATE PkgConfig::MOVIE_CODECS)
+            target_compile_definitions(x3 PRIVATE X3FL_HAVE_MOVIE_CODECS)
         endif()
     endif()
     find_package(JPEG REQUIRED)
-    target_link_libraries(x3fl PRIVATE JPEG::JPEG)
+    target_link_libraries(x3 PRIVATE JPEG::JPEG)
 endif()
 
 if(WIN32 AND X3FL_D3D9)
-    target_compile_definitions(x3fl PUBLIC X3FL_D3D9)
-    target_sources(x3fl PRIVATE
+    target_compile_definitions(x3 PUBLIC X3FL_D3D9)
+    target_sources(x3 PRIVATE
         src/engine3d/render/d3d9/d3d_renderer.cpp
         src/engine3d/render/d3d9/d3d_state_manager.cpp
         src/video/win32/win_adapter_catalog.cpp
@@ -275,24 +275,24 @@ if(WIN32 AND X3FL_D3D9)
         src/video/win32/win_texture_image.cpp
         src/video/win32/win_video_mode.cpp
     )
-    target_link_libraries(x3fl PRIVATE d3d9 dinput8)
+    target_link_libraries(x3 PRIVATE d3d9 dinput8)
 else()
     find_package(SDL3 3.2 CONFIG REQUIRED)
-    target_sources(x3fl PRIVATE
+    target_sources(x3 PRIVATE
         src/engine3d/render/sdl_gpu/gpu_renderer.cpp
         src/engine3d/render/sdl_gpu/gpu_resources.cpp
         src/video/sdl/sdl_display.cpp
         src/video/sdl/sdl_input.cpp
     )
-    target_link_libraries(x3fl PRIVATE SDL3::SDL3)
+    target_link_libraries(x3 PRIVATE SDL3::SDL3)
     include(cmake/Shaders.cmake)
 endif()
 
 # The original routines round at explicit multiply/add boundaries.
 if(MSVC)
-    target_compile_options(x3fl PRIVATE /fp:strict)
+    target_compile_options(x3 PRIVATE /fp:strict)
 else()
-    target_compile_options(x3fl PRIVATE -ffp-contract=off)
+    target_compile_options(x3 PRIVATE -ffp-contract=off)
     if(CMAKE_SIZEOF_VOID_P EQUAL 4 AND CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
         include(CheckCXXSourceCompiles)
         check_cxx_source_compiles("
@@ -303,16 +303,16 @@ else()
         " X3FL_TARGET_I386)
         if(X3FL_TARGET_I386)
             # Match the scalar SSE precision used by the original game simulation.
-            target_compile_options(x3fl PRIVATE -msse2 -mfpmath=sse)
+            target_compile_options(x3 PRIVATE -msse2 -mfpmath=sse)
         endif()
     endif()
 endif()
 
 set(X3FL_AOT_ASSETS "" CACHE PATH "Game installation roots for Story AOT compilation")
-set(X3FL_AOT_COMPILER "" CACHE FILEPATH "Host x3fl_storyc executable for cross compilation")
+set(X3FL_AOT_COMPILER "" CACHE FILEPATH "Host x3_storyc executable for cross compilation")
 
 # Keep the host tool buildable on its own, without an asset installation or a link to the game.
-add_executable(x3fl_storyc EXCLUDE_FROM_ALL
+add_executable(x3_storyc EXCLUDE_FROM_ALL
     src/story/bytecode.cpp
     src/story/program.cpp
     src/story/aot/compiler.cpp
@@ -329,25 +329,25 @@ add_executable(x3fl_storyc EXCLUDE_FROM_ALL
     src/vfs/asset_input.cpp
     src/vfs/asset_store.cpp
 )
-target_compile_features(x3fl_storyc PRIVATE cxx_std_20)
-target_include_directories(x3fl_storyc PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
-target_link_libraries(x3fl_storyc PRIVATE ZLIB::ZLIB)
+target_compile_features(x3_storyc PRIVATE cxx_std_20)
+target_include_directories(x3_storyc PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_link_libraries(x3_storyc PRIVATE ZLIB::ZLIB)
 if(WIN32)
-    target_link_libraries(x3fl_storyc PRIVATE advapi32)
+    target_link_libraries(x3_storyc PRIVATE advapi32)
 else()
-    target_link_libraries(x3fl_storyc PRIVATE OpenSSL::Crypto)
+    target_link_libraries(x3_storyc PRIVATE OpenSSL::Crypto)
 endif()
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    target_compile_definitions(x3fl_storyc PRIVATE _FILE_OFFSET_BITS=64)
+    target_compile_definitions(x3_storyc PRIVATE _FILE_OFFSET_BITS=64)
 endif()
 
 if(X3FL_AOT_ASSETS)
     if(X3FL_AOT_COMPILER)
         set(story_compiler "${X3FL_AOT_COMPILER}")
     elseif(CMAKE_CROSSCOMPILING AND NOT CMAKE_CROSSCOMPILING_EMULATOR)
-        message(FATAL_ERROR "Set X3FL_AOT_COMPILER to x3fl_storyc built for the host")
+        message(FATAL_ERROR "Set X3FL_AOT_COMPILER to x3_storyc built for the host")
     else()
-        set(story_compiler x3fl_storyc)
+        set(story_compiler x3_storyc)
     endif()
 
     # A new numbered catalogue or loose object can change the winning VFS entry.
@@ -375,7 +375,7 @@ if(X3FL_AOT_ASSETS)
         COMMENT "Compiling Story programs"
         VERBATIM
     )
-    target_sources(x3fl PRIVATE src/story/aot/digest.cpp ${story_sources})
+    target_sources(x3 PRIVATE src/story/aot/digest.cpp ${story_sources})
     if(MSVC)
         set(story_size_option "/O1")
     elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
@@ -389,18 +389,18 @@ if(X3FL_AOT_ASSETS)
         set_property(SOURCE "${CMAKE_CURRENT_BINARY_DIR}/story-aot/Release/part${part}.cpp"
                      APPEND PROPERTY COMPILE_OPTIONS "${story_size_option}")
     endforeach()
-    target_compile_definitions(x3fl PRIVATE X3FL_STORY_AOT)
+    target_compile_definitions(x3 PRIVATE X3FL_STORY_AOT)
 
-    add_executable(x3fl_story_bench EXCLUDE_FROM_ALL src/story/aot/bench.cpp src/story/aot/input.cpp)
-    target_link_libraries(x3fl_story_bench PRIVATE x3fl)
+    add_executable(x3_story_bench EXCLUDE_FROM_ALL src/story/aot/bench.cpp src/story/aot/input.cpp)
+    target_link_libraries(x3_story_bench PRIVATE x3)
 endif()
 
-add_executable(x3fl_game src/client/main.cpp)
+add_executable(x3_game src/client/main.cpp)
 if(WIN32)
-    target_sources(x3fl_game PRIVATE src/client/win_main.cpp)
+    target_sources(x3_game PRIVATE src/client/win_main.cpp)
     if(X3FL_D3D9)
         enable_language(RC)
-        target_sources(x3fl_game PRIVATE
+        target_sources(x3_game PRIVATE
             src/client/launcher/launcher.cpp
             src/client/launcher/controller.cpp
             src/client/launcher/files.cpp
@@ -408,22 +408,22 @@ if(WIN32)
             src/client/launcher/launcher.rc
         )
     endif()
-    set_target_properties(x3fl_game PROPERTIES WIN32_EXECUTABLE ON)
+    set_target_properties(x3_game PROPERTIES WIN32_EXECUTABLE ON)
     if(CMAKE_SIZEOF_VOID_P EQUAL 4)
         # The shipped X3FL.exe can use addresses above 2 GiB when loading a sector.
         if(MSVC)
-            target_link_options(x3fl_game PRIVATE /LARGEADDRESSAWARE)
+            target_link_options(x3_game PRIVATE /LARGEADDRESSAWARE)
         else()
-            target_link_options(x3fl_game PRIVATE "LINKER:--large-address-aware")
+            target_link_options(x3_game PRIVATE "LINKER:--large-address-aware")
         endif()
     endif()
 endif()
-target_link_libraries(x3fl_game PRIVATE x3fl)
+target_link_libraries(x3_game PRIVATE x3)
 if(X3FL_AOT_ASSETS AND NOT MSVC)
     # Generated local symbols account for several MiB in a release executable.
     if(APPLE)
-        target_link_options(x3fl_game PRIVATE "$<$<CONFIG:Release>:LINKER:-x>")
+        target_link_options(x3_game PRIVATE "$<$<CONFIG:Release>:LINKER:-x>")
     else()
-        target_link_options(x3fl_game PRIVATE "$<$<CONFIG:Release>:LINKER:--strip-all>")
+        target_link_options(x3_game PRIVATE "$<$<CONFIG:Release>:LINKER:--strip-all>")
     endif()
 endif()

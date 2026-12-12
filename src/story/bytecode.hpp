@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <span>
 
-namespace x3fl::story {
+namespace x3::story {
 
 // Instruction tags in SB_ExecuteBytecode. Linux 0x080a59c0 | Windows 0x004bf2e0
 enum class Opcode : std::uint8_t {
@@ -178,4 +178,4 @@ inline void requireInstruction(std::span<const std::uint8_t> bytes) {
     decodeInstruction(bytes, 0, instruction);
 }
 
-} // namespace x3fl::story
+} // namespace x3::story

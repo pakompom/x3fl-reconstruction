@@ -5,7 +5,7 @@
 
 #include <algorithm>
 
-namespace x3fl::presentation {
+namespace x3::presentation {
 namespace {
 
 using story::Value;
@@ -596,4 +596,4 @@ story::NativeResult Cockpits::dispatch(std::uint16_t command, std::span<Value> a
     }
     return story::nativeReturn();
 }
-} // namespace x3fl::presentation
+} // namespace x3::presentation

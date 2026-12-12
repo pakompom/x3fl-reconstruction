@@ -6,7 +6,7 @@
 #include <windows.h>
 #endif
 
-namespace x3fl::movie {
+namespace x3::movie {
 
 // Linux 0x08099b50 | Windows 0x004b5e20
 story::NativeResult dispatchMovieCommand(MovieSystem& movies, const vfs::AssetStore& assets, int language,
@@ -82,4 +82,4 @@ story::NativeResult dispatchMovieCommand(MovieSystem& movies, const vfs::AssetSt
     }
 }
 
-} // namespace x3fl::movie
+} // namespace x3::movie

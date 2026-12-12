@@ -2,7 +2,7 @@
 
 #include "scene_jobs.hpp"
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 // S_D3DLight. Linux 0x08171b20 | Windows 0x004de8b0
 bool createDeviceLight(SceneInstance& light) {
@@ -84,4 +84,4 @@ void updateLightTransform(SceneInstance& light) {
     out.assignedSlot = -1;
 }
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

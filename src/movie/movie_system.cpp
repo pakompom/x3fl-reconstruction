@@ -4,7 +4,7 @@
 #include <bit>
 #include <utility>
 
-namespace x3fl::movie {
+namespace x3::movie {
 
 int MovieTime::total() const {
     return std::bit_cast<std::int32_t>(std::uint32_t(milliseconds) +
@@ -334,4 +334,4 @@ save::MovieState MovieSystem::saveState() const {
     return state;
 }
 
-} // namespace x3fl::movie
+} // namespace x3::movie

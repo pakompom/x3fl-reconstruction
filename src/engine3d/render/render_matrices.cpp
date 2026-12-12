@@ -2,7 +2,7 @@
 
 #include <cmath>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 namespace {
 std::array<Word, 3> xyz(Vec3 v) {
     return {v.x, v.y, v.z};
@@ -215,4 +215,4 @@ MeshTransform prepareMeshTransform(const SceneView& view, const DrawPart& draw,
                       : product(preciseModelView(node, view.camera, view.scene.systemScale), out.projection);
     return out;
 }
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <cstdlib>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using namespace engine3d;
 
 namespace {
@@ -627,4 +627,4 @@ void SectorWorld::impactSound(SectorObject& object, const SectorObject& a) {
         services.impactAudio(object, a);
     }
 }
-} // namespace x3fl::sector
+} // namespace x3::sector

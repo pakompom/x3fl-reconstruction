@@ -5,7 +5,7 @@
 #include <cstdio>
 #include <ctime>
 
-namespace x3fl::recording {
+namespace x3::recording {
 using namespace engine3d;
 
 Recorder::Recorder(GameData& data, effects::Particles& particles, std::filesystem::path directory)
@@ -205,4 +205,4 @@ std::optional<story::NativeResult> Recorder::dispatch(const story::Program& prog
     return story::nativeReturn(result);
 }
 
-} // namespace x3fl::recording
+} // namespace x3::recording

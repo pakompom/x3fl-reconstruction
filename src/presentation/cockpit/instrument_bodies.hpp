@@ -6,13 +6,13 @@
 
 #include <functional>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 class SceneGraph;
 class TableScenes;
 struct JobScene;
 }
 
-namespace x3fl::presentation {
+namespace x3::presentation {
 
 // The cockpit owns instrument bodies. Lower-level scene calls address the same
 // B3D instances and scenes that are referenced by the B3D and INS save sections.
@@ -116,4 +116,4 @@ private:
 
 void drawRadarLine(HudTextures&, Word texture, Word width, Word height, Word radius, std::uint32_t rgb);
 std::pair<Word, Word> statusBarAtlasCoordinates(Word current, Word maximum, Word width, Word row);
-} // namespace x3fl::presentation
+} // namespace x3::presentation

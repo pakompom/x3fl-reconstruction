@@ -8,7 +8,7 @@
 #include <span>
 #include <utility>
 
-namespace x3fl::story {
+namespace x3::story {
 
 // CL_GameMain. Linux 0x08052fd0 | Windows 0x00476c60
 enum NativeGroup : std::uint16_t {
@@ -135,4 +135,4 @@ inline NativeResult nativeReturn(Value value = std::int32_t{0}) {
     return {NativeAction::Return, std::move(value)};
 }
 
-} // namespace x3fl::story
+} // namespace x3::story

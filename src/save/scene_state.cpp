@@ -10,7 +10,7 @@
 #include <limits>
 #include <unordered_set>
 
-namespace x3fl::save {
+namespace x3::save {
 namespace {
 using Word = SceneWord;
 
@@ -592,4 +592,4 @@ bool readSceneState(Reader& in, SceneState& sceneState, engine3d::ResourceCatalo
     host.createLensflareScene(sceneState);
     return in.cookie("/B3D");
 }
-} // namespace x3fl::save
+} // namespace x3::save

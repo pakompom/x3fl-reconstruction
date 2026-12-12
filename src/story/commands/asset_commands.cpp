@@ -16,7 +16,7 @@
 #include <windows.h>
 #endif
 
-namespace x3fl::story {
+namespace x3::story {
 namespace {
 
 using Int = std::int32_t;
@@ -601,4 +601,4 @@ GameConfig::GameConfig(const vfs::AssetStore& assets, std::optional<int> languag
     }
 }
 
-} // namespace x3fl::story
+} // namespace x3::story

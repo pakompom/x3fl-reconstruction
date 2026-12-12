@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <array>
 
-namespace x3fl::video {
+namespace x3::video {
 namespace {
 struct ChannelShift {
     unsigned mask{};
@@ -98,4 +98,4 @@ void X_CopyRGBToEbm(std::span<const std::uint8_t> rgb, Bitmap& destination, rast
     X_ChangeBitOrdering(to, screen, false);
 }
 
-} // namespace x3fl::video
+} // namespace x3::video

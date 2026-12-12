@@ -1,6 +1,6 @@
 #pragma once
 
-namespace x3fl::video {
+namespace x3::video {
 
 // Internal key codes used by S_FormatKeyCombination and Story input.
 enum GameKey : int {
@@ -30,4 +30,4 @@ enum KeyModifier : int { ShiftKey = 0x1000, ShortPress = 0x2000, LongPress = 0x4
 inline constexpr int kKeyCodeMask = 0x0fff;
 inline constexpr int kWheelDeltaPerNotch = 120;
 
-} // namespace x3fl::video
+} // namespace x3::video

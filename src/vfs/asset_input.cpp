@@ -8,7 +8,7 @@
 #include <libdeflate.h>
 #endif
 
-namespace x3fl::vfs {
+namespace x3::vfs {
 
 // ORIGINAL_DEVIATION: Allow DAT members past 2 GiB and reject failed seeks on open.
 // Both retail ports use signed 32-bit fseek and report open success even if it fails.
@@ -293,4 +293,4 @@ std::optional<FileContents> AssetInput::unpack(PackedInput mode) try {
     return std::nullopt;
 }
 
-} // namespace x3fl::vfs
+} // namespace x3::vfs

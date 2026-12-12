@@ -3,7 +3,7 @@
 #include "sound_system.hpp"
 #include "story/native/native_result.hpp"
 
-namespace x3fl::audio {
+namespace x3::audio {
 
 using FindSpatialSource = std::function<std::optional<SpatialSource>(int instanceId)>;
 
@@ -12,4 +12,4 @@ story::NativeResult dispatchSoundCommand(SoundSystem& sound, const story::Progra
                                          std::span<const story::Value> args,
                                          const FindSpatialSource& findSource);
 
-} // namespace x3fl::audio
+} // namespace x3::audio

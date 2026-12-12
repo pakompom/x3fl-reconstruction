@@ -4,7 +4,7 @@
 #include "sector/object.hpp"
 #include "types/icon_ids.hpp"
 
-namespace x3fl::presentation {
+namespace x3::presentation {
 namespace {
 constexpr types::NameValue kMainTypes[] = {
     {"SSTYPE_BULLET", 0},        {"SSTYPE_SPACE", 1},      {"SSTYPE_BACKGROUND", 2},
@@ -201,4 +201,4 @@ Word IconTypes::ammunitionIcon(MainType type, Word subtype) {
         return 0;
     }
 }
-} // namespace x3fl::presentation
+} // namespace x3::presentation

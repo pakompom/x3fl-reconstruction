@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 namespace {
 // Linux 0x081850b0 | Windows 0x00482740 (X_SquareRootQ16)
 Word fixedRoot(std::uint32_t value, std::uint32_t accumulator) {
@@ -139,4 +139,4 @@ Vec3 maxPartExtents(const ModelMesh& mesh) {
     return result;
 }
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

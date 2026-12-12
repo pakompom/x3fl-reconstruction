@@ -8,7 +8,7 @@
 #include <algorithm>
 #include <unordered_set>
 
-namespace x3fl::save {
+namespace x3::save {
 namespace {
 using LiveInstance = engine3d::SceneInstance;
 using JobScene = engine3d::JobScene;
@@ -382,4 +382,4 @@ bool restoreSceneGraph(GameData& data, SceneState& image) {
     return true;
 }
 
-} // namespace x3fl::save
+} // namespace x3::save

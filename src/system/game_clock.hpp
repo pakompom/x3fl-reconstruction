@@ -4,7 +4,7 @@
 #include <functional>
 #include <optional>
 
-namespace x3fl::system {
+namespace x3::system {
 
 struct ClockState {
     std::int32_t frameDeltaMs{};
@@ -59,4 +59,4 @@ private:
     std::uint32_t fpsElapsed_{};
 };
 
-} // namespace x3fl::system
+} // namespace x3::system

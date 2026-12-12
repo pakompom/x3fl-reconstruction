@@ -5,7 +5,7 @@
 #include <cwchar>
 #include <wbemidl.h>
 
-namespace x3fl::video {
+namespace x3::video {
 
 namespace InputFlag = system::InputFlag;
 
@@ -487,4 +487,4 @@ void WinJoystick::playForce(int index, int direction, int) {
     }
     effects_[index]->Start(1, 0);
 }
-} // namespace x3fl::video
+} // namespace x3::video

@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace x3fl::video {
+namespace x3::video {
 
 namespace InputFlag = system::InputFlag;
 
@@ -389,4 +389,4 @@ void SDLInput::pollJoystick() {
     }
 }
 
-} // namespace x3fl::video
+} // namespace x3::video

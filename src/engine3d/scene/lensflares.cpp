@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 namespace {
 std::pair<Word, Word> aspect(const SceneInstance& camera, Word x, Word y) {
     return camera.aspectX > 0 && camera.aspectY > 0 ? std::pair{camera.aspectX, camera.aspectY}
@@ -314,4 +314,4 @@ void SceneGraph::updateLensflareInstances(Word scaleX, Word scaleY) {
         }
     }
 }
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

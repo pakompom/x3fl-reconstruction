@@ -7,11 +7,11 @@
 #include <span>
 #include <vector>
 
-namespace x3fl::sector {
+namespace x3::sector {
 class GalaxyRoutes;
 }
 
-namespace x3fl::save {
+namespace x3::save {
 
 struct Movie {
     std::int32_t id{};
@@ -59,4 +59,4 @@ bool loadSound(Reader& in, bool soundSystemPresent, MediaHost& host);
 bool writeGalaxy(Writer& out, const sector::GalaxyRoutes& galaxy);
 bool loadGalaxy(Reader& in, sector::GalaxyRoutes& galaxy);
 
-} // namespace x3fl::save
+} // namespace x3::save

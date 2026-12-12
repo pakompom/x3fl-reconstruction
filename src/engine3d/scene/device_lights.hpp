@@ -3,7 +3,7 @@
 #include <array>
 #include <cstdint>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 struct SceneInstance;
 enum class LightKind : std::int32_t { Point = 1, Spot = 2, Directional = 3 };
@@ -30,4 +30,4 @@ bool createDeviceLight(SceneInstance&);
 void updateLightParameters(SceneInstance&);
 void updateLightTransform(SceneInstance&);
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

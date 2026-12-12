@@ -4,7 +4,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 
-namespace x3fl::video {
+namespace x3::video {
 
 class WinHeadTracking {
 public:
@@ -23,4 +23,4 @@ private:
     bool initTrackIR(HWND window);
 };
 
-} // namespace x3fl::video
+} // namespace x3::video

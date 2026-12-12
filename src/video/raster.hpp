@@ -4,7 +4,7 @@
 
 #include <bit>
 
-namespace x3fl::video::raster {
+namespace x3::video::raster {
 
 struct PixelFormat {
     int bytes{};
@@ -64,4 +64,4 @@ void setPixel(Surface to, int x, int y, std::uint32_t color);
 void rectangle(Surface to, int x, int y, int width, int height, std::uint32_t color);
 void line(Surface to, int x1, int y1, int x2, int y2, std::uint32_t color);
 void ellipse(Surface to, int x, int y, int radius, int aspect, std::uint32_t color, bool filled);
-} // namespace x3fl::video::raster
+} // namespace x3::video::raster

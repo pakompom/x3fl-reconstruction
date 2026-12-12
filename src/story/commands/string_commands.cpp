@@ -9,7 +9,7 @@
 #include <cstdlib>
 #include <ctime>
 
-namespace x3fl::story {
+namespace x3::story {
 namespace {
 
 using Int = std::int32_t;
@@ -407,4 +407,4 @@ std::optional<NativeResult> dispatchStringCommand(const Program& p, std::uint16_
     return nativeReturn();
 }
 
-} // namespace x3fl::story
+} // namespace x3::story

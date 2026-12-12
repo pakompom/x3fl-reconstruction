@@ -15,7 +15,7 @@
 #include <openssl/x509.h>
 #endif
 
-namespace x3fl::story {
+namespace x3::story {
 namespace {
 using Bytes = std::vector<std::uint8_t>;
 using Span = std::span<const std::uint8_t>;
@@ -352,4 +352,4 @@ std::optional<NativeResult> dispatchSignatureCommand(const Program& p, const vfs
     return nativeReturn(std::move(result));
 }
 
-} // namespace x3fl::story
+} // namespace x3::story

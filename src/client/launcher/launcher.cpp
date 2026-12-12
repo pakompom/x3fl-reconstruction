@@ -5,7 +5,7 @@
 #include <string>
 #include <xinput.h>
 
-namespace x3fl::client::launcher {
+namespace x3::client::launcher {
 namespace {
 struct MainDialog {
     Context& ui;
@@ -207,4 +207,4 @@ bool show(Context& ui) {
     }
     return result == IDOK;
 }
-} // namespace x3fl::client::launcher
+} // namespace x3::client::launcher

@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace x3fl::presentation {
+namespace x3::presentation {
 namespace {
 using Object = sector::SectorObject;
 
@@ -538,4 +538,4 @@ void Targeting::findMissionOffers(Cockpit& cockpit) {
     }
 }
 
-} // namespace x3fl::presentation
+} // namespace x3::presentation

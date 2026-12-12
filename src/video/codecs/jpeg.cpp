@@ -13,7 +13,7 @@
 #include <stdexcept>
 #endif
 
-namespace x3fl::video {
+namespace x3::video {
 #ifdef _WIN32
 namespace {
 template <class T> struct Interface {
@@ -160,4 +160,4 @@ BitmapRef S_ReadJPEG(std::span<const std::uint8_t> bytes, std::uint32_t flags, i
     return bitmap;
 }
 #endif
-} // namespace x3fl::video
+} // namespace x3::video

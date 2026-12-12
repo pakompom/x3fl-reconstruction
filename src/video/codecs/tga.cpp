@@ -5,7 +5,7 @@
 #include <bit>
 #include <fstream>
 
-namespace x3fl::video {
+namespace x3::video {
 namespace {
 struct TgaHeader {
     static constexpr std::size_t kSize = 18;
@@ -172,4 +172,4 @@ bool X_WriteTgaFile(Bitmap& bitmap, const std::filesystem::path& filename, raste
     return bool(output);
 }
 
-} // namespace x3fl::video
+} // namespace x3::video

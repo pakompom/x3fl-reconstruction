@@ -4,7 +4,7 @@
 
 #include <SDL3/SDL.h>
 
-namespace x3fl::video {
+namespace x3::video {
 
 class SDLInput {
 public:
@@ -37,4 +37,4 @@ private:
     void pollJoystick();
 };
 
-} // namespace x3fl::video
+} // namespace x3::video

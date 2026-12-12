@@ -7,7 +7,7 @@
 #include <utility>
 #include <variant>
 
-namespace x3fl::save {
+namespace x3::save {
 
 // Serialized IDs survive object relocation. The table/array/instance directories
 // are written ahead of their contents so values can refer forward and form cycles.
@@ -106,4 +106,4 @@ bool writeStory(Writer&, const StoryState&);
 using LoadStoryLocation = std::function<bool(std::string_view)>;
 bool readStory(Reader&, StoryState&, const LoadStoryLocation& loadLocation = {});
 
-} // namespace x3fl::save
+} // namespace x3::save

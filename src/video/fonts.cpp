@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <bit>
 
-namespace x3fl::video {
+namespace x3::video {
 namespace {
 using Bytes = std::span<const std::uint8_t>;
 
@@ -491,4 +491,4 @@ int Fonts::X_Text(ImageLevel& dst, int slot, std::string_view text, int x, int y
     }
     return result;
 }
-} // namespace x3fl::video
+} // namespace x3::video

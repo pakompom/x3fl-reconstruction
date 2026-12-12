@@ -1,7 +1,7 @@
 #pragma once
 #include "engine3d/scene/scene_jobs.hpp"
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 struct ProjectionViewport {
     Word width{};
     Word height{};
@@ -14,4 +14,4 @@ Vec3 unprojectCameraPoint(const SceneInstance& camera, ProjectionViewport viewpo
                           Word depth);
 Vec3 unprojectWorldPoint(const SceneInstance& camera, ProjectionViewport viewport, Word x, Word y,
                          Word depth);
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

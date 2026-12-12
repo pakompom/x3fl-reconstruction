@@ -6,7 +6,7 @@
 #include <functional>
 #include <optional>
 
-namespace x3fl::story {
+namespace x3::story {
 
 class Runtime;
 struct Task;
@@ -117,4 +117,4 @@ struct Image {
 
 std::span<const Image> images();
 } // namespace aot
-} // namespace x3fl::story
+} // namespace x3::story

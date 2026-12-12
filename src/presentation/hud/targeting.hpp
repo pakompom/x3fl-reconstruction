@@ -3,7 +3,7 @@
 #include "presentation/cockpit/cockpit_state.hpp"
 #include "sector/sector_world.hpp"
 
-namespace x3fl::presentation {
+namespace x3::presentation {
 
 using Word = std::int32_t;
 
@@ -50,4 +50,4 @@ private:
     void notify(std::string_view name, std::span<const int> args = {}) const;
 };
 
-} // namespace x3fl::presentation
+} // namespace x3::presentation

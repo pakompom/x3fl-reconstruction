@@ -5,7 +5,7 @@
 #include <span>
 #include <vector>
 
-namespace x3fl::system {
+namespace x3::system {
 namespace detail {
 
 // shortsort and qsort in the CRT linked into X3FL.exe. Windows 0x0052c6d0, 0x0052c7b0
@@ -111,4 +111,4 @@ void nativeSort(std::span<T> items, const Compare& compare, std::span<T> work = 
 #endif
 }
 
-} // namespace x3fl::system
+} // namespace x3::system

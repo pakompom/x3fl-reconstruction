@@ -4,7 +4,7 @@
 #include <string>
 #include <string_view>
 
-namespace x3fl::system {
+namespace x3::system {
 
 // Asset names and command-line options fold only ASCII letters, regardless of locale.
 constexpr char asciiLower(char c) {
@@ -29,4 +29,4 @@ constexpr bool endsIgnoreCase(std::string_view text, std::string_view suffix) {
     return text.size() >= suffix.size() && equalIgnoreCase(text.substr(text.size() - suffix.size()), suffix);
 }
 
-} // namespace x3fl::system
+} // namespace x3::system

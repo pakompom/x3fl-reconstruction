@@ -7,7 +7,7 @@
 #include <numbers>
 #include <stdexcept>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 namespace {
 enum StateFlag : std::uint32_t {
     AxisRotation = 0x2,
@@ -473,4 +473,4 @@ MotionSample sampleTracks(const MotionPath& path, Word time, Diagnostic report) 
     });
     return out;
 }
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

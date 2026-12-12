@@ -7,11 +7,11 @@
 #include <optional>
 #include <vector>
 
-namespace x3fl::vfs {
+namespace x3::vfs {
 class AssetStore;
 }
 
-namespace x3fl::audio {
+namespace x3::audio {
 
 namespace EffectFlag {
 inline constexpr std::uint32_t Looping = 1u << 0;
@@ -71,4 +71,4 @@ public:
     std::array<Pool, 13> pools;
 };
 
-} // namespace x3fl::audio
+} // namespace x3::audio

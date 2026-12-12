@@ -9,7 +9,7 @@
 #include <cmath>
 #include <stdexcept>
 
-namespace x3fl::video {
+namespace x3::video {
 
 namespace VideoFlag = system::VideoFlag;
 
@@ -212,4 +212,4 @@ private:
 std::unique_ptr<Display> allocateDisplay(const system::SystemState& settings) {
     return std::make_unique<SDLDisplay>(settings.width, settings.height, settings.depth);
 }
-} // namespace x3fl::video
+} // namespace x3::video

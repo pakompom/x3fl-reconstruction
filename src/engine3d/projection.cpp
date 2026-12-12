@@ -1,6 +1,6 @@
 #include "projection.hpp"
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 // B3D_UpdateCameraFogParameters. Linux 0x08085190 | Windows 0x004a50c0
 void updateCameraFogParameters(SceneInstance& camera, Word color, Word start, Word end) {
@@ -39,4 +39,4 @@ Vec3 unprojectWorldPoint(const SceneInstance& camera, ProjectionViewport viewpor
     return transformByColumns(unprojectCameraPoint(camera, viewport, x, y, depth), camera.rotation) +
            camera.position;
 }
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

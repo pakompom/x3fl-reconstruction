@@ -6,7 +6,7 @@
 #include <optional>
 #include <utility>
 
-namespace x3fl::story {
+namespace x3::story {
 
 class StoryMemory;
 
@@ -139,4 +139,4 @@ public:
     }
 };
 
-} // namespace x3fl::story
+} // namespace x3::story

@@ -3,15 +3,15 @@
 #include "definitions.hpp"
 #include "particles.hpp"
 
-namespace x3fl::sector {
+namespace x3::sector {
 class SectorWorld;
 }
 
-namespace x3fl::audio {
+namespace x3::audio {
 class SoundSystem;
 }
 
-namespace x3fl::effects {
+namespace x3::effects {
 using engine3d::Basis;
 using engine3d::JobScene;
 using engine3d::SceneInstance;
@@ -117,4 +117,4 @@ private:
     void pushObjects(Effect&);
     void finishWreck(Effect&);
 };
-} // namespace x3fl::effects
+} // namespace x3::effects

@@ -4,7 +4,7 @@
 
 #include <algorithm>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using namespace engine3d;
 
 namespace {}
@@ -269,4 +269,4 @@ void SectorWorld::updateCollectCourse(SectorObject& ship) {
         finishCourse(ship, CourseResult::TimedOut);
     }
 }
-} // namespace x3fl::sector
+} // namespace x3::sector

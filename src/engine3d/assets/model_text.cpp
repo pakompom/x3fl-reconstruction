@@ -7,7 +7,7 @@
 #include <map>
 #include <tuple>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 namespace {
 using types::EgoReader;
 using Colors = std::array<std::int16_t, 3>;
@@ -538,4 +538,4 @@ std::optional<ModelBody> readTextBody(std::span<const std::uint8_t> bytes, Word 
     return body;
 }
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

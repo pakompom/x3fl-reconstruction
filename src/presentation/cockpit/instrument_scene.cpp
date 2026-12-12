@@ -2,7 +2,7 @@
 #include "engine3d/scene/scene_graph.hpp"
 #include "instrument_bodies.hpp"
 
-namespace x3fl::presentation {
+namespace x3::presentation {
 
 engine3d::JobScene* InstrumentScene::findScene(SceneRef ref) const {
     if (ref.id) {
@@ -140,4 +140,4 @@ std::uint32_t InstrumentScene::jobFlags(InstanceRef ref) const {
     return node ? node->jobFlags : 0;
 }
 
-} // namespace x3fl::presentation
+} // namespace x3::presentation

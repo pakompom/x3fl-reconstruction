@@ -3,7 +3,7 @@
 #include "game/data.hpp"
 #include "save/game_save.hpp"
 
-namespace x3fl::save {
+namespace x3::save {
 
 // Resource operations shared by the save loader and the scene/type loaders.
 // A live game supplies the remaining VM, device and object-list operations.
@@ -23,4 +23,4 @@ private:
     const SceneState& scene_;
 };
 
-} // namespace x3fl::save
+} // namespace x3::save

@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-namespace x3fl::story::aot {
+namespace x3::story::aot {
 
 std::string binaryExpression(std::ostream& out, Opcode op, const std::string& a, const std::string& b,
                              const std::string& failure);
@@ -30,4 +30,4 @@ public:
 
     unsigned emit(std::ostream& out, std::span<const Instruction> block);
 };
-} // namespace x3fl::story::aot
+} // namespace x3::story::aot

@@ -9,7 +9,7 @@
 #include <cstring>
 #include <unordered_map>
 
-namespace x3fl::story {
+namespace x3::story {
 namespace {
 
 using enum Opcode;
@@ -420,4 +420,4 @@ void Program::prepareInterpreter() {
     }
 }
 
-} // namespace x3fl::story
+} // namespace x3::story

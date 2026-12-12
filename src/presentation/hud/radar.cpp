@@ -6,7 +6,7 @@
 #include <cmath>
 #include <cstdio>
 
-namespace x3fl::presentation {
+namespace x3::presentation {
 namespace {
 using engine3d::fixedDiv;
 using engine3d::fixedMul;
@@ -484,4 +484,4 @@ void Cockpits::Impl::updateInstruments(Cockpit& cockpit) {
         cockpit.laserLow = false;
     }
 }
-} // namespace x3fl::presentation
+} // namespace x3::presentation

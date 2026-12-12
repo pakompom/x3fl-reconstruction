@@ -2,7 +2,7 @@
 
 #include <array>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 using Float4 = std::array<float, 4>;
 
@@ -27,4 +27,4 @@ FloatMatrix scaleMatrix(float x, float y, float z);
 FloatMatrix translationMatrix(float x, float y, float z);
 FloatMatrix axisRotationMatrix(std::array<float, 3> axis, float radians);
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

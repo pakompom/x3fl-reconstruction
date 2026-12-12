@@ -7,7 +7,7 @@
 #include <iterator>
 #include <new>
 
-namespace x3fl::system {
+namespace x3::system {
 namespace {
 
 namespace DelayFlag {
@@ -328,4 +328,4 @@ bool Timers::restoreScheduled(Delay delay) {
     return indexLastDelay();
 }
 
-} // namespace x3fl::system
+} // namespace x3::system

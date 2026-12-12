@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <limits>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using namespace engine3d;
 
 namespace {
@@ -312,4 +312,4 @@ void SectorWorld::updateSectorVideo(SectorObject& space) {
         }
     }
 }
-} // namespace x3fl::sector
+} // namespace x3::sector

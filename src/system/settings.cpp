@@ -16,7 +16,7 @@
 #include <unistd.h>
 #endif
 
-namespace x3fl::system {
+namespace x3::system {
 
 // Linux 0x08160700 | Windows 0x004d8f40. S_InitVideo calls this again with the actual display format.
 void SystemState::S_InitVideoFlagPresets(std::uint32_t surfaceFlags, std::uint32_t activeVideoFlags) {
@@ -297,4 +297,4 @@ std::optional<std::string> Registry::S_ReadRegistryString(const std::string& nam
     return word;
 #endif
 }
-} // namespace x3fl::system
+} // namespace x3::system

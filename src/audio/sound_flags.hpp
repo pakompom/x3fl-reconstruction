@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-namespace x3fl::audio {
+namespace x3::audio {
 
 namespace DeviceFlag {
 inline constexpr std::uint32_t EffectsEnabled = 1u << 0;
@@ -27,4 +27,4 @@ inline constexpr std::uint32_t ChannelAllocated = 1u << 4;
 inline constexpr std::uint32_t LineSource = 1u << 5;
 }
 
-} // namespace x3fl::audio
+} // namespace x3::audio

@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace x3fl::presentation {
+namespace x3::presentation {
 namespace {
 using engine3d::add;
 using engine3d::Basis;
@@ -555,4 +555,4 @@ void Cockpits::Impl::updateCockpit(Cockpit& cockpit) {
         }
     }
 }
-} // namespace x3fl::presentation
+} // namespace x3::presentation

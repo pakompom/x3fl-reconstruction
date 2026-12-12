@@ -22,4 +22,4 @@ add_custom_command(
     COMMENT "Compiling GPU shaders"
     VERBATIM
 )
-target_sources(x3fl PRIVATE "${shader_source}")
+target_sources(x3 PRIVATE "${shader_source}")

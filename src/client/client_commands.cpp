@@ -4,7 +4,7 @@
 #include "save/game_save.hpp"
 #include "story/native/native_commands.hpp"
 
-namespace x3fl::client {
+namespace x3::client {
 
 namespace InputFlag = system::InputFlag;
 namespace RenderFlag = system::RenderFlag;
@@ -363,4 +363,4 @@ NativeResult Game::X2_SysCall(std::uint16_t command, std::span<const Value> valu
     }
     return nativeReturn();
 }
-} // namespace x3fl::client
+} // namespace x3::client

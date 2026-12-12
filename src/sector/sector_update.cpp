@@ -8,7 +8,7 @@
 #include <algorithm>
 #include <cstdlib>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using types::Bullet;
 using namespace engine3d;
 
@@ -520,4 +520,4 @@ void SectorWorld::updateAttachments(SectorObject& space) {
         }
     }
 }
-} // namespace x3fl::sector
+} // namespace x3::sector

@@ -1,6 +1,6 @@
 #pragma once
 
-namespace x3fl::sector {
+namespace x3::sector {
 
 // Zero-based subtype indices in the shipped types tables, keyed by their asset IDs.
 enum ShipSubtype : int {
@@ -75,4 +75,4 @@ enum NaturalWareSubtype : int {
     SS_WARE_DEBRIS = 0,
 };
 
-} // namespace x3fl::sector
+} // namespace x3::sector

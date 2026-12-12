@@ -6,7 +6,7 @@
 #include <string>
 #include <string_view>
 
-namespace x3fl::types {
+namespace x3::types {
 
 struct NameValue {
     std::string_view name;
@@ -64,4 +64,4 @@ private:
     bool error_{};
 };
 
-} // namespace x3fl::types
+} // namespace x3::types

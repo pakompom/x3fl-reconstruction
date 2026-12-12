@@ -2,11 +2,11 @@
 
 #include "engine3d/render/render_material.hpp"
 
-namespace x3fl::system {
+namespace x3::system {
 struct SystemState;
 }
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 class D3DRenderer final : public SceneRenderDevice {
 public:
@@ -52,4 +52,4 @@ private:
     std::unique_ptr<State> state_;
     video::TextureLoader& textures_;
 };
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

@@ -9,7 +9,7 @@
 #include <span>
 #include <vector>
 
-namespace x3fl::presentation {
+namespace x3::presentation {
 using save::CameraRef;
 using save::InstanceRef;
 using save::Matrix3;
@@ -291,4 +291,4 @@ struct InstrumentManager {
     }
 };
 
-} // namespace x3fl::presentation
+} // namespace x3::presentation

@@ -4,7 +4,7 @@
 
 #include <list>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 struct SceneBatchVertex {
     Float3 position;
@@ -85,4 +85,4 @@ private:
     std::list<BodyBatch> batches_;
 };
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

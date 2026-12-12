@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 // X_TableNext, used in J3D_UpdateTakes. Linux 0x080e3b20, 0x0808d050 | Windows 0x0050d630, 0x004ab800
 void SceneGraph::orderTakes() {
@@ -190,4 +190,4 @@ bool SceneGraph::startTake(AnimationTake& take, const Cut& cut, JobScene& scene,
     return active;
 }
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

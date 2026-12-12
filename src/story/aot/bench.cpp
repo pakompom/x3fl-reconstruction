@@ -13,8 +13,8 @@
 #include <iostream>
 
 namespace {
-using namespace x3fl;
-using namespace x3fl::story;
+using namespace x3;
+using namespace x3::story;
 
 void require(bool ok, std::string_view where) {
     if (!ok) {
@@ -335,18 +335,18 @@ int main(int argc, char** argv) try {
         return 2;
     }
     const bool checkAll = argc == 3;
-    x3fl::story::LoadHooks hooks;
+    x3::story::LoadHooks hooks;
     hooks.unknownSystemCall = [](auto pc, std::string_view name) {
         throw std::runtime_error("unknown native " + std::string(name) + " at PC " + std::to_string(pc));
     };
-    x3fl::selectGame(argv[1]);
-    for (const auto& game : x3fl::kGames) {
-        if (checkAll ? !x3fl::gameInstalled(argv[1], game) : game.edition != x3fl::gameEdition()) {
+    x3::selectGame(argv[1]);
+    for (const auto& game : x3::kGames) {
+        if (checkAll ? !x3::gameInstalled(argv[1], game) : game.edition != x3::gameEdition()) {
             continue;
         }
-        x3fl::selectGame(argv[1], game.code());
+        x3::selectGame(argv[1], game.code());
         std::cout << game.name << '\n';
-        for (auto& program : x3fl::story::aot::loadPrograms(argv[1], hooks)) {
+        for (auto& program : x3::story::aot::loadPrograms(argv[1], hooks)) {
             exercise(program, !checkAll);
         }
         checkReplacement(argv[1]);

@@ -16,7 +16,7 @@
 #include <glob.h>
 #endif
 
-namespace x3fl::vfs {
+namespace x3::vfs {
 namespace fs = std::filesystem;
 
 namespace {
@@ -517,4 +517,4 @@ std::optional<FileContents> AssetStore::readPreferred(std::string_view stem, std
     return file ? file->unpack() : std::nullopt;
 }
 
-} // namespace x3fl::vfs
+} // namespace x3::vfs

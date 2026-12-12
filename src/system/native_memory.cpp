@@ -29,7 +29,7 @@
 #endif
 #endif
 
-namespace x3fl::system {
+namespace x3::system {
 namespace {
 struct Manager {
     std::atomic<std::uint32_t> allocated{};
@@ -367,4 +367,4 @@ std::string formatMemoryUsage(std::string previous) {
     previous.append(text, std::min(std::strlen(text), 255 - std::strlen(text)));
     return previous;
 }
-} // namespace x3fl::system
+} // namespace x3::system

@@ -2,11 +2,11 @@
 
 #include "save/game_save.hpp"
 
-namespace x3fl::client {
+namespace x3::client {
 class Game;
 }
 
-namespace x3fl::save {
+namespace x3::save {
 
 class LiveSlots {
 public:
@@ -25,4 +25,4 @@ private:
     client::Game& game_;
 };
 
-} // namespace x3fl::save
+} // namespace x3::save

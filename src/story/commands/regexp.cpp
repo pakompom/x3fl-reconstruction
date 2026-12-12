@@ -4,7 +4,7 @@
 
 #include <algorithm>
 
-namespace x3fl::story {
+namespace x3::story {
 namespace {
 
 using View = std::string_view;
@@ -641,4 +641,4 @@ std::optional<NativeResult> RegexpRegistry::dispatch(const Program& p, std::uint
     return nativeReturn(std::move(result));
 }
 
-} // namespace x3fl::story
+} // namespace x3::story

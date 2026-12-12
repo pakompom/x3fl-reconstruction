@@ -2,7 +2,7 @@
 
 #include "field_codec.hpp"
 
-namespace x3fl::save {
+namespace x3::save {
 namespace {
 constexpr std::uint32_t kInstrumentsSectionVersion = 1;
 constexpr std::uint32_t kCockpitRecordVersion = 1;
@@ -167,4 +167,4 @@ bool readInstruments(Reader& in, InstrumentState& instruments, const SectorState
     }
     return in.cookie("/INS");
 }
-} // namespace x3fl::save
+} // namespace x3::save

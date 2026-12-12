@@ -18,7 +18,7 @@
 #include "text/text_database.hpp"
 #include "video/texture_canvas.hpp"
 
-namespace x3fl::client {
+namespace x3::client {
 
 struct ClientServices {
     std::function<bool(std::string_view, int, std::optional<std::string_view>, bool)> showGamepadText;
@@ -168,4 +168,4 @@ private:
     bool CL_PollPlayerInput();
     void updateRelativeMouse();
 };
-} // namespace x3fl::client
+} // namespace x3::client

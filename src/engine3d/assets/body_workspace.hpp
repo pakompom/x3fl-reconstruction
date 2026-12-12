@@ -2,7 +2,7 @@
 #include "load_workspace.hpp"
 #include "model.hpp"
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 struct BodyLoadPoint {
     Vec3 position;
@@ -144,4 +144,4 @@ struct BodyLoadWorkspace {
     }
 };
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

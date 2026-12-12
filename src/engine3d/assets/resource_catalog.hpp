@@ -10,16 +10,16 @@
 #include <unordered_map>
 #include <vector>
 
-namespace x3fl::types {
+namespace x3::types {
 class EgoReader;
 }
 
-namespace x3fl::save {
+namespace x3::save {
 class Reader;
 class Writer;
 }
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 struct SceneJobs;
 using CatalogFilename = system::GameString<0>;
@@ -104,4 +104,4 @@ private:
     bool hasCut(Word index) const;
 };
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

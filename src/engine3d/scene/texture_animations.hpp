@@ -4,7 +4,7 @@
 #include "scene_jobs.hpp"
 #include "types/object_types.hpp"
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 namespace TextureAnimationFlag {
 inline constexpr std::uint32_t Static = 1u << 0;
@@ -80,4 +80,4 @@ private:
     std::vector<TextureAnimationDefinition> definitions_;
 };
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 namespace {
 // S3D_LowBumpTextureName. Linux 0x0816e1f0 | Windows 0x004dae60
 std::string S3D_LowBumpTextureName(std::string name) {
@@ -85,4 +85,4 @@ ShaderParameter::ShaderParameter(std::string key, std::string value, RenderDefin
         integer = id;
     }
 }
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

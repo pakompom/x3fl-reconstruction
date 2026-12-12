@@ -9,7 +9,7 @@
 #include <unordered_map>
 #include <unordered_set>
 
-namespace x3fl::story {
+namespace x3::story {
 namespace {
 
 enum SavedTaskState : std::uint16_t { STORY_TASK_RUNNABLE = 1, STORY_TASK_SUSPENDED = 2 };
@@ -749,4 +749,4 @@ bool Runtime::restoreState(const save::StoryState& state, const RestoredCompleti
     return true;
 }
 
-} // namespace x3fl::story
+} // namespace x3::story

@@ -6,7 +6,7 @@
 #include <cmath>
 #include <limits>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using types::Missile;
 using namespace engine3d;
 
@@ -402,4 +402,4 @@ void SectorWeapons::spawnBulletFragments(SectorObject& parent, int now) {
     }
 }
 
-} // namespace x3fl::sector
+} // namespace x3::sector

@@ -6,7 +6,7 @@
 #include <cstring>
 #include <utility>
 
-namespace x3fl::video {
+namespace x3::video {
 namespace {
 struct ImageInfo {
     UINT width;
@@ -490,4 +490,4 @@ BitmapRef TextureLoader::readDeviceDDS(std::span<const std::uint8_t> bytes, std:
     rememberDefaultPoolImage(result);
     return result;
 }
-} // namespace x3fl::video
+} // namespace x3::video

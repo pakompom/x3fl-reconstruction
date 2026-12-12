@@ -11,7 +11,7 @@
 #include <fstream>
 #include <stdexcept>
 
-namespace x3fl::types {
+namespace x3::types {
 namespace {
 constexpr NameValue kDummyKinds[] = {
     {"SDTYPE_DOCK", 1},       {"SDTYPE_DOORWAY", 2},  {"SDTYPE_GUN", 3},
@@ -435,4 +435,4 @@ void ObjectDatabase::writeComponents(std::ostream& destination) const {
     }
 }
 
-} // namespace x3fl::types
+} // namespace x3::types

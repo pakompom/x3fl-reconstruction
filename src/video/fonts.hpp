@@ -2,7 +2,7 @@
 
 #include "display.hpp"
 
-namespace x3fl::video {
+namespace x3::video {
 
 struct Glyph {
     std::int16_t x{};
@@ -75,4 +75,4 @@ private:
     mutable unsigned textDrawCount_{};
     std::array<std::unique_ptr<BitmapFont>, 10> slots_;
 };
-} // namespace x3fl::video
+} // namespace x3::video

@@ -6,7 +6,7 @@
 #include <memory>
 #include <optional>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 using PackedVector = std::array<std::int16_t, 3>; // Q14 mesh-space coordinate or normal.
 
@@ -311,4 +311,4 @@ std::optional<ModelBody> readTextBody(std::span<const std::uint8_t> bytes, Word 
                                       RenderDefinitions& rendering, Diagnostic report = nullptr,
                                       BodyLoadWorkspace* workspace = nullptr, std::string_view filename = {});
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

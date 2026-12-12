@@ -3,7 +3,7 @@
 #include "story/runtime.hpp"
 #include "system/hash_table.hpp"
 
-namespace x3fl::story {
+namespace x3::story {
 
 class RegexpCompiler;
 class RegexpMatch;
@@ -41,4 +41,4 @@ private:
     system::HashTable<Regexp> programs_;
 };
 
-} // namespace x3fl::story
+} // namespace x3::story

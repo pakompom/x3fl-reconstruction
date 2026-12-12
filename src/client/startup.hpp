@@ -5,7 +5,7 @@
 #include <functional>
 #include <span>
 
-namespace x3fl::client {
+namespace x3::client {
 
 enum class Location : int {
     Exit,
@@ -61,4 +61,4 @@ void X_InitGeneralArguments(Arguments args, system::SystemState& state, LaunchOp
 void CL_ParseGameArguments(Arguments args, LaunchOptions& options, system::SystemState& state);
 LocationRequest CL_InitialLocation(const LaunchOptions& options, std::uint32_t profilingFlags);
 
-} // namespace x3fl::client
+} // namespace x3::client

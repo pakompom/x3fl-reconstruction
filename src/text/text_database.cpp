@@ -14,7 +14,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace x3fl::text {
+namespace x3::text {
 namespace {
 
 constexpr int kLanguageSlots = 999;
@@ -512,4 +512,4 @@ bool TextDatabase::readCache(save::Reader& in) {
     return in.cookie("/TSA");
 }
 
-} // namespace x3fl::text
+} // namespace x3::text

@@ -5,7 +5,7 @@
 
 #include <algorithm>
 
-namespace x3fl::sector {
+namespace x3::sector {
 namespace DockPortFlag = types::DockPortFlag;
 using namespace engine3d;
 
@@ -265,4 +265,4 @@ void SectorWorld::updateDockPortGeometry(SectorObject& owner) {
         port.flags &= ~DockPort::FrameRequests;
     }
 }
-} // namespace x3fl::sector
+} // namespace x3::sector

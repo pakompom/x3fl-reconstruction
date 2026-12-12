@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <bit>
 
-namespace x3fl::story {
+namespace x3::story {
 namespace {
 
 using Int = std::int32_t;
@@ -271,4 +271,4 @@ std::optional<NativeResult> dispatchCollectionCommand(const Program& p, std::uin
     return nativeReturn();
 }
 
-} // namespace x3fl::story
+} // namespace x3::story

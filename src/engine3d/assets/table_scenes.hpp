@@ -9,7 +9,7 @@
 #include <functional>
 #include <map>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 // SA_BuildObjectCutScene stores one pointer to the animated dummy per port. Repeated
 // references represent distinct ports. The index survives reallocations of the type table.
@@ -89,4 +89,4 @@ private:
     const types::BodyComponents* components(Word body, std::size_t kind);
 };
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

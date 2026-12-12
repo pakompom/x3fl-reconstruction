@@ -12,7 +12,7 @@
 #include <initializer_list>
 #include <utility>
 
-namespace x3fl::types {
+namespace x3::types {
 namespace {
 
 // SA_SaveBackgroundTypes. Linux 0x080f0830 | Windows 0x00443060
@@ -568,4 +568,4 @@ std::optional<story::NativeResult> detail::dispatchTypeProperty(GameData& data, 
     }
     return {};
 }
-} // namespace x3fl::types
+} // namespace x3::types

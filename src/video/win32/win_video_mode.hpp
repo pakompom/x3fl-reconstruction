@@ -6,7 +6,7 @@
 #include <d3d9.h>
 #include <memory>
 
-namespace x3fl::video {
+namespace x3::video {
 
 struct TextureLoader;
 struct Bitmap;
@@ -49,4 +49,4 @@ bool S_ApplyDefault3DSettings(system::SystemState& settings, const vfs::AssetSto
 bool S_CheckAdapterMode(IDirect3D9& d3d, unsigned adapter, HWND window, const system::SystemState& settings,
                         D3DPRESENT_PARAMETERS& present);
 
-} // namespace x3fl::video
+} // namespace x3::video

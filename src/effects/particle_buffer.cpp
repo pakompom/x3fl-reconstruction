@@ -3,7 +3,7 @@
 
 #include <algorithm>
 
-namespace x3fl::effects {
+namespace x3::effects {
 using namespace engine3d;
 
 namespace {
@@ -118,4 +118,4 @@ ParticleBuffer Particles::build(const JobScene& scene, const SceneInstance& came
     }
     return out;
 }
-} // namespace x3fl::effects
+} // namespace x3::effects

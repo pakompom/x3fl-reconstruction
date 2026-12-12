@@ -3,7 +3,7 @@
 #include <array>
 #include <cstdint>
 
-namespace x3fl::save {
+namespace x3::save {
 
 using Vec3 = std::array<std::int32_t, 3>;
 using Matrix3 = std::array<Vec3, 3>;
@@ -36,4 +36,4 @@ struct TakeRef {
     std::int32_t id{};
 };
 
-} // namespace x3fl::save
+} // namespace x3::save

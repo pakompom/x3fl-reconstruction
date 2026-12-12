@@ -8,7 +8,7 @@
 #include <cmath>
 #include <numeric>
 
-namespace x3fl::story {
+namespace x3::story {
 namespace {
 
 using namespace engine3d;
@@ -378,4 +378,4 @@ std::optional<NativeResult> dispatchMathCommand(std::uint16_t command, std::span
     return nativeReturn();
 }
 
-} // namespace x3fl::story
+} // namespace x3::story

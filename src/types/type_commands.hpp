@@ -2,7 +2,7 @@
 #include "game/data.hpp"
 #include "story/native/native_commands.hpp"
 
-namespace x3fl::types {
+namespace x3::types {
 namespace detail {
 std::optional<story::NativeResult> dispatchTypeProperty(GameData&, const story::Program&, std::uint16_t,
                                                         std::span<const story::Value>, const Report&,
@@ -44,4 +44,4 @@ inline std::optional<story::NativeResult> dispatchTypeCommand(GameData& data, co
     }
     return detail::dispatchTypeProperty(data, program, command, args, report, validationReport);
 }
-} // namespace x3fl::types
+} // namespace x3::types

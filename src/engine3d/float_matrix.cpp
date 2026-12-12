@@ -3,7 +3,7 @@
 #include <cmath>
 #include <cstring>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 // Identity constant in CheckVisibility. Linux 0x081c75a0 | Windows 0x0057d1e0
 FloatMatrix FloatMatrix::identity() {
@@ -113,4 +113,4 @@ FloatMatrix axisRotationMatrix(std::array<float, 3> axis, float radians) {
     return out;
 }
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

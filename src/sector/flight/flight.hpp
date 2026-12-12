@@ -4,7 +4,7 @@
 
 #include <functional>
 
-namespace x3fl::sector {
+namespace x3::sector {
 engine3d::AxisAngle rotationDifference(const engine3d::Basis&);
 engine3d::Basis axisRotation(engine3d::Vec3 axis, int angle);
 
@@ -77,4 +77,4 @@ void approachCommandedSpeed(const SectorCombat&, SectorObject&, int gameTime, in
 void integrateKinematics(const types::ObjectDatabase&, SectorObject&, int gameTime, FlightControls&,
                          int clientFlags);
 
-} // namespace x3fl::sector
+} // namespace x3::sector

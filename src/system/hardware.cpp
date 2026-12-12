@@ -10,7 +10,7 @@
 #include <dxdiag.h>
 #include <regex>
 
-namespace x3fl::system {
+namespace x3::system {
 namespace {
 template <class T> struct ComRef {
     T* value{};
@@ -135,10 +135,10 @@ bool SystemState::S_SetHardwareRequirements() {
                    " MB]    Driver: " + property(display.value, L"szDriverVersion");
     return true;
 }
-} // namespace x3fl::system
+} // namespace x3::system
 
 #else
-namespace x3fl::system {
+namespace x3::system {
 void SystemState::S_ResetVideoDefaultsFromHardware() {
     S_ResetVideoDefaults();
 }
@@ -153,5 +153,5 @@ bool SystemState::S_SetHardwareRequirements() {
     renderFlags |= 0x10280000;
     return true;
 }
-} // namespace x3fl::system
+} // namespace x3::system
 #endif

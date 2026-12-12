@@ -10,7 +10,7 @@
 #include <tuple>
 #include <type_traits>
 
-namespace x3fl::story {
+namespace x3::story {
 
 struct Array;
 class Table;
@@ -365,4 +365,4 @@ inline Value copyValue(const Value& value) {
     return copyHeapValue(value);
 }
 
-} // namespace x3fl::story
+} // namespace x3::story

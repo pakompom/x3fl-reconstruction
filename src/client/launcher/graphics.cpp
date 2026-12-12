@@ -4,7 +4,7 @@
 
 #include <cstdio>
 
-namespace x3fl::client::launcher {
+namespace x3::client::launcher {
 
 namespace RenderFlag = system::RenderFlag;
 namespace RenderFlag2 = system::RenderFlag2;
@@ -336,4 +336,4 @@ INT_PTR CALLBACK Win_GraphicsSettingsDialogProc(HWND dialog, UINT message, WPARA
     return FALSE;
 }
 
-} // namespace x3fl::client::launcher
+} // namespace x3::client::launcher

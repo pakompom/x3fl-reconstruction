@@ -10,15 +10,15 @@
 #include <variant>
 #include <vector>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 struct Cut;
 }
 
-namespace x3fl::vfs {
+namespace x3::vfs {
 class AssetStore;
 }
 
-namespace x3fl::types {
+namespace x3::types {
 
 enum class MainType : std::uint16_t {
     Bullet,
@@ -493,4 +493,4 @@ Names iconNames();
 Names globalNames();
 Names objectClasses();
 
-} // namespace x3fl::types
+} // namespace x3::types

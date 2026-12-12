@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <array>
 
-namespace x3fl::client {
+namespace x3::client {
 namespace {
 using story::ArrayRef;
 using story::Value;
@@ -324,4 +324,4 @@ story::Value X2_XMLImportGalaxy(std::string_view source, int formatVersion,
     }
     return result;
 }
-} // namespace x3fl::client
+} // namespace x3::client

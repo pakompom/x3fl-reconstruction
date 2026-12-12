@@ -6,15 +6,15 @@
 
 #include <list>
 
-namespace x3fl {
+namespace x3 {
 class GameData;
 }
 
-namespace x3fl::sector {
+namespace x3::sector {
 struct SectorObject;
 }
 
-namespace x3fl::effects {
+namespace x3::effects {
 
 struct Particle {
     engine3d::Vec3 position{};
@@ -91,4 +91,4 @@ private:
     std::list<System> systems_;
     std::list<Particle> active_;
 };
-} // namespace x3fl::effects
+} // namespace x3::effects

@@ -14,7 +14,7 @@
 #include <type_traits>
 #include <utility>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 namespace {
 // The four spellings are compared literally before the case-insensitive filename lookup.
 std::optional<Word> literalId(std::string_view name) {
@@ -438,4 +438,4 @@ bool ResourceCatalog::writeDynamic(save::Writer& out) const {
     }
     return out.good();
 }
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

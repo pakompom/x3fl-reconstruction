@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <limits>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 // World coordinates are integers. Orientations, scales and interpolation weights use 16.16.
 using Word = std::int32_t;
@@ -204,4 +204,4 @@ struct CurveSample {
 CurveSample hermite(Vec3 start, Vec3 end, Vec3 startTangent, Vec3 endTangent, Word time);
 Vec3 bezier(Vec3 start, Vec3 control1, Vec3 control2, Vec3 end, Word time);
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

@@ -3,7 +3,7 @@
 #include "types/object_types.hpp"
 #include "vfs/asset_store.hpp"
 
-namespace x3fl::presentation {
+namespace x3::presentation {
 using Word = std::int32_t;
 using types::MainType;
 
@@ -48,4 +48,4 @@ public:
     static Word ammunitionIcon(MainType type, Word subtype);
     std::array<SectorIconStyle, 32> styles{};
 };
-} // namespace x3fl::presentation
+} // namespace x3::presentation

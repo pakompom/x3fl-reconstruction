@@ -3,7 +3,7 @@
 
 #include <algorithm>
 
-namespace x3fl::recording {
+namespace x3::recording {
 
 // B3D_RecordRTRF/RTSP/RTLI/RTCI/RTCF. Linux 0x0806c7e0, 0x0806cab0, 0x0806cb70, 0x0806cc40, 0x0806cd10
 // Windows 0x0048ee80, 0x0048f000, 0x0048f090, 0x0048f130, 0x0048f1e0
@@ -82,4 +82,4 @@ bool Recorder::State::replayTexture(std::string_view tag, video::TextureCanvas* 
     return true;
 }
 
-} // namespace x3fl::recording
+} // namespace x3::recording

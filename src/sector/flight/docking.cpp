@@ -9,7 +9,7 @@
 #include <algorithm>
 #include <limits>
 
-namespace x3fl::sector {
+namespace x3::sector {
 namespace DockPortFlag = types::DockPortFlag;
 using namespace engine3d;
 
@@ -518,4 +518,4 @@ void SectorWorld::animateGate(SectorObject& gate) {
         }
     }
 }
-} // namespace x3fl::sector
+} // namespace x3::sector

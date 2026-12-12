@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <bit>
 
-namespace x3fl::story {
+namespace x3::story {
 namespace {
 using namespace engine3d;
 
@@ -239,4 +239,4 @@ std::optional<NativeResult> dispatchJobCommand(engine3d::SceneGraph& graph, engi
     return NativeResult{action, std::move(result)};
 }
 
-} // namespace x3fl::story
+} // namespace x3::story

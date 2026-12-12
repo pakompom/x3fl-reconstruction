@@ -2,7 +2,7 @@
 
 #include <d3d9.h>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 // D3DX9's effect-state-manager COM interface, followed by the engine's geometry methods.
 // Linux links GLSL programs and keeps its own texture-unit cache. Windows 0x005903d0 (base vtable).
@@ -49,4 +49,4 @@ private:
 
 CBaseStateManager* createEffectStateManager(IDirect3DDevice9& device);
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

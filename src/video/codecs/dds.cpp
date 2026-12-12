@@ -4,7 +4,7 @@
 #include <bit>
 #include <limits>
 
-namespace x3fl::video {
+namespace x3::video {
 namespace {
 unsigned word(const std::uint8_t* p) {
     return p[0] | unsigned(p[1]) << 8;
@@ -300,4 +300,4 @@ ImageLevel rgbaPixels(const ImageLevel& image) {
     return result;
 }
 
-} // namespace x3fl::video
+} // namespace x3::video

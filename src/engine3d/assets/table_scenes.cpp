@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 namespace {
 constexpr std::size_t kAnimated = 0;
 constexpr std::size_t kDock = 1;
@@ -378,4 +378,4 @@ void TableScenes::deriveShipCockpitsAndGuns(types::Ship& ship, const types::Body
     freeCut(sceneId);
 }
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

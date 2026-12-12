@@ -6,7 +6,7 @@
 
 #include <algorithm>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using namespace engine3d;
 
 namespace {
@@ -347,4 +347,4 @@ story::NativeResult SectorWorld::dispatchSceneCreation(std::uint16_t command,
     return {story::NativeAction::Return, duration};
 }
 
-} // namespace x3fl::sector
+} // namespace x3::sector

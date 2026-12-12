@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using types::Bullet;
 using namespace engine3d;
 
@@ -170,4 +170,4 @@ int SectorWeapons::targetInTurretRange(const SectorObject& ship, const SectorObj
     }
     return result;
 }
-} // namespace x3fl::sector
+} // namespace x3::sector

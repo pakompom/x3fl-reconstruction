@@ -8,7 +8,7 @@
 #include <cmath>
 #include <numbers>
 
-namespace x3fl::presentation {
+namespace x3::presentation {
 namespace {
 using engine3d::fixedDiv;
 using engine3d::fixedMul;
@@ -652,4 +652,4 @@ void Cockpits::Impl::renderMarker(Cockpit& cockpit, OverlayMarker& marker, std::
         bodies.hide(b);
     }
 }
-} // namespace x3fl::presentation
+} // namespace x3::presentation

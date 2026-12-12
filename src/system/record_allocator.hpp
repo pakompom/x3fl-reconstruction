@@ -5,7 +5,7 @@
 #include <memory>
 #include <utility>
 
-namespace x3fl::system {
+namespace x3::system {
 
 // The host object may contain 64-bit pointers or C++ containers. The game's counters
 // use the size of the corresponding 32-bit allocation.
@@ -100,4 +100,4 @@ RecordPtr<T, Class, Bytes> makeRecord(Args&&... args) {
     return RecordPtr<T, Class, Bytes>(storage);
 }
 
-} // namespace x3fl::system
+} // namespace x3::system

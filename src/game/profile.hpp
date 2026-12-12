@@ -8,7 +8,7 @@
 #include <string>
 #include <string_view>
 
-namespace x3fl {
+namespace x3 {
 
 enum class GameEdition { TC, AP, FL };
 
@@ -86,4 +86,4 @@ inline std::string storyPath(std::string_view name) {
     return std::string(gameEdition() == GameEdition::FL ? "addon2/L/" : "L/").append(name);
 }
 
-} // namespace x3fl
+} // namespace x3

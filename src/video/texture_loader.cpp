@@ -1,7 +1,7 @@
 #include "bitmap.hpp"
 #include "system/ascii.hpp"
 
-namespace x3fl::video {
+namespace x3::video {
 using system::endsIgnoreCase;
 
 // Stock material maps opened at the end of S_Create3DDevice. Linux 0x08199890 | Windows 0x004f2370
@@ -124,4 +124,4 @@ BitmapRef TextureLoader::X_OpenTexture(std::string_view name, std::uint32_t flag
     return X_LoadTextureWithFallback(name, flags, false, levels);
 }
 
-} // namespace x3fl::video
+} // namespace x3::video

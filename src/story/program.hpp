@@ -15,7 +15,7 @@
 #include <variant>
 #include <vector>
 
-namespace x3fl::story {
+namespace x3::story {
 
 namespace aot {
 struct Image;
@@ -154,4 +154,4 @@ InitialValue initialValue(const Variable& variable);
 void encodeStringPool(std::span<std::uint8_t> bytes);
 void decodeStringPool(std::span<std::uint8_t> bytes);
 
-} // namespace x3fl::story
+} // namespace x3::story

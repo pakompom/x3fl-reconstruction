@@ -7,7 +7,7 @@
 
 #include <algorithm>
 
-namespace x3fl::client {
+namespace x3::client {
 namespace {
 video::Rect whole(const video::Bitmap& bitmap) {
     return {0, 0, bitmap.width, bitmap.height};
@@ -236,4 +236,4 @@ void AdaptiveDetail::P_AdjustDetailForFrameRate(system::SystemState& system, con
         }
     }
 }
-} // namespace x3fl::client
+} // namespace x3::client

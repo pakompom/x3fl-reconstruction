@@ -8,7 +8,7 @@
 #include <cstdio>
 #include <string>
 
-namespace x3fl::movie {
+namespace x3::movie {
 namespace {
 
 // The game reserves key zero in its integer hash tables. Voice text ID zero is valid.
@@ -182,4 +182,4 @@ std::vector<std::int32_t> Voices::loadedFiles() const {
     return result;
 }
 
-} // namespace x3fl::movie
+} // namespace x3::movie

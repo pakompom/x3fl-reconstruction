@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <span>
 
-namespace x3fl::audio::eax {
+namespace x3::audio::eax {
 
 // EAX 3 listener-property block passed to IKsPropertySet on Windows.
 struct Room {

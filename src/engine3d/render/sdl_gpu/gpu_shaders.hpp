@@ -5,7 +5,7 @@
 #include <SDL3/SDL_gpu.h>
 #include <span>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 // Mirrors Draw in shaders/draw.hlsli. Transforms use the engine's row-vector convention.
 struct ShaderUniforms {
@@ -40,4 +40,4 @@ inline constexpr auto shaderFormat = SDL_GPU_SHADERFORMAT_SPIRV;
 
 const ShaderBinary& shaderBinary(ShaderProgram program, bool vertex, unsigned features);
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

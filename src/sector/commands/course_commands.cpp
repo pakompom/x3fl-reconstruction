@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <limits>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using namespace engine3d;
 
 // Linux 0x08124060 | Windows 0x0046a640 (SA_SysCall motion orders)
@@ -361,4 +361,4 @@ SectorWorld::dispatchCourse(std::uint16_t commandId, std::span<const story::Valu
     s.replyCookie = callerTask;
     return wait;
 }
-} // namespace x3fl::sector
+} // namespace x3::sector

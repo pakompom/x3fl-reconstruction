@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <utility>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 namespace {
 using Bytes = std::span<const std::uint8_t>;
 using types::EgoReader;
@@ -325,4 +325,4 @@ std::optional<Cut> readBinaryCut(Bytes bytes, Word id, SceneResources& resources
     return cut;
 }
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

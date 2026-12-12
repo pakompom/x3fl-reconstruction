@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using namespace engine3d;
 
 namespace {
@@ -123,4 +123,4 @@ void SectorWorld::updateShipEngines(SectorObject& ship, int top, int frameDeltaM
         motionAngles(root, ship.previousPosition);
     }
 }
-} // namespace x3fl::sector
+} // namespace x3::sector

@@ -7,7 +7,7 @@
 #include <cstdio>
 #include <utility>
 
-namespace x3fl::save {
+namespace x3::save {
 namespace {
 namespace fs = std::filesystem;
 constexpr int kFirstAutosaveFile = kManualSlotCount + 1;
@@ -256,4 +256,4 @@ std::array<std::optional<SlotInfo>, kSlotCount> listSlots(const fs::path& direct
     return result;
 }
 
-} // namespace x3fl::save
+} // namespace x3::save

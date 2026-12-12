@@ -5,7 +5,7 @@
 
 #include <unordered_map>
 
-namespace x3fl::save::detail {
+namespace x3::save::detail {
 using ObjectIndex = std::unordered_map<std::int32_t, std::size_t>;
 
 // The same field order is used by both directions of the original serializers.
@@ -120,4 +120,4 @@ struct Fields {
     }
 };
 
-} // namespace x3fl::save::detail
+} // namespace x3::save::detail

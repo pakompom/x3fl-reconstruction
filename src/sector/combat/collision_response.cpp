@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <limits>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using types::Bullet;
 using namespace engine3d;
 
@@ -397,4 +397,4 @@ void SectorWorld::collide(SectorObject& first, SectorObject& second) {
     death(first, second);
     death(second, first);
 }
-} // namespace x3fl::sector
+} // namespace x3::sector

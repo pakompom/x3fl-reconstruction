@@ -5,7 +5,7 @@
 
 #include <concepts>
 
-namespace x3fl::save::detail {
+namespace x3::save::detail {
 
 template <bool loading> struct LiveFields {
     template <std::integral A, std::integral B> static void field(A& saved, B& live) {
@@ -37,4 +37,4 @@ template <bool loading> struct LiveFields {
     }
 };
 
-} // namespace x3fl::save::detail
+} // namespace x3::save::detail

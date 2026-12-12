@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <cstring>
 
-namespace x3fl::movie {
+namespace x3::movie {
 
 // S_OpenMovie buffered audio setup. Linux 0x08182830 | Windows 0x004fdf90
 DirectShowAudio::OpenResult DirectShowAudio::open(IAudioMediaStream& stream, IDirectSound8& output) {
@@ -195,5 +195,5 @@ UpdateResult DirectShowAudio::pump(IMediaControl& control, IMediaPosition& clock
     writeAt_ = 0;
     return UpdateResult::Finished;
 }
-} // namespace x3fl::movie
+} // namespace x3::movie
 #endif

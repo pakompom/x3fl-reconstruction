@@ -5,7 +5,7 @@
 
 #include <algorithm>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 namespace {
 template <class T> bool inRange(Word i, const T& items) {
     return static_cast<unsigned>(i) < items.size();
@@ -337,4 +337,4 @@ void SceneBuffers::draw(const SceneView& view, SceneRenderDevice& device) const 
         }
     }
 }
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

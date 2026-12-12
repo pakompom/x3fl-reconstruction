@@ -3,7 +3,7 @@
 #include "presentation/cockpit/cockpit_state.hpp"
 #include "sector_state.hpp"
 
-namespace x3fl::save {
+namespace x3::save {
 
 using presentation::Cockpit;
 using presentation::InstrumentBody;
@@ -22,4 +22,4 @@ public:
 bool writeInstruments(Writer&, InstrumentState&, InstrumentSaveHost&);
 bool readInstruments(Reader&, InstrumentState&, const SectorState&, SceneState&, InstrumentSaveHost&);
 
-} // namespace x3fl::save
+} // namespace x3::save

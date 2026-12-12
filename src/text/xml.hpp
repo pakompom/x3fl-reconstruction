@@ -9,7 +9,7 @@
 #include <string>
 #include <string_view>
 
-namespace x3fl::text::xml {
+namespace x3::text::xml {
 
 void initialize();
 
@@ -52,4 +52,4 @@ inline int intProperty(const xmlNode* node, const char* name, int fallback = 0) 
     return value ? decimal(reinterpret_cast<const char*>(value.get())) : fallback;
 }
 
-} // namespace x3fl::text::xml
+} // namespace x3::text::xml

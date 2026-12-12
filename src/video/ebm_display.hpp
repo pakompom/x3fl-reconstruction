@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-namespace x3fl::video {
+namespace x3::video {
 
 struct Bitmap;
 
@@ -52,4 +52,4 @@ void X_ResetDirtyRectangles(Bitmap&);
 void X_InvalidateDisplayOverlap(EBMDisplay& first, EBMDisplay& second, bool propagate);
 void X_PropagateDisplayDirtyRects(EBMDisplay& parent);
 void X_InvalidateOverlappingDisplays(EBMDisplay&, EBMRect);
-} // namespace x3fl::video
+} // namespace x3::video

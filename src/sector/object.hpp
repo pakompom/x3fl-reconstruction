@@ -8,12 +8,12 @@
 #include <string>
 #include <vector>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 struct SceneInstance;
 struct JobScene;
 }
 
-namespace x3fl::sector {
+namespace x3::sector {
 using types::MainType;
 
 enum ShipCourse : int {
@@ -378,4 +378,4 @@ struct SectorObject {
     engine3d::Vec3 collisionCenter{};
 };
 
-} // namespace x3fl::sector
+} // namespace x3::sector

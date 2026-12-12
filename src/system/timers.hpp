@@ -9,7 +9,7 @@
 #include <map>
 #include <span>
 
-namespace x3fl::system {
+namespace x3::system {
 
 struct Delay {
     std::int32_t deadline{};
@@ -109,4 +109,4 @@ private:
     std::uint64_t nextOrder_{};
 };
 
-} // namespace x3fl::system
+} // namespace x3::system

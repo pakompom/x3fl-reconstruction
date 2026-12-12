@@ -2,7 +2,7 @@
 
 #include "story/value.hpp"
 
-namespace x3fl::story {
+namespace x3::story {
 enum class NativeAction { Return, Wait, Stop };
 
 struct NativeResult {
@@ -10,4 +10,4 @@ struct NativeResult {
     Value value = std::int32_t{0};
 };
 
-} // namespace x3fl::story
+} // namespace x3::story

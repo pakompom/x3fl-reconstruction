@@ -6,7 +6,7 @@
 #include <cstdlib>
 #include <string>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 namespace {
 
 using system::startsIgnoreCase;
@@ -525,4 +525,4 @@ void SceneJobs::update(Word gameClock) {
     }
 }
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

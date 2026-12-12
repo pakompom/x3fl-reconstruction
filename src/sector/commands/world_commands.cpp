@@ -10,7 +10,7 @@
 
 #include <algorithm>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using namespace engine3d;
 
 namespace {
@@ -976,4 +976,4 @@ std::optional<NativeResult> SectorWorld::dispatch(std::uint16_t code, std::span<
         return {};
     }
 }
-} // namespace x3fl::sector
+} // namespace x3::sector

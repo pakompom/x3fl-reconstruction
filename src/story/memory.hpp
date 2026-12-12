@@ -10,7 +10,7 @@
 #include <memory>
 #include <utility>
 
-namespace x3fl::story {
+namespace x3::story {
 
 // SV cells in both shipped runtimes contain a one-byte tag and a four-byte payload.
 inline constexpr std::uint32_t kValueCellBytes = 5;
@@ -234,4 +234,4 @@ private:
     std::uint32_t count_{};
 };
 
-} // namespace x3fl::story
+} // namespace x3::story

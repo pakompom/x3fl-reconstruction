@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace x3fl::video {
+namespace x3::video {
 namespace {
 using namespace engine3d;
 
@@ -104,4 +104,4 @@ void X_HSVToRGBDouble(HSVColor<double> hsv, RGBColor<double>& rgb) {
                  (1.0 - (1.0 - fraction) * saturation) * value, rgb);
 }
 
-} // namespace x3fl::video
+} // namespace x3::video

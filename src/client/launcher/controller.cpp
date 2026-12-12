@@ -5,7 +5,7 @@
 #include <cstring>
 #include <dinput.h>
 
-namespace x3fl::client::launcher {
+namespace x3::client::launcher {
 
 namespace InputFlag = system::InputFlag;
 namespace RenderFlag2 = system::RenderFlag2;
@@ -173,4 +173,4 @@ INT_PTR CALLBACK Win_ControllerDialogProc(HWND dialog, UINT message, WPARAM para
     return FALSE;
 }
 
-} // namespace x3fl::client::launcher
+} // namespace x3::client::launcher

@@ -3,7 +3,7 @@
 #include "engine3d/scene/scene_graph.hpp"
 #include "platform.hpp"
 
-namespace x3fl::audio {
+namespace x3::audio {
 
 SpatialSource spatialSource(const engine3d::SceneInstance& node);
 bool setBodySound(engine3d::BodyStore& bodies, engine3d::SceneInstance& node, int sound);
@@ -34,4 +34,4 @@ private:
     void start(engine3d::SceneInstance& node, std::int16_t& active);
     void stop(engine3d::SceneInstance& node);
 };
-} // namespace x3fl::audio
+} // namespace x3::audio

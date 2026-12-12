@@ -7,7 +7,7 @@
 
 #include <algorithm>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 namespace {
 template <class List, class Object, class... Args>
 Object* registerObject(List& records, system::HashTable<typename List::iterator>& ids,
@@ -620,4 +620,4 @@ void SceneGraph::setViewportRect(SceneInstance& camera, Word xMin, Word xMax, Wo
     }
 }
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

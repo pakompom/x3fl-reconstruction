@@ -130,7 +130,7 @@ def generate(args):
     entry = "main0" if args.spirv_cross else "main"
     with args.output.open("w", encoding="utf-8") as out:
         print('#include "engine3d/render/sdl_gpu/gpu_shaders.hpp"', file=out)
-        print("namespace x3fl::engine3d { namespace {", file=out)
+        print("namespace x3::engine3d { namespace {", file=out)
         for name, bit in FEATURES.items():
             print(f"static_assert(ShaderFeature::{name} == {bit});", file=out)
         for index, (name, *_) in enumerate(PROGRAMS):
@@ -149,7 +149,7 @@ def generate(args):
             "const ShaderBinary& shaderBinary(ShaderProgram program, bool vertex, unsigned features) {",
             "    return binaries[programs[unsigned(program)][vertex ? 0 : 1][features & 7]];",
             "}",
-            "} // namespace x3fl::engine3d",
+            "} // namespace x3::engine3d",
             sep="\n",
             file=out,
         )

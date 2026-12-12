@@ -9,7 +9,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using types::Bullet;
 using namespace engine3d;
 
@@ -753,4 +753,4 @@ std::optional<NativeResult> SectorWorld::dispatchActors(std::uint16_t code, std:
     }
     return story::nativeReturn();
 }
-} // namespace x3fl::sector
+} // namespace x3::sector

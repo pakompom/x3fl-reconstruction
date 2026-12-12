@@ -2,11 +2,11 @@
 
 #include <memory>
 
-namespace x3fl::client {
+namespace x3::client {
 class Game;
 }
 
-namespace x3fl::steam {
+namespace x3::steam {
 
 class GameStats {
 public:
@@ -23,4 +23,4 @@ private:
     std::unique_ptr<Impl> impl_;
 };
 
-} // namespace x3fl::steam
+} // namespace x3::steam

@@ -4,7 +4,7 @@
 
 #include <array>
 
-namespace x3fl::client::launcher {
+namespace x3::client::launcher {
 namespace {
 int prompt(HWND dialog, const Context& ui, int page, int message, int title, UINT style) {
     auto body = Win_UTF8ToANSI(ui.texts.get(page, message));
@@ -116,4 +116,4 @@ INT_PTR CALLBACK Win_ModSelectionDialogProc(HWND dialog, UINT message, WPARAM pa
     EndDialog(dialog, 1);
     return TRUE;
 }
-} // namespace x3fl::client::launcher
+} // namespace x3::client::launcher

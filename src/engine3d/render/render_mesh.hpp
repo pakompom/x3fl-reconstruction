@@ -5,7 +5,7 @@
 
 #include <span>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 struct Float3 {
     float x{};
@@ -84,4 +84,4 @@ std::uint16_t packHalfFloat(float value);
 bool prepareBodyGeometry(ModelBody& body, RenderDefinitions* definitions = nullptr);
 void releaseBodyGeometry(ModelBody& body);
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

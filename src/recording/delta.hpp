@@ -4,7 +4,7 @@
 
 #include <algorithm>
 
-namespace x3fl::recording {
+namespace x3::recording {
 inline bool changed(Word a, Word b) {
     return a != b;
 }
@@ -200,4 +200,4 @@ template <class T> T& entry(system::HashTable<T>& table, Word key) {
     table.add(key, {});
     return *table.find(key);
 }
-} // namespace x3fl::recording
+} // namespace x3::recording

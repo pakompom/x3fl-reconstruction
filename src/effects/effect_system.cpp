@@ -9,7 +9,7 @@
 
 #include <algorithm>
 
-namespace x3fl::effects {
+namespace x3::effects {
 using namespace engine3d;
 
 using types::MainType;
@@ -410,4 +410,4 @@ void EffectSystem::moveExplObjects() {
         particles.advance(now_);
     }
 }
-} // namespace x3fl::effects
+} // namespace x3::effects

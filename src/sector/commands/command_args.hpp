@@ -3,7 +3,7 @@
 #include "sector_commands.hpp"
 #include "story/runtime.hpp"
 
-namespace x3fl::sector::detail {
+namespace x3::sector::detail {
 using engine3d::Vec3;
 using story::Array;
 using story::ArrayRef;
@@ -50,4 +50,4 @@ struct Arguments {
         return {cell(i, n), cell(i, n + 1), cell(i, n + 2)};
     }
 };
-} // namespace x3fl::sector::detail
+} // namespace x3::sector::detail

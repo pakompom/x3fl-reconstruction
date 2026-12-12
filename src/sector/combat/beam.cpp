@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <limits>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using types::Bullet;
 using namespace engine3d;
 
@@ -171,4 +171,4 @@ void SectorWeapons::updateArcGeometry(SectorObject& bullet) {
     bullet.flight.velocity = {};
 }
 
-} // namespace x3fl::sector
+} // namespace x3::sector

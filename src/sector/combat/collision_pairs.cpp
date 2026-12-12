@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <unordered_set>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using types::Bullet;
 using namespace engine3d;
 
@@ -424,4 +424,4 @@ void SectorWorld::checkCollisions(SectorObject& space) {
         }
     }
 }
-} // namespace x3fl::sector
+} // namespace x3::sector

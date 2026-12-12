@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <bit>
 
-namespace x3fl::story {
+namespace x3::story {
 namespace {
 using Int = std::int32_t;
 
@@ -330,4 +330,4 @@ std::optional<NativeResult> Runtime::dispatchVMCommand(std::uint16_t command, st
     return nativeReturn();
 }
 
-} // namespace x3fl::story
+} // namespace x3::story

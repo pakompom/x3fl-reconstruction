@@ -8,7 +8,7 @@
 #include "engine3d/scene/texture_animations.hpp"
 #include "system/random.hpp"
 
-namespace x3fl {
+namespace x3 {
 
 // Resource state shared by the startup, game-object and scene loaders.
 class GameData {
@@ -46,4 +46,4 @@ private:
     void reloadLensflaresAndDummies();
 };
 
-} // namespace x3fl
+} // namespace x3

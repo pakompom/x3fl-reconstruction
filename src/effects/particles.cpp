@@ -5,7 +5,7 @@
 
 #include <algorithm>
 
-namespace x3fl::effects {
+namespace x3::effects {
 using namespace engine3d;
 
 namespace {
@@ -315,4 +315,4 @@ void Particles::releaseScene(JobScene& scene) {
     }
     scene.flags &= ~2u;
 }
-} // namespace x3fl::effects
+} // namespace x3::effects

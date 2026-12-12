@@ -7,7 +7,7 @@
 #include <dlfcn.h>
 #endif
 
-namespace x3fl::steam {
+namespace x3::steam {
 
 class SteamLibrary {
 public:
@@ -84,4 +84,4 @@ struct SteamAPIContext {
     void* get(const SteamLibrary&, void* SteamAPIContext::* member);
 };
 
-} // namespace x3fl::steam
+} // namespace x3::steam

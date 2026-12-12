@@ -8,7 +8,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using types::Bullet;
 using types::Missile;
 
@@ -733,4 +733,4 @@ void SectorCombat::updateEnergyAndDamage(SectorObject& object, int gameTime, int
     }
 }
 
-} // namespace x3fl::sector
+} // namespace x3::sector

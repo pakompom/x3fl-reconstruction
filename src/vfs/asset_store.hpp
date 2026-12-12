@@ -12,7 +12,7 @@
 #include <string_view>
 #include <vector>
 
-namespace x3fl::vfs {
+namespace x3::vfs {
 
 using Bytes = std::vector<std::uint8_t>;
 using FileContents = system::NativeVector<std::uint8_t, 0>;
@@ -114,4 +114,4 @@ private:
     std::vector<Catalog> catalogs_;
 };
 
-} // namespace x3fl::vfs
+} // namespace x3::vfs

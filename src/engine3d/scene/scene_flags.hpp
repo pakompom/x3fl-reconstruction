@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 namespace InstanceFlag {
 inline constexpr std::uint32_t Camera = 1u << 0;
@@ -108,4 +108,4 @@ inline constexpr std::uint32_t UpdateEnvironmentMap = 1u << 6;
 inline constexpr std::uint32_t EnvironmentMapReady = 1u << 7;
 } // namespace SceneGraphFlag
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

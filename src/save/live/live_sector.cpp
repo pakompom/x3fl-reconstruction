@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <unordered_map>
 
-namespace x3fl::save {
+namespace x3::save {
 namespace {
 
 using LiveObject = sector::SectorObject;
@@ -474,4 +474,4 @@ bool restoreSectorWorld(sector::SectorWorld& world, SectorState& image) {
     world.combat.player = world.find(image.player.id);
     return world.takes.restoreState(image.takes);
 }
-} // namespace x3fl::save
+} // namespace x3::save

@@ -6,7 +6,7 @@
 #include <numbers>
 #include <stdexcept>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 namespace {
 constexpr double kTau = std::numbers::pi * 2.0;
 constexpr float kTauFloat = std::numbers::pi_v<float> * 2.0f;
@@ -587,4 +587,4 @@ CurveSample hermite(Vec3 p, Vec3 q, Vec3 v, Vec3 w, Word t) {
                 scale(v, wrap(3LL * tt - 4LL * t + kFixedOne)) + scale(w, wrap(3LL * tt - 2LL * t))};
 }
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

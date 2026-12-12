@@ -15,9 +15,9 @@ build.ninja
 /compile_commands.json
 
 # Native binaries and debug symbols
-x3fl_game
-x3fl_storyc
-x3fl_story_bench
+x3_game
+x3_storyc
+x3_story_bench
 *.exe
 *.dll
 *.dylib

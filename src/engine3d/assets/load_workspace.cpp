@@ -2,7 +2,7 @@
 
 #include "client/exit.hpp"
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 // B3DB_Shutdown. Linux 0x08067f80 | Windows 0x0048ae70
 LoadRegion::~LoadRegion() {
@@ -88,4 +88,4 @@ void CutLoadWorkspace::finish(MotionPath& path) {
     color.finalize(path.color);
     focus.finalize(path.focus);
 }
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

@@ -5,7 +5,7 @@
 #include <limits>
 #include <numbers>
 
-namespace x3fl::presentation {
+namespace x3::presentation {
 namespace {
 using namespace engine3d;
 using Coord = sector::SectorCoord;
@@ -312,4 +312,4 @@ void GalaxyMap::clear() {
     }
     initialized_ = false;
 }
-} // namespace x3fl::presentation
+} // namespace x3::presentation

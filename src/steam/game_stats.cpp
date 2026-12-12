@@ -9,7 +9,7 @@
 #include <cstdio>
 #include <cstring>
 
-namespace x3fl::steam {
+namespace x3::steam {
 namespace {
 
 // The SDK's CCallbackBase has three virtual slots followed by its registration byte and callback ID.
@@ -491,4 +491,4 @@ void GameStats::SteamStats_ResetAllStats(bool achievements) {
     impl_->reset(achievements);
 }
 
-} // namespace x3fl::steam
+} // namespace x3::steam

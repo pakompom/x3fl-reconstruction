@@ -15,7 +15,7 @@
 #include <windows.h>
 #endif
 
-namespace x3fl::client {
+namespace x3::client {
 
 namespace RenderFlag2 = system::RenderFlag2;
 
@@ -188,4 +188,4 @@ std::string writeBenchmarkResults(const Benchmark& benchmark, const system::Syst
     message << " fps.";
     return message.str();
 }
-} // namespace x3fl::client
+} // namespace x3::client

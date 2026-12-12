@@ -12,11 +12,11 @@
 #include <optional>
 #include <variant>
 
-namespace x3fl::save {
+namespace x3::save {
 struct StoryState;
 }
 
-namespace x3fl::story {
+namespace x3::story {
 
 struct ObjectIdentity {
     HeapView<ObjectIdentity> self;
@@ -768,4 +768,4 @@ private:
     std::list<TaskHandle> suspended_;
 };
 
-} // namespace x3fl::story
+} // namespace x3::story

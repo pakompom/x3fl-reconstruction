@@ -9,7 +9,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace x3fl::story::aot {
+namespace x3::story::aot {
 
 // Relative PCs let different Story locations share a function. The emitter
 // marks relocatable literals as @value@. Only differing values need storage.
@@ -51,4 +51,4 @@ private:
     std::vector<std::string> references;
 };
 
-} // namespace x3fl::story::aot
+} // namespace x3::story::aot

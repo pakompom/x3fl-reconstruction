@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 namespace {
 
 constexpr types::NameValue kKinds[] = {
@@ -450,4 +450,4 @@ bool TextureAnimations::update(InstanceTexture& animation, Word clock) const {
     return false;
 }
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

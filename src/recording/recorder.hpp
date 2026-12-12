@@ -5,19 +5,19 @@
 #include <filesystem>
 #include <initializer_list>
 
-namespace x3fl {
+namespace x3 {
 class GameData;
 }
 
-namespace x3fl::effects {
+namespace x3::effects {
 class Particles;
 }
 
-namespace x3fl::video {
+namespace x3::video {
 class TextureCanvas;
 }
 
-namespace x3fl::recording {
+namespace x3::recording {
 
 class Recorder {
 public:
@@ -47,4 +47,4 @@ private:
     std::unique_ptr<State> state_;
 };
 
-} // namespace x3fl::recording
+} // namespace x3::recording

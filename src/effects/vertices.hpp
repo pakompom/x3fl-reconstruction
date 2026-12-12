@@ -4,11 +4,11 @@
 
 #include <optional>
 
-namespace x3fl {
+namespace x3 {
 class GameData;
 }
 
-namespace x3fl::effects {
+namespace x3::effects {
 
 struct VertexFilter {
     std::uint32_t flags{};
@@ -33,4 +33,4 @@ int B3D_FindDistanceToNearestBodyVertex(GameData&, engine3d::SceneInstance&, Ver
 std::vector<InstanceVertex> verticesInRange(GameData&, engine3d::SceneInstance&, VertexFilter,
                                             engine3d::Vec3 origin, int minimum, int maximum,
                                             std::size_t limit);
-} // namespace x3fl::effects
+} // namespace x3::effects

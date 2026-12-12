@@ -12,7 +12,7 @@
 #include <cmath>
 #include <set>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 namespace RenderFlag = system::RenderFlag;
 namespace RenderFlag2 = system::RenderFlag2;
@@ -854,4 +854,4 @@ void renderScenes(SceneGraph& graph, BodyStore& bodies, SceneRenderDevice& devic
         options.replayFrame();
     }
 }
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

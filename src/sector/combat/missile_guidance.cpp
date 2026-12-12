@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using types::Missile;
 using namespace engine3d;
 
@@ -250,4 +250,4 @@ void SectorWorld::updateMissileCourse(SectorObject& missile, SectorObject& space
         space.flight.rotationRemaining.y = sub(scaledRandom(117964), 58982);
     }
 }
-} // namespace x3fl::sector
+} // namespace x3::sector

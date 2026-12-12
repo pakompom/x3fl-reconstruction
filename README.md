@@ -1,6 +1,6 @@
 # X3 Engine Reconstruction
 
-One C++20 engine runs X3: Terran Conflict, Albion Prelude and Farnham's Legacy on macOS, Linux and Windows. The executable keeps the name `x3fl_game`. It loads each game's Story programs, missions, scripts and assets from your own installation.
+One C++20 engine runs X3: Terran Conflict, Albion Prelude and Farnham's Legacy on macOS, Linux and Windows. It loads each game's Story programs, missions, scripts and assets from your own installation.
 
 It supports CAT/DAT mods and loose file overrides. Terran Conflict and Albion Prelude support is experimental. See [Saves](#saves) before importing a campaign.
 
@@ -73,8 +73,8 @@ cmake --build build --config Release --parallel
 To check native command bindings and compare compiled and interpreted Story execution for all installed games, run the following from the repository root on macOS or Linux.
 
 ```sh
-cmake --build build --target x3fl_story_bench --config Release --parallel
-./build/x3fl_story_bench "/path/to/X3 Terran Conflict" --check
+cmake --build build --target x3_story_bench --config Release --parallel
+./build/x3_story_bench "/path/to/X3 Terran Conflict" --check
 ```
 
 </details>
@@ -92,10 +92,10 @@ Use the installation root containing `01.cat` and `01.dat` as the working direct
 On **macOS and Linux**, use `-w` to point to the installation root. For example, launch Albion Prelude from the repository root with this command.
 
 ```sh
-./build/x3fl_game -w "/path/to/X3 Terran Conflict" -game ap -window -skipintro
+./build/x3_game -w "/path/to/X3 Terran Conflict" -game ap -window -skipintro
 ```
 
-On **Windows**, start Steam and run `x3fl_game.exe` (in `build\Release` for Visual Studio). You'll need `steam_api64.dll` (x64) or `steam_api.dll` (x86), plus `SDL3.dll` for dynamic SDL builds.
+On **Windows**, start Steam and run `x3_game.exe` (in `build\Release` for Visual Studio). You'll need `steam_api64.dll` (x64) or `steam_api.dll` (x86), plus `SDL3.dll` for dynamic SDL builds.
 
 If Steam launches the original game, see [Valve's setup instructions](https://partner.steamgames.com/doc/sdk/api#SteamAPI_RestartAppIfNecessary) and use the selected game's app ID.
 

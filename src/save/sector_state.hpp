@@ -8,7 +8,7 @@
 #include <cstdint>
 #include <variant>
 
-namespace x3fl::save {
+namespace x3::save {
 
 using ObjectType = types::MainType;
 
@@ -308,4 +308,4 @@ public:
 bool writeSectors(Writer&, SectorState&, SectorSaveHost&);
 bool readSectors(Reader&, SectorState&, SceneState&, SectorSaveHost&);
 
-} // namespace x3fl::save
+} // namespace x3::save

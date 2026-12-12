@@ -2,7 +2,7 @@
 #include "engine3d/assets/body_store.hpp"
 #include "engine3d/scene/scene_jobs.hpp"
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 struct ShadowVolume {
     Vec3 lightDirection{};
@@ -38,4 +38,4 @@ bool createInstanceShadow(std::optional<ShadowVolume>& cache, BodyStore& bodies,
 bool createInstanceShadow2(std::optional<ShadowMesh>& cache, BodyStore& bodies, const SceneInstance& instance,
                            const SceneInstance& light, Word& rebuilt);
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

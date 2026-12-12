@@ -12,11 +12,11 @@
 #include <list>
 #include <memory>
 
-namespace x3fl::movie {
+namespace x3::movie {
 class MovieSystem;
 }
 
-namespace x3fl::audio {
+namespace x3::audio {
 
 struct SoundSettings : MixerVolumes {
     SoundSettings(std::uint32_t flags = 0, int master = 0, int effects = 0, int music = 0, int voice = 0,
@@ -208,4 +208,4 @@ private:
     bool hasModule(int id) const;
 };
 
-} // namespace x3fl::audio
+} // namespace x3::audio

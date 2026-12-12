@@ -4,8 +4,8 @@
 
 #include <filesystem>
 
-namespace x3fl::story::aot {
+namespace x3::story::aot {
 
 std::vector<Program> loadPrograms(const std::filesystem::path& root, const LoadHooks& hooks = {});
 
-} // namespace x3fl::story::aot
+} // namespace x3::story::aot

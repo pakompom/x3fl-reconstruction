@@ -4,7 +4,7 @@
 #include <set>
 #include <sstream>
 
-namespace x3fl::story::aot {
+namespace x3::story::aot {
 namespace {
 using enum Opcode;
 using std::string;
@@ -276,4 +276,4 @@ std::string scalarMethod(std::span<const Instruction> code, unsigned arity, cons
     return ScalarGraph(code.subspan(1), code.front().pc)
         .method(arity, std::uint16_t(code.front().slot), name, direct);
 }
-} // namespace x3fl::story::aot
+} // namespace x3::story::aot

@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace x3fl::client {
+namespace x3::client {
 
 namespace InputFlag = system::InputFlag;
 
@@ -553,4 +553,4 @@ void PlayerInput::flight(Game& game, presentation::Cockpit* cockpit, sector::Sec
     }
     frame.apply();
 }
-} // namespace x3fl::client
+} // namespace x3::client

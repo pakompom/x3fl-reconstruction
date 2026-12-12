@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace x3fl::types {
+namespace x3::types {
 
 namespace {
 template <class T> const T* payload(const ObjectDatabase& database, TypeId id) {
@@ -238,4 +238,4 @@ Word specialBodyFlags(const ObjectDatabase& database, Word body) {
     }
     return 0;
 }
-} // namespace x3fl::types
+} // namespace x3::types

@@ -11,7 +11,7 @@
 #include <variant>
 #include <vector>
 
-namespace x3fl::sector {
+namespace x3::sector {
 
 struct SectorCoord {
     int x;
@@ -99,4 +99,4 @@ private:
     void writeGateSlot(SectorCoord sector, int slot, const Gate& gate);
 };
 
-} // namespace x3fl::sector
+} // namespace x3::sector

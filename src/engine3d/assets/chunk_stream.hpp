@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <optional>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 // EGOFile's token/seek operations work on the same source bytes as its numeric readers.
 class ChunkStream {
     using Bytes = std::span<const std::uint8_t>;
@@ -48,4 +48,4 @@ public:
     }
 };
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

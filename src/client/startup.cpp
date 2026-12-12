@@ -8,7 +8,7 @@
 #include <fstream>
 #include <stdexcept>
 
-namespace x3fl::client {
+namespace x3::client {
 
 namespace RenderFlag = system::RenderFlag;
 namespace VideoFlag = system::VideoFlag;
@@ -234,4 +234,4 @@ LocationRequest CL_InitialLocation(const LaunchOptions& o, std::uint32_t flags) 
     return {Location::Intro, 102, 8300};
 }
 
-} // namespace x3fl::client
+} // namespace x3::client

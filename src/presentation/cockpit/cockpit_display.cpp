@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace x3fl::presentation {
+namespace x3::presentation {
 
 // IC_HideTooltip. Linux 0x0814fdc0 | Windows 0x0042ffa0
 void Cockpits::Impl::hideTip(Cockpit& cockpit) {
@@ -369,4 +369,4 @@ void Cockpits::Impl::updateDistanceLines(Cockpit& cockpit) {
         }
     }
 }
-} // namespace x3fl::presentation
+} // namespace x3::presentation

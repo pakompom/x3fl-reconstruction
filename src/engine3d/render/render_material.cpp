@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 namespace RenderFlag = system::RenderFlag;
 namespace RenderFlag2 = system::RenderFlag2;
@@ -850,4 +850,4 @@ video::BitmapRef loadMaterialTexture(video::TextureLoader& loader, const RenderD
                                                      : depth <= 24 ? 0x80200u
                                                                    : 0x82000u));
 }
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

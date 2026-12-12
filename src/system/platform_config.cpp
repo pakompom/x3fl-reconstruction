@@ -20,7 +20,7 @@
 #include <yaml.h>
 #endif
 
-namespace x3fl::system {
+namespace x3::system {
 #ifdef _WIN32
 namespace {
 struct SettingsKey {
@@ -568,4 +568,4 @@ bool SystemState::S_SaveRegistrySettings(const std::filesystem::path& dir) {
     return true;
 }
 #endif
-} // namespace x3fl::system
+} // namespace x3::system

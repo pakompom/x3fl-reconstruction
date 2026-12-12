@@ -9,7 +9,7 @@
 #include <cstdio>
 #include <fstream>
 
-namespace x3fl::story {
+namespace x3::story {
 namespace {
 
 using Int = std::int32_t;
@@ -506,4 +506,4 @@ std::optional<NativeResult> Diagnostics::dispatch(Runtime& vm, const vfs::AssetS
     return nativeReturn(std::move(result));
 }
 
-} // namespace x3fl::story
+} // namespace x3::story

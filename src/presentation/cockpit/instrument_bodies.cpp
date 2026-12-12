@@ -5,7 +5,7 @@
 
 #include <algorithm>
 
-namespace x3fl::presentation {
+namespace x3::presentation {
 namespace {
 
 constexpr Word kPanelOpenCut = 800;
@@ -521,4 +521,4 @@ std::pair<Word, Word> statusBarAtlasCoordinates(Word current, Word maximum, Word
         return {x, row};
     }
 }
-} // namespace x3fl::presentation
+} // namespace x3::presentation

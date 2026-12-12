@@ -6,7 +6,7 @@
 
 #include <algorithm>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 namespace {
 constexpr types::NameValue kAtlasNames[]{{"ICONTYPE_GUI", 0},
                                          {"ICONTYPE_QMEXTRA", 1},
@@ -124,4 +124,4 @@ void SceneGraph::setAtlasRect(SceneInstance& node, Word id, Word x, Word y, Word
 void SceneGraph::setIconSubrect(SceneInstance& node, Word atlas, Word icon, Word x, Word y, Word u, Word v) {
     applyIcon(*this, node, bodies_.rendering(), atlas, icon, x, y, u, v, true);
 }
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

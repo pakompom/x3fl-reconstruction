@@ -6,15 +6,15 @@
 #include <string_view>
 #include <utility>
 
-namespace x3fl::system {
+namespace x3::system {
 struct SystemState;
 }
 
-namespace x3fl::video {
+namespace x3::video {
 class Display;
 }
 
-namespace x3fl::client {
+namespace x3::client {
 struct Benchmark;
 
 struct LeaveGame {

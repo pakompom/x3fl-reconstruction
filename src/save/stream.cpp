@@ -5,7 +5,7 @@
 #include <cstring>
 #include <utility>
 
-namespace x3fl::save {
+namespace x3::save {
 
 Reader::Reader(Source source) : source_(std::move(source)) {}
 
@@ -143,4 +143,4 @@ void Writer::u32(std::uint32_t value) {
                      static_cast<std::uint8_t>(value >> 8), static_cast<std::uint8_t>(value)});
 }
 
-} // namespace x3fl::save
+} // namespace x3::save

@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <limits>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using namespace engine3d;
 
 namespace {
@@ -326,4 +326,4 @@ void SectorWorld::updateShipCourse(SectorObject& ship, SectorObject& space, int 
         break;
     }
 }
-} // namespace x3fl::sector
+} // namespace x3::sector

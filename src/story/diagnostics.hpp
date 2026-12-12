@@ -3,7 +3,7 @@
 #include "runtime.hpp"
 #include "vfs/asset_store.hpp"
 
-namespace x3fl::story {
+namespace x3::story {
 
 struct EngineMemoryTotals {
     std::uint32_t allocated;
@@ -41,4 +41,4 @@ private:
     void trace(const vfs::AssetStore&, std::uint32_t time, std::uint32_t mask, std::string_view message);
 };
 
-} // namespace x3fl::story
+} // namespace x3::story

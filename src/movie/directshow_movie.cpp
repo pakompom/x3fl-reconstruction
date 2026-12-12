@@ -9,7 +9,7 @@
 #include <dmodshow.h>
 #include <dmoreg.h>
 
-namespace x3fl::movie {
+namespace x3::movie {
 namespace {
 constexpr CLSID kMpegLayer3Decoder{
     0x38be3000, 0xdbf4, 0x11d0, {0x86, 0x0e, 0x00, 0xa0, 0x24, 0xcf, 0xef, 0x6d}};
@@ -497,5 +497,5 @@ OpenStream nativeOpener(const vfs::AssetStore& assets, NativeMovieOptions option
         return movie->open(assets, id) ? std::move(movie) : nullptr;
     };
 }
-} // namespace x3fl::movie
+} // namespace x3::movie
 #endif

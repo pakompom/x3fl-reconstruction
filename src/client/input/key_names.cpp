@@ -1,6 +1,6 @@
 #include "client/game.hpp"
 
-namespace x3fl::client {
+namespace x3::client {
 
 using video::GameKey;
 using video::KeyModifier;
@@ -72,4 +72,4 @@ std::optional<std::string> Game::formatKey(std::uint16_t combination, int upperc
 #endif
     return name;
 }
-} // namespace x3fl::client
+} // namespace x3::client

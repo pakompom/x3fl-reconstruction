@@ -3,7 +3,7 @@
 #include <array>
 #include <cstdint>
 
-namespace x3fl::client {
+namespace x3::client {
 
 // Control matrix assignments in CL_ProcessPlayerInput. The shipped labels start at text page 1903, entry 7000.
 enum AxisAction : int {
@@ -95,4 +95,4 @@ struct CursorSteering {
     static int CL_GetCursorSteeringGain(int unprojectedAxis, int cameraFocus, int damping);
 };
 
-} // namespace x3fl::client
+} // namespace x3::client

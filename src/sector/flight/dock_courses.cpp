@@ -7,7 +7,7 @@
 #include <cmath>
 #include <numbers>
 
-namespace x3fl::sector {
+namespace x3::sector {
 namespace DockPortFlag = types::DockPortFlag;
 using namespace engine3d;
 
@@ -349,4 +349,4 @@ void SectorWorld::updateDockCourse(SectorObject& ship, int frameDeltaMs) {
     }
     dockOwner.flags |= 0x10000000;
 }
-} // namespace x3fl::sector
+} // namespace x3::sector

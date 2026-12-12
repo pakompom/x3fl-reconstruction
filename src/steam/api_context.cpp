@@ -1,6 +1,6 @@
 #include "api_context.hpp"
 
-namespace x3fl::steam {
+namespace x3::steam {
 
 // Steam_InitAPIContext. Linux 0x081a1580 | Windows 0x00511950
 bool SteamAPIContext::initialize(const SteamLibrary& lib) {
@@ -83,4 +83,4 @@ void* SteamAPIContext::get(const SteamLibrary& lib, void* SteamAPIContext::* mem
     return this->*member;
 }
 
-} // namespace x3fl::steam
+} // namespace x3::steam

@@ -5,7 +5,7 @@
 
 #include <algorithm>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 BodyStore::BodyStore(const vfs::AssetStore& assets, ResourceCatalog& catalog, RenderDefinitions& definitions,
                      int language)
@@ -222,4 +222,4 @@ void BodyStore::flushUnused(const SceneJobs& jobs, const std::function<void(Word
     }
 }
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

@@ -8,7 +8,7 @@
 #include <numbers>
 #include <stdexcept>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using namespace engine3d;
 
 namespace {
@@ -609,4 +609,4 @@ void integrateKinematics(const types::ObjectDatabase& database, SectorObject& ob
     flightState.previousSpeed = flightState.speed;
 }
 
-} // namespace x3fl::sector
+} // namespace x3::sector

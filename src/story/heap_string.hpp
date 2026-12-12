@@ -9,7 +9,7 @@
 #include <string>
 #include <utility>
 
-namespace x3fl::story {
+namespace x3::story {
 
 struct HeapEntry {
     explicit HeapEntry(std::function<void()> onRelease) : release(std::move(onRelease)) {}
@@ -75,4 +75,4 @@ private:
 
 using HeapStringRef = HeapRef<HeapString>;
 
-} // namespace x3fl::story
+} // namespace x3::story

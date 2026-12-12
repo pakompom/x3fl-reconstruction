@@ -4,7 +4,7 @@
 #include "text/text_database.hpp"
 #include "vfs/asset_store.hpp"
 
-namespace x3fl::story {
+namespace x3::story {
 
 int gameLanguage(const vfs::AssetStore& assets);
 std::string formatStoryValue(const Program& program, const Value& value, int depth, int limit);
@@ -50,4 +50,4 @@ private:
     TaskHandle init_;
 };
 
-} // namespace x3fl::story
+} // namespace x3::story

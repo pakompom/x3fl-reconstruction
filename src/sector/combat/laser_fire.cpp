@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <limits>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using types::Bullet;
 using namespace engine3d;
 
@@ -488,4 +488,4 @@ int SectorWeapons::fireLasers(SectorObject& ship, SectorObject* target, int turr
     }
     return fired ? 12 : 11;
 }
-} // namespace x3fl::sector
+} // namespace x3::sector

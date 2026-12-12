@@ -8,11 +8,11 @@
 #include <algorithm>
 #include <map>
 
-namespace x3fl::recording {
+namespace x3::recording {
 class Recorder;
 }
 
-namespace x3fl::video {
+namespace x3::video {
 
 class TextureCanvas final : public presentation::HudTextures {
 public:
@@ -116,4 +116,4 @@ private:
     ImageLevel* writable(Word id);
 };
 
-} // namespace x3fl::video
+} // namespace x3::video

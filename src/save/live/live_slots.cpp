@@ -8,7 +8,7 @@
 #include "presentation/cockpit/cockpits.hpp"
 #include "system/timers.hpp"
 
-namespace x3fl::save {
+namespace x3::save {
 namespace {
 struct SavedSubsystems {
     StoryState story;
@@ -320,4 +320,4 @@ bool LiveSlots::load(const std::filesystem::path& dir, int slot) {
     return true;
 }
 
-} // namespace x3fl::save
+} // namespace x3::save

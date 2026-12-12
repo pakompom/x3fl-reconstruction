@@ -2,7 +2,7 @@
 #include "scene_graph.hpp"
 #include "texture_animations.hpp"
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 // S3D_PrepareBodyMaterialTextures. Linux 0x081711c0 | Windows 0x004dd920
 void SceneGraph::prepareBodyMaterialTextures(const ModelBody& body) {
@@ -113,4 +113,4 @@ void SceneGraph::prepareBodyMaterialTextures(const ModelBody& body) {
     }
 }
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

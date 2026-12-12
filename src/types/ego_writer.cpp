@@ -4,7 +4,7 @@
 #include <charconv>
 #include <cmath>
 
-namespace x3fl::types {
+namespace x3::types {
 
 // EGOFile_InitFromPath, write branch. Linux 0x080dcb90 | Windows 0x005071f0
 EgoWriter::EgoWriter(std::ostream& destination, bool binary, bool compact)
@@ -159,4 +159,4 @@ void EgoWriter::dwordFlags(std::uint32_t value, Names names) {
     flags(value, 4, names);
 }
 
-} // namespace x3fl::types
+} // namespace x3::types

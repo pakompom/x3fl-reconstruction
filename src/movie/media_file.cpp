@@ -10,7 +10,7 @@
 #include <windows.h>
 #endif
 
-namespace x3fl::movie {
+namespace x3::movie {
 
 #ifdef _WIN32
 // Win_FindGameDiscRoot. Windows 0x004ec1f0 | Linux reads movies from the installation.
@@ -141,4 +141,4 @@ bool copyLinuxMovieFrame(std::span<const std::uint8_t> source, int width, int he
     }
     return true;
 }
-} // namespace x3fl::movie
+} // namespace x3::movie

@@ -3,11 +3,11 @@
 #include "control_matrix.hpp"
 #include "sector/flight/flight.hpp"
 
-namespace x3fl::presentation {
+namespace x3::presentation {
 struct Cockpit;
 }
 
-namespace x3fl::client {
+namespace x3::client {
 class Game;
 
 class PlayerInput {
@@ -33,4 +33,4 @@ private:
     void flight(Game&, presentation::Cockpit*, sector::SectorObject&, bool processControls);
 };
 
-} // namespace x3fl::client
+} // namespace x3::client

@@ -9,7 +9,7 @@
 #include <list>
 #include <unordered_map>
 
-namespace x3fl::engine3d {
+namespace x3::engine3d {
 
 class SceneBuffers;
 
@@ -72,4 +72,4 @@ private:
     ModelBody* install(ModelBody&& body);
 };
 
-} // namespace x3fl::engine3d
+} // namespace x3::engine3d

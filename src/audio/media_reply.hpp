@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <functional>
 
-namespace x3fl::audio {
+namespace x3::audio {
 
 struct ReplyAddress {
     std::int32_t engine{};
@@ -16,4 +16,4 @@ struct ReplyAddress {
 
 using IntegerReply = std::function<void(ReplyAddress, std::int32_t)>;
 
-} // namespace x3fl::audio
+} // namespace x3::audio

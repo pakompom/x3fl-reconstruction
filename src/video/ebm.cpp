@@ -1,6 +1,6 @@
 #include "bitmap.hpp"
 
-namespace x3fl::video {
+namespace x3::video {
 namespace {
 unsigned depthFlag(int depth) {
     if (depth == 32) {
@@ -196,4 +196,4 @@ ImageLevel* Bitmap::lockPixelsForUpload() {
     image = std::move(locked);
     return &image;
 }
-} // namespace x3fl::video
+} // namespace x3::video

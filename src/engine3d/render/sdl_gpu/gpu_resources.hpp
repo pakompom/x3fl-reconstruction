@@ -5,7 +5,7 @@
 #include <map>
 #include <unordered_map>
 
-namespace x3fl::engine3d::gpu {
+namespace x3::engine3d::gpu {
 
 inline constexpr auto colorFormat = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
 inline constexpr auto depthFormat = SDL_GPU_TEXTUREFORMAT_D32_FLOAT;
@@ -109,4 +109,4 @@ private:
     std::map<PipelineKey, Pipeline> pipelines_;
     std::unordered_map<const ShaderBinary*, Shader> shaders_;
 };
-} // namespace x3fl::engine3d::gpu
+} // namespace x3::engine3d::gpu

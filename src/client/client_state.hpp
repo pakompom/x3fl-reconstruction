@@ -5,7 +5,7 @@
 #include "story/runtime.hpp"
 #include "system/hash_table.hpp"
 
-namespace x3fl::client {
+namespace x3::client {
 
 struct ReplyContext {
     int id{};
@@ -68,4 +68,4 @@ private:
     system::HashTable<ReplyContext*> byObject_;
 };
 
-} // namespace x3fl::client
+} // namespace x3::client

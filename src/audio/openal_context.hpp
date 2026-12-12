@@ -15,7 +15,7 @@
 #include <cstdio>
 #include <memory>
 
-namespace x3fl::audio {
+namespace x3::audio {
 
 inline float millibelsToGain(int millibels) {
     return millibels <= -10000 ? 0.0f : std::pow(10.0f, millibels / 2000.0f);
@@ -69,4 +69,4 @@ private:
     ALCcontext* context_{};
 };
 
-} // namespace x3fl::audio
+} // namespace x3::audio

@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <utility>
 
-namespace x3fl::video {
+namespace x3::video {
 namespace {
 EBMRect clippedToChild(EBMRect area, const EBMRect& child) {
     int left = std::max<int>(area.x, child.x);
@@ -102,4 +102,4 @@ void X_ResizeDisplay(EBMDisplay& display, std::int16_t width, std::int16_t heigh
         X_InvalidateOverlappingDisplays(*display.parent, changed);
     }
 }
-} // namespace x3fl::video
+} // namespace x3::video

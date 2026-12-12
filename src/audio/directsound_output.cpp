@@ -12,7 +12,7 @@
 #include <dsound.h>
 #include <mmsystem.h>
 
-namespace x3fl::audio {
+namespace x3::audio {
 namespace {
 
 constexpr GUID kEaxDeviceClass{0xca503b60, 0xb176, 0x11d4, {0xa0, 0x94, 0xd0, 0xc0, 0xbf, 0x3a, 0x56, 0x0c}};
@@ -426,5 +426,5 @@ public:
 std::unique_ptr<NativeOutput> NativeOutput::allocate(const WindowsAudioOptions& options) {
     return std::make_unique<DirectSoundOutput>(options);
 }
-} // namespace x3fl::audio
+} // namespace x3::audio
 #endif

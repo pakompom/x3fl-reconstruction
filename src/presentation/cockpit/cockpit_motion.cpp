@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace x3fl::presentation {
+namespace x3::presentation {
 using engine3d::add;
 using engine3d::fixedDiv;
 using engine3d::fixedMul;
@@ -213,4 +213,4 @@ engine3d::Basis Cockpits::Impl::cockpitShake(Cockpit& cockpit, const sector::Sec
     engine3d::multiply(shake, motion, result);
     return result;
 }
-} // namespace x3fl::presentation
+} // namespace x3::presentation

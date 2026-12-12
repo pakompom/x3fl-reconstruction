@@ -2,7 +2,7 @@
 
 #include "asset_commands.hpp"
 
-namespace x3fl::story {
+namespace x3::story {
 
 class FileCommands {
 public:
@@ -29,4 +29,4 @@ private:
     system::HashTable<File> handles_;
 };
 
-} // namespace x3fl::story
+} // namespace x3::story

@@ -8,7 +8,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace x3fl::engine3d::gpu {
+namespace x3::engine3d::gpu {
 
 [[noreturn]] void fail(const char* operation) {
     throw std::runtime_error(std::string(operation) + ": " + SDL_GetError());
@@ -425,4 +425,4 @@ SDL_GPUGraphicsPipeline* Pipelines::get(PipelineKey key) {
     }
     return pipeline.get();
 }
-} // namespace x3fl::engine3d::gpu
+} // namespace x3::engine3d::gpu

@@ -9,11 +9,11 @@
 #include <span>
 #include <vector>
 
-namespace x3fl::save {
+namespace x3::save {
 struct CutsceneTake;
 }
 
-namespace x3fl::sector {
+namespace x3::sector {
 
 class SectorWorld;
 struct SectorObject;
@@ -53,4 +53,4 @@ private:
     bool startFromIndex(Take&, int marker, int flags, const engine3d::Vec3*, const engine3d::Basis*);
 };
 
-} // namespace x3fl::sector
+} // namespace x3::sector

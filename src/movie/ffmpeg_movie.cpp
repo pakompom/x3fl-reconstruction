@@ -21,7 +21,7 @@ extern "C" {
 #include <deque>
 #include <thread>
 
-namespace x3fl::movie {
+namespace x3::movie {
 namespace {
 constexpr int kAudioBlockBytes = 131072;
 using Clock = std::chrono::system_clock;
@@ -619,9 +619,9 @@ OpenStream nativeOpener(const vfs::AssetStore& assets, NativeMovieOptions option
         return file && movie->open(*file) ? std::move(movie) : nullptr;
     };
 }
-} // namespace x3fl::movie
+} // namespace x3::movie
 #else
-namespace x3fl::movie {
+namespace x3::movie {
 OpenStream nativeOpener(const vfs::AssetStore&, NativeMovieOptions) {
     return [](int, std::uint32_t) -> std::unique_ptr<MovieStream> { return {}; };
 }

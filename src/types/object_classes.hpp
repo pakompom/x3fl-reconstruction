@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-namespace x3fl::types {
+namespace x3::types {
 
 // Story class IDs from the shipped Object Classes text page (2006).
 enum class ScriptObjectClass : std::int32_t {
@@ -59,4 +59,4 @@ enum class MissileClass : std::int32_t {
     Countermeasure = 15,
 };
 
-} // namespace x3fl::types
+} // namespace x3::types

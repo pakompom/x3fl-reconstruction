@@ -7,7 +7,7 @@
 #include <bit>
 #include <cstdio>
 
-namespace x3fl::client {
+namespace x3::client {
 
 namespace InputFlag = system::InputFlag;
 namespace VideoFlag = system::VideoFlag;
@@ -472,4 +472,4 @@ void Game::CL_EndLocation() {
     time.timeScale = engine3d::kFixedOne;
     video.input.S_PopKeyEvent();
 }
-} // namespace x3fl::client
+} // namespace x3::client

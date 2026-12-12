@@ -5,7 +5,7 @@
 #include <bit>
 #include <cstring>
 
-namespace x3fl::video {
+namespace x3::video {
 namespace {
 
 // FreeTrack_GetClientPath / TrackIR_GetClientDirectory. Windows 0x00500910, 0x00500660
@@ -224,4 +224,4 @@ std::optional<HeadPose> WinHeadTracking::read() {
     return pose;
 }
 
-} // namespace x3fl::video
+} // namespace x3::video

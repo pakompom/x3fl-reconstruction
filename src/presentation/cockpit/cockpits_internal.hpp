@@ -5,7 +5,7 @@
 #include "presentation/hud/icon_types.hpp"
 #include "presentation/hud/targeting.hpp"
 
-namespace x3fl::presentation {
+namespace x3::presentation {
 class Cockpits::Impl final : public GalaxyMapStory {
 public:
     Impl(Cockpits&, client::Game&);
@@ -92,4 +92,4 @@ public:
     void initDust(engine3d::JobScene&);
     void updateDust(engine3d::SceneInstance&, sector::SectorObject&, engine3d::SceneInstance&);
 };
-} // namespace x3fl::presentation
+} // namespace x3::presentation

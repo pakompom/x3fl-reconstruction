@@ -13,12 +13,12 @@ struct IDirect3DDevice9;
 struct IDirect3DBaseTexture9;
 struct IDirect3DSurface9;
 
-namespace x3fl::system {
+namespace x3::system {
 struct SystemState;
 }
 #endif
 
-namespace x3fl::video {
+namespace x3::video {
 
 enum class Format {
     Rgb,
@@ -157,4 +157,4 @@ private:
     int language_;
 };
 
-} // namespace x3fl::video
+} // namespace x3::video

@@ -13,16 +13,16 @@
 #include <string_view>
 #include <vector>
 
-namespace x3fl::vfs {
+namespace x3::vfs {
 class AssetStore;
 }
 
-namespace x3fl::save {
+namespace x3::save {
 class Reader;
 class Writer;
 }
 
-namespace x3fl::text {
+namespace x3::text {
 
 class TextDatabase {
 public:
@@ -88,4 +88,4 @@ private:
     std::map<int, Pages> languages_;
 };
 
-} // namespace x3fl::text
+} // namespace x3::text

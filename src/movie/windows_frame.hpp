@@ -2,7 +2,7 @@
 
 #include "movie_system.hpp"
 
-namespace x3fl::movie {
+namespace x3::movie {
 
 struct DirectDrawFrame {
     int width{};
@@ -17,4 +17,4 @@ struct DirectDrawFrame {
 
 bool copyDirectDrawFrame(const DirectDrawFrame& frame, VideoSurface& target);
 
-} // namespace x3fl::movie
+} // namespace x3::movie

@@ -6,7 +6,7 @@
 
 #include <algorithm>
 
-namespace x3fl::effects {
+namespace x3::effects {
 using namespace engine3d;
 
 namespace {
@@ -373,4 +373,4 @@ bool EffectSystem::update(Effect& e) {
     }
     return brokeUp;
 }
-} // namespace x3fl::effects
+} // namespace x3::effects

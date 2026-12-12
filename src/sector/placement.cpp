@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <cstdlib>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using namespace engine3d;
 
 namespace {
@@ -109,4 +109,4 @@ bool SectorWorld::findSafePosition(SectorObject& object, Vec3 desired) {
     }
     return false;
 }
-} // namespace x3fl::sector
+} // namespace x3::sector

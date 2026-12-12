@@ -9,7 +9,7 @@
 #include <cstring>
 #include <utility>
 
-namespace x3fl::audio {
+namespace x3::audio {
 namespace {
 
 std::uint16_t little16(const std::uint8_t* p) {
@@ -180,4 +180,4 @@ std::uint32_t SoundDefinitions::flags(int id) const {
     return definition ? definition->flags : 0;
 }
 
-} // namespace x3fl::audio
+} // namespace x3::audio

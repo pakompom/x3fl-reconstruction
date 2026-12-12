@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace x3fl::video {
+namespace x3::video {
 
 // Linux 0x08088980, 0x08088f10 | Windows 0x004a8040, 0x004a8490
 void TextureCanvas::B3D_TexBltBlock(int src, int dst, int sx, int sy, int dx, int dy, int w, int h, int key,
@@ -182,4 +182,4 @@ void TextureCanvas::B3D_TexRectStretch(int src, int dst, std::int16_t sx, std::i
     TC_GetTextureEBM(dst, false);
 #endif
 }
-} // namespace x3fl::video
+} // namespace x3::video

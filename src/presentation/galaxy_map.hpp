@@ -6,7 +6,7 @@
 
 #include <variant>
 
-namespace x3fl::presentation {
+namespace x3::presentation {
 
 struct GalaxyMapCamera {
     engine3d::Vec3 position{};
@@ -67,4 +67,4 @@ private:
     void populate(SceneRef, const engine3d::Cut&, Word sectorBody);
 };
 
-} // namespace x3fl::presentation
+} // namespace x3::presentation

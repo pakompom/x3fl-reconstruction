@@ -3,7 +3,7 @@
 #include "game/profile.hpp"
 #include "vfs/asset_store.hpp"
 
-namespace x3fl::story::aot {
+namespace x3::story::aot {
 
 std::vector<Program> loadPrograms(const std::filesystem::path& root, const LoadHooks& hooks) {
     vfs::AssetStore assets(root);
@@ -20,4 +20,4 @@ std::vector<Program> loadPrograms(const std::filesystem::path& root, const LoadH
     return programs;
 }
 
-} // namespace x3fl::story::aot
+} // namespace x3::story::aot

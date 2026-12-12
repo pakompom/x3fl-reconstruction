@@ -8,7 +8,7 @@
 
 #include <algorithm>
 
-namespace x3fl::sector {
+namespace x3::sector {
 using namespace engine3d;
 
 // Linux 0x080e7e00 | Windows 0x0043ddd0
@@ -597,4 +597,4 @@ void SectorWorld::createBulletLight(SectorObject& object) {
     instance->lightRange = 1000000;
     instance->lensflareType = 8;
 }
-} // namespace x3fl::sector
+} // namespace x3::sector

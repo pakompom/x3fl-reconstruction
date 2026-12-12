@@ -9,7 +9,7 @@
 #include <limits>
 #include <stdexcept>
 
-namespace x3fl::types {
+namespace x3::types {
 // Shared path construction in SA_ReadTypesFile and SA_SetBgTypeData. Linux 0x080e9780, 0x08124060
 // Windows 0x0043e710, 0x0046a640.
 void resolveBackgroundBodies(Background& b, int stars, int nebulae, int outside,
@@ -580,4 +580,4 @@ Word ObjectDatabase::wareCount(Word list, MainType type, std::int16_t sub) const
     return static_cast<Word>(std::ranges::count(wareLists[list], code));
 }
 
-} // namespace x3fl::types
+} // namespace x3::types

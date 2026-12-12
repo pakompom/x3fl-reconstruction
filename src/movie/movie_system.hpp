@@ -11,7 +11,7 @@
 #include <memory>
 #include <optional>
 
-namespace x3fl::movie {
+namespace x3::movie {
 
 enum class UpdateResult { Failed, Running, Finished };
 
@@ -105,4 +105,4 @@ private:
     void close(Movies::iterator movie);
 };
 
-} // namespace x3fl::movie
+} // namespace x3::movie

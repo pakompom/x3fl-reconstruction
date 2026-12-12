@@ -7,7 +7,7 @@
 #include <type_traits>
 #include <unordered_set>
 
-namespace x3fl::story {
+namespace x3::story {
 namespace {
 constexpr std::uint32_t kSupportedObjectVersion = 801;
 constexpr std::size_t kObjectHeaderBytes = 12;
@@ -402,4 +402,4 @@ void decodeStringPool(std::span<std::uint8_t> bytes) {
     }
 }
 
-} // namespace x3fl::story
+} // namespace x3::story

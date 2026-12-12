@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../types/object_types.hpp"
-#include "../vfs/asset_store.hpp"
+#include "types/object_types.hpp"
+#include "vfs/asset_store.hpp"
 
 namespace x3fl::presentation {
 using Word = std::int32_t;

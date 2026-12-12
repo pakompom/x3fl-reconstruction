@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../engine3d/scene_graph.hpp"
+#include "engine3d/scene_graph.hpp"
 #include "platform.hpp"
 
 namespace x3fl::audio {

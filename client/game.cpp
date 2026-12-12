@@ -1,11 +1,11 @@
 #include "game.hpp"
 
-#include "../game/profile.hpp"
-#include "../story/job_commands.hpp"
-#include "../story/native_commands.hpp"
-#include "../story/signatures.hpp"
-#include "../system/native_memory.hpp"
-#include "../types/native_commands.hpp"
+#include "game/profile.hpp"
+#include "story/job_commands.hpp"
+#include "story/native_commands.hpp"
+#include "story/signatures.hpp"
+#include "system/native_memory.hpp"
+#include "types/native_commands.hpp"
 
 namespace x3fl::client {
 

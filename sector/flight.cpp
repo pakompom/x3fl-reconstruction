@@ -1,7 +1,7 @@
 #include "flight.hpp"
 
-#include "../engine3d/scene_jobs.hpp"
-#include "../system/settings_flags.hpp"
+#include "engine3d/scene_jobs.hpp"
+#include "system/settings_flags.hpp"
 
 #include <algorithm>
 #include <cmath>

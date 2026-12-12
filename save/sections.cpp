@@ -1,8 +1,8 @@
 #include "sections.hpp"
 
-#include "../game/profile.hpp"
-#include "../movie/movie_flags.hpp"
-#include "../sector/galaxy.hpp"
+#include "game/profile.hpp"
+#include "movie/movie_flags.hpp"
+#include "sector/galaxy.hpp"
 
 namespace x3fl::save {
 

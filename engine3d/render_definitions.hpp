@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../types/ego_reader.hpp"
 #include "resource_catalog.hpp"
+#include "types/ego_reader.hpp"
 
 #include <optional>
 

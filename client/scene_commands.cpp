@@ -1,8 +1,8 @@
-#include "../effects/vertices.hpp"
-#include "../engine3d/projection.hpp"
-#include "../engine3d/scene_jobs.hpp"
-#include "../story/native_commands.hpp"
+#include "effects/vertices.hpp"
+#include "engine3d/projection.hpp"
+#include "engine3d/scene_jobs.hpp"
 #include "game.hpp"
+#include "story/native_commands.hpp"
 
 #include <algorithm>
 #include <cmath>

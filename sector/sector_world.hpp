@@ -1,8 +1,8 @@
 #pragma once
 
-#include "../system/hash_table.hpp"
 #include "cutscene_takes.hpp"
 #include "native_commands.hpp"
+#include "system/hash_table.hpp"
 
 #include <memory>
 

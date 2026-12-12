@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../system/native_memory.hpp"
 #include "heap_ref.hpp"
+#include "system/native_memory.hpp"
 
 #include <cstdint>
 #include <functional>

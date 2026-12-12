@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../engine3d/fixed_math.hpp"
+#include "engine3d/fixed_math.hpp"
 #include "sector_state.hpp"
 
 #include <concepts>

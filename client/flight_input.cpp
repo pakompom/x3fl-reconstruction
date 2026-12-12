@@ -1,6 +1,6 @@
-#include "../engine3d/projection.hpp"
-#include "../game/profile.hpp"
+#include "engine3d/projection.hpp"
 #include "game.hpp"
+#include "game/profile.hpp"
 #include "player_input.hpp"
 
 #include <algorithm>

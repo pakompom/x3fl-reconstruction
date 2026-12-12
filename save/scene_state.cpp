@@ -1,10 +1,10 @@
 #include "scene_state.hpp"
 
-#include "../audio/sound_flags.hpp"
-#include "../engine3d/scene_flags.hpp"
-#include "../engine3d/texture_animations.hpp"
-#include "../game/profile.hpp"
-#include "../system/hash_table.hpp"
+#include "audio/sound_flags.hpp"
+#include "engine3d/scene_flags.hpp"
+#include "engine3d/texture_animations.hpp"
+#include "game/profile.hpp"
+#include "system/hash_table.hpp"
 
 #include <algorithm>
 #include <limits>

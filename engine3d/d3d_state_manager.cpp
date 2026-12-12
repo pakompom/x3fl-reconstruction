@@ -1,6 +1,6 @@
 #include "d3d_state_manager.hpp"
 
-#include "../system/native_memory.hpp"
+#include "system/native_memory.hpp"
 
 #include <algorithm>
 #include <array>

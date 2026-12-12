@@ -1,8 +1,8 @@
 #include "native_commands.hpp"
 
-#include "../game/profile.hpp"
 #include "dock_flags.hpp"
 #include "ego_writer.hpp"
+#include "game/profile.hpp"
 #include "type_queries.hpp"
 
 #include <algorithm>

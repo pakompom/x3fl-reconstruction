@@ -1,6 +1,6 @@
 #include "galaxy.hpp"
 
-#include "../game/profile.hpp"
+#include "game/profile.hpp"
 
 #include <algorithm>
 #include <bit>

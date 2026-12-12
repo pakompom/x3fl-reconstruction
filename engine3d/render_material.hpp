@@ -1,8 +1,8 @@
 #pragma once
 
-#include "../video/bitmap.hpp"
 #include "renderer.hpp"
 #include "shaders.hpp"
+#include "video/bitmap.hpp"
 
 namespace x3fl::engine3d {
 

@@ -1,8 +1,8 @@
-#include "../game/data.hpp"
-#include "../story/native_commands.hpp"
-#include "../types/type_queries.hpp"
 #include "command_args.hpp"
+#include "game/data.hpp"
 #include "sector_world.hpp"
+#include "story/native_commands.hpp"
+#include "types/type_queries.hpp"
 
 #include <algorithm>
 

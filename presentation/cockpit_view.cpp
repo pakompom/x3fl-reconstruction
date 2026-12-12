@@ -1,8 +1,8 @@
-#include "../audio/sound_flags.hpp"
-#include "../engine3d/projection.hpp"
-#include "../engine3d/scene_flags.hpp"
-#include "../sector/flight.hpp"
+#include "audio/sound_flags.hpp"
 #include "cockpits_internal.hpp"
+#include "engine3d/projection.hpp"
+#include "engine3d/scene_flags.hpp"
+#include "sector/flight.hpp"
 
 #include <algorithm>
 #include <cmath>

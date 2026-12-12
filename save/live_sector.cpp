@@ -1,6 +1,6 @@
 #include "live_sector.hpp"
 
-#include "../game/data.hpp"
+#include "game/data.hpp"
 #include "live_fields.hpp"
 
 #include <algorithm>

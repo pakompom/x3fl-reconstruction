@@ -1,8 +1,8 @@
 #include "collection_commands.hpp"
 
-#include "../system/native_sort.hpp"
 #include "native_commands.hpp"
 #include "string_commands.hpp"
+#include "system/native_sort.hpp"
 
 #include <algorithm>
 #include <bit>

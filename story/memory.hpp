@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../system/native_memory.hpp"
+#include "system/native_memory.hpp"
 
 #include <algorithm>
 #include <array>

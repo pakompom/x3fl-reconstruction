@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../execution.hpp"
+#include "story/execution.hpp"
 
 #include <deque>
 #include <sstream>

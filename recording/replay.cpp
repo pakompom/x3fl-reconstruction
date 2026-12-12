@@ -1,5 +1,5 @@
-#include "../engine3d/scene_flags.hpp"
 #include "delta.hpp"
+#include "engine3d/scene_flags.hpp"
 
 #include <cmath>
 

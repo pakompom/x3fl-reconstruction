@@ -1,8 +1,8 @@
 #pragma once
 
-#include "../engine3d/table_scenes.hpp"
-#include "../sector/galaxy.hpp"
+#include "engine3d/table_scenes.hpp"
 #include "instrument_bodies.hpp"
+#include "sector/galaxy.hpp"
 
 #include <variant>
 

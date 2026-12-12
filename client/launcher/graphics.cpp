@@ -1,6 +1,6 @@
-#include "../../video/win_video_mode.hpp"
 #include "dialogs.hpp"
 #include "resources.h"
+#include "video/win_video_mode.hpp"
 
 #include <cstdio>
 

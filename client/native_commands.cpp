@@ -1,8 +1,8 @@
-#include "../story/native_commands.hpp"
+#include "story/native_commands.hpp"
 
-#include "../save/game_save.hpp"
 #include "galaxy_import.hpp"
 #include "game.hpp"
+#include "save/game_save.hpp"
 
 namespace x3fl::client {
 

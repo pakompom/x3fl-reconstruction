@@ -1,8 +1,8 @@
 #include "gpu_renderer.hpp"
 
-#include "../video/display.hpp"
 #include "gpu_resources.hpp"
 #include "scene_buffers.hpp"
+#include "video/display.hpp"
 
 #include <SDL3/SDL_surface.h>
 #include <algorithm>

@@ -1,6 +1,6 @@
 #include "win_head_tracking.hpp"
 
-#include "../engine3d/fixed_math.hpp"
+#include "engine3d/fixed_math.hpp"
 
 #include <bit>
 #include <cstring>

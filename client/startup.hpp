@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../system/settings.hpp"
+#include "system/settings.hpp"
 
 #include <functional>
 #include <span>

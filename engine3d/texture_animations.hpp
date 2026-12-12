@@ -1,8 +1,8 @@
 #pragma once
 
-#include "../types/object_types.hpp"
 #include "render_definitions.hpp"
 #include "scene_jobs.hpp"
+#include "types/object_types.hpp"
 
 namespace x3fl::engine3d {
 

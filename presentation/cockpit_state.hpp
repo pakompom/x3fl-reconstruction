@@ -1,9 +1,9 @@
 #pragma once
 
-#include "../game/profile.hpp"
-#include "../save/sector_state.hpp"
-#include "../system/game_string.hpp"
-#include "../system/hash_table.hpp"
+#include "game/profile.hpp"
+#include "save/sector_state.hpp"
+#include "system/game_string.hpp"
+#include "system/hash_table.hpp"
 
 #include <optional>
 #include <span>

@@ -1,8 +1,8 @@
 #include "resource_catalog.hpp"
 
-#include "../save/stream.hpp"
-#include "../system/ascii.hpp"
-#include "../types/ego_reader.hpp"
+#include "save/stream.hpp"
+#include "system/ascii.hpp"
+#include "types/ego_reader.hpp"
 
 #include <algorithm>
 #include <cstdio>

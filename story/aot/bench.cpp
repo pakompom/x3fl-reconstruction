@@ -1,10 +1,10 @@
-#include "../../game/profile.hpp"
-#include "../../vfs/asset_store.hpp"
-#include "../collection_commands.hpp"
-#include "../math_commands.hpp"
-#include "../native_commands.hpp"
-#include "../string_commands.hpp"
+#include "game/profile.hpp"
 #include "input.hpp"
+#include "story/collection_commands.hpp"
+#include "story/math_commands.hpp"
+#include "story/native_commands.hpp"
+#include "story/string_commands.hpp"
+#include "vfs/asset_store.hpp"
 
 #include <algorithm>
 #include <chrono>

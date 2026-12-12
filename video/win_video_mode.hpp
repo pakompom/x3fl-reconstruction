@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../system/settings.hpp"
-#include "../vfs/asset_store.hpp"
+#include "system/settings.hpp"
+#include "vfs/asset_store.hpp"
 
 #include <d3d9.h>
 #include <memory>

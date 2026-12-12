@@ -1,8 +1,8 @@
 #pragma once
 
-#include "../audio/media_reply.hpp"
-#include "../save/sections.hpp"
+#include "audio/media_reply.hpp"
 #include "movie_flags.hpp"
+#include "save/sections.hpp"
 #include "voices.hpp"
 
 #include <functional>

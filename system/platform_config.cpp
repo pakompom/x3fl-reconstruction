@@ -1,4 +1,4 @@
-#include "../game/profile.hpp"
+#include "game/profile.hpp"
 #include "settings.hpp"
 
 #include <algorithm>
@@ -11,7 +11,7 @@
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #ifdef X3FL_D3D9
-#include "../video/win_video_mode.hpp"
+#include "video/win_video_mode.hpp"
 #endif
 
 #include <windows.h>

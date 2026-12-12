@@ -1,10 +1,10 @@
-#include "../client/input.hpp"
-#include "../engine3d/projection.hpp"
-#include "../engine3d/scene_flags.hpp"
-#include "../sector/object_subtypes.hpp"
-#include "../types/dock_flags.hpp"
-#include "../types/icon_ids.hpp"
+#include "client/input.hpp"
 #include "cockpits_internal.hpp"
+#include "engine3d/projection.hpp"
+#include "engine3d/scene_flags.hpp"
+#include "sector/object_subtypes.hpp"
+#include "types/dock_flags.hpp"
+#include "types/icon_ids.hpp"
 
 #include <algorithm>
 #include <cmath>

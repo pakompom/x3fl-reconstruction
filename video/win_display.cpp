@@ -1,9 +1,9 @@
-#include "../game/profile.hpp"
 #include "display.hpp"
+#include "game/profile.hpp"
 
 #define WIN32_LEAN_AND_MEAN
 #define DIRECTINPUT_VERSION 0x0800
-#include "../engine3d/fixed_math.hpp"
+#include "engine3d/fixed_math.hpp"
 #include "raster.hpp"
 #include "win_head_tracking.hpp"
 #include "win_joystick.hpp"

@@ -1,9 +1,9 @@
-#include "../audio/sound_flags.hpp"
+#include "audio/sound_flags.hpp"
 #include "native_movie.hpp"
 
 #ifndef _WIN32
 #ifdef X3FL_HAVE_MOVIE_CODECS
-#include "../audio/openal_context.hpp"
+#include "audio/openal_context.hpp"
 
 extern "C" {
 #include <libavcodec/avcodec.h>

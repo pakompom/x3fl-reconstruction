@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../system/record_allocator.hpp"
 #include "model.hpp"
+#include "system/record_allocator.hpp"
 
 #include <span>
 

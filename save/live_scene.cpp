@@ -1,8 +1,8 @@
 #include "live_scene.hpp"
 
-#include "../audio/scene_sound.hpp"
-#include "../engine3d/scene_flags.hpp"
-#include "../game/data.hpp"
+#include "audio/scene_sound.hpp"
+#include "engine3d/scene_flags.hpp"
+#include "game/data.hpp"
 #include "live_fields.hpp"
 
 #include <algorithm>

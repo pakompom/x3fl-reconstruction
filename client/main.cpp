@@ -1,17 +1,17 @@
-#include "../audio/platform.hpp"
-#include "../game/profile.hpp"
-#include "../movie/native_movie.hpp"
-#include "../steam/game_stats.hpp"
-#include "../story/asset_commands.hpp"
-#include "../system/native_memory.hpp"
+#include "audio/platform.hpp"
 #include "exit.hpp"
 #include "game.hpp"
+#include "game/profile.hpp"
+#include "movie/native_movie.hpp"
+#include "steam/game_stats.hpp"
+#include "story/asset_commands.hpp"
+#include "system/native_memory.hpp"
 #ifdef X3FL_D3D9
-#include "../engine3d/d3d_renderer.hpp"
-#include "../video/win_video_mode.hpp"
-#include "launcher/dialogs.hpp"
+#include "client/launcher/dialogs.hpp"
+#include "engine3d/d3d_renderer.hpp"
+#include "video/win_video_mode.hpp"
 #else
-#include "../engine3d/gpu_renderer.hpp"
+#include "engine3d/gpu_renderer.hpp"
 #endif
 
 #include <cstdlib>

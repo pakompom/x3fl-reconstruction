@@ -1,6 +1,6 @@
-#include "../engine3d/scene_flags.hpp"
-#include "../story/native_commands.hpp"
+#include "engine3d/scene_flags.hpp"
 #include "frame_state.hpp"
+#include "story/native_commands.hpp"
 
 #include <cstdio>
 #include <ctime>

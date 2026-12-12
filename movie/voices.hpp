@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../system/hash_table.hpp"
+#include "system/hash_table.hpp"
 
 #include <array>
 #include <memory>

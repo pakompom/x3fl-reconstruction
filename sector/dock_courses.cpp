@@ -1,7 +1,7 @@
-#include "../client/input.hpp"
-#include "../game/data.hpp"
-#include "../types/dock_flags.hpp"
+#include "client/input.hpp"
+#include "game/data.hpp"
 #include "sector_world.hpp"
+#include "types/dock_flags.hpp"
 
 #include <algorithm>
 #include <cmath>

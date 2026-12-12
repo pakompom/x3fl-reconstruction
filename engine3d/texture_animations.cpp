@@ -1,7 +1,7 @@
 #include "texture_animations.hpp"
 
-#include "../game/profile.hpp"
-#include "../vfs/asset_store.hpp"
+#include "game/profile.hpp"
+#include "vfs/asset_store.hpp"
 
 #include <algorithm>
 #include <cmath>

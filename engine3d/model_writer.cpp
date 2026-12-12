@@ -1,5 +1,5 @@
-#include "../types/ego_writer.hpp"
 #include "body_store.hpp"
+#include "types/ego_writer.hpp"
 
 #include <algorithm>
 #include <cstdio>

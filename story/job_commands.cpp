@@ -1,7 +1,7 @@
 #include "job_commands.hpp"
 
-#include "../engine3d/scene_graph.hpp"
-#include "../engine3d/table_scenes.hpp"
+#include "engine3d/scene_graph.hpp"
+#include "engine3d/table_scenes.hpp"
 #include "native_commands.hpp"
 
 #include <algorithm>

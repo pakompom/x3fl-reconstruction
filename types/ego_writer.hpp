@@ -1,6 +1,6 @@
 #pragma once
-#include "../save/stream.hpp"
 #include "ego_reader.hpp"
+#include "save/stream.hpp"
 
 #include <ostream>
 

@@ -1,5 +1,5 @@
-#include "../video/texture_canvas.hpp"
 #include "frame_state.hpp"
+#include "video/texture_canvas.hpp"
 
 #include <algorithm>
 

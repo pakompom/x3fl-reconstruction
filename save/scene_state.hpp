@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../engine3d/resource_catalog.hpp"
+#include "engine3d/resource_catalog.hpp"
 #include "sector_state.hpp"
 
 #include <optional>

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../program.hpp"
+#include "story/program.hpp"
 
 #include <filesystem>
 

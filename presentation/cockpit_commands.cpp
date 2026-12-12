@@ -1,7 +1,7 @@
-#include "../engine3d/projection.hpp"
-#include "../game/profile.hpp"
-#include "../story/native_commands.hpp"
 #include "cockpits_internal.hpp"
+#include "engine3d/projection.hpp"
+#include "game/profile.hpp"
+#include "story/native_commands.hpp"
 
 #include <algorithm>
 

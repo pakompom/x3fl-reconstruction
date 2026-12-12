@@ -1,4 +1,4 @@
-#include "../game/profile.hpp"
+#include "game/profile.hpp"
 #include "native_commands.hpp"
 #include "program.hpp"
 

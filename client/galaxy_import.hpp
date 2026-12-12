@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../story/runtime.hpp"
-#include "../types/object_types.hpp"
+#include "story/runtime.hpp"
+#include "types/object_types.hpp"
 
 namespace x3fl::client {
 

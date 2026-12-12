@@ -1,6 +1,6 @@
-#include "../text/xml.hpp"
 #include "native_commands.hpp"
 #include "string_commands.hpp"
+#include "text/xml.hpp"
 
 #include <cstdio>
 #include <unordered_set>

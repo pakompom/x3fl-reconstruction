@@ -1,7 +1,7 @@
-#include "../engine3d/scene_flags.hpp"
-#include "../game/data.hpp"
-#include "../types/type_queries.hpp"
+#include "engine3d/scene_flags.hpp"
+#include "game/data.hpp"
 #include "sector_world.hpp"
+#include "types/type_queries.hpp"
 
 #include <cmath>
 #include <limits>

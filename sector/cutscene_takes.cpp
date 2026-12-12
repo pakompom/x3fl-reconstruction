@@ -1,12 +1,12 @@
 #include "cutscene_takes.hpp"
 
-#include "../audio/scene_sound.hpp"
-#include "../engine3d/scene_flags.hpp"
-#include "../game/data.hpp"
-#include "../story/native_commands.hpp"
-#include "../types/type_queries.hpp"
+#include "audio/scene_sound.hpp"
 #include "command_args.hpp"
+#include "engine3d/scene_flags.hpp"
+#include "game/data.hpp"
 #include "sector_world.hpp"
+#include "story/native_commands.hpp"
+#include "types/type_queries.hpp"
 
 #include <algorithm>
 

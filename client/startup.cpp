@@ -1,7 +1,7 @@
 #include "startup.hpp"
 
-#include "../game/profile.hpp"
-#include "../system/ascii.hpp"
+#include "game/profile.hpp"
+#include "system/ascii.hpp"
 
 #include <algorithm>
 #include <cstdlib>

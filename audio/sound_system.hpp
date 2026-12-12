@@ -1,13 +1,13 @@
 #pragma once
 
-#include "../engine3d/fixed_math.hpp"
-#include "../save/sections.hpp"
-#include "../system/game_string.hpp"
-#include "../system/random.hpp"
+#include "engine3d/fixed_math.hpp"
 #include "media_reply.hpp"
 #include "mixer_volumes.hpp"
 #include "samples.hpp"
+#include "save/sections.hpp"
 #include "sound_flags.hpp"
+#include "system/game_string.hpp"
+#include "system/random.hpp"
 
 #include <list>
 #include <memory>

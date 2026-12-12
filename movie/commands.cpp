@@ -1,6 +1,6 @@
 #include "commands.hpp"
 
-#include "../story/native_commands.hpp"
+#include "story/native_commands.hpp"
 
 #ifdef _WIN32
 #include <windows.h>

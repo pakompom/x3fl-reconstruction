@@ -1,6 +1,6 @@
-#include "../engine3d/renderer.hpp"
-#include "../game/data.hpp"
 #include "command_args.hpp"
+#include "engine3d/renderer.hpp"
+#include "game/data.hpp"
 #include "sector_world.hpp"
 
 #include <cmath>

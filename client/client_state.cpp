@@ -1,6 +1,6 @@
 #include "client_state.hpp"
 
-#include "../engine3d/fixed_math.hpp"
+#include "engine3d/fixed_math.hpp"
 
 #include <algorithm>
 #include <cstdio>

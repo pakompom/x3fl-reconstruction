@@ -1,9 +1,9 @@
 #pragma once
 
-#include "../effects/particles.hpp"
-#include "../game/data.hpp"
-#include "../save/gzip.hpp"
+#include "effects/particles.hpp"
+#include "game/data.hpp"
 #include "recorder.hpp"
+#include "save/gzip.hpp"
 
 namespace x3fl::recording {
 using engine3d::Basis;

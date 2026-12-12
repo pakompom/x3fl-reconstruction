@@ -1,7 +1,7 @@
 #include "data.hpp"
 
-#include "../sector/sector_world.hpp"
 #include "profile.hpp"
+#include "sector/sector_world.hpp"
 
 #include <utility>
 

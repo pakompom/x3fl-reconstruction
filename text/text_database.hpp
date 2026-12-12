@@ -1,8 +1,8 @@
 #pragma once
 
-#include "../story/heap_string.hpp"
-#include "../story/memory.hpp"
-#include "../system/hash_table.hpp"
+#include "story/heap_string.hpp"
+#include "story/memory.hpp"
+#include "system/hash_table.hpp"
 
 #include <cstdint>
 #include <functional>

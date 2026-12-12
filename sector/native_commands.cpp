@@ -1,10 +1,10 @@
 #include "native_commands.hpp"
 
-#include "../game/data.hpp"
-#include "../story/native_commands.hpp"
-#include "../system/settings_flags.hpp"
-#include "../types/native_commands.hpp"
+#include "game/data.hpp"
 #include "sector_world.hpp"
+#include "story/native_commands.hpp"
+#include "system/settings_flags.hpp"
+#include "types/native_commands.hpp"
 
 #include <algorithm>
 #include <limits>

@@ -1,8 +1,8 @@
 #include "text_database.hpp"
 
-#include "../save/stream.hpp"
-#include "../system/native_sort.hpp"
-#include "../vfs/asset_store.hpp"
+#include "save/stream.hpp"
+#include "system/native_sort.hpp"
+#include "vfs/asset_store.hpp"
 #include "xml.hpp"
 
 #include <algorithm>

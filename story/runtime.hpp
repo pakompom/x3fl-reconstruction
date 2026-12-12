@@ -1,9 +1,9 @@
 #pragma once
 
-#include "../save/story_state.hpp"
-#include "../system/hash_table.hpp"
 #include "execution.hpp"
 #include "program.hpp"
+#include "save/story_state.hpp"
+#include "system/hash_table.hpp"
 #include "value.hpp"
 
 #include <forward_list>

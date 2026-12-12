@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../engine3d/scene_jobs.hpp"
+#include "engine3d/scene_jobs.hpp"
 #include "flight.hpp"
 
 #include <optional>

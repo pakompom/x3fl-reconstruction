@@ -1,20 +1,20 @@
 #pragma once
 
-#include "../audio/commands.hpp"
-#include "../audio/scene_sound.hpp"
-#include "../effects/effect_system.hpp"
-#include "../game/data.hpp"
-#include "../movie/commands.hpp"
-#include "../presentation/cockpits.hpp"
-#include "../recording/recorder.hpp"
-#include "../save/live_slots.hpp"
-#include "../sector/sector_world.hpp"
-#include "../story/game_natives.hpp"
-#include "../text/text_database.hpp"
-#include "../video/texture_canvas.hpp"
+#include "audio/commands.hpp"
+#include "audio/scene_sound.hpp"
 #include "client_state.hpp"
+#include "effects/effect_system.hpp"
+#include "game/data.hpp"
 #include "loading_screen.hpp"
+#include "movie/commands.hpp"
 #include "player_input.hpp"
+#include "presentation/cockpits.hpp"
+#include "recording/recorder.hpp"
+#include "save/live_slots.hpp"
+#include "sector/sector_world.hpp"
+#include "story/game_natives.hpp"
+#include "text/text_database.hpp"
+#include "video/texture_canvas.hpp"
 
 namespace x3fl::client {
 

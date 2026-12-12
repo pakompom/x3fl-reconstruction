@@ -1,9 +1,9 @@
-#include "../../game/profile.hpp"
-#include "../execution.hpp"
-#include "../native_commands.hpp"
 #include "expressions.hpp"
+#include "game/profile.hpp"
 #include "input.hpp"
 #include "sharing.hpp"
+#include "story/execution.hpp"
+#include "story/native_commands.hpp"
 
 #include <algorithm>
 #include <cstring>

@@ -1,7 +1,7 @@
 #include "particles.hpp"
 
-#include "../game/data.hpp"
-#include "../sector/flight.hpp"
+#include "game/data.hpp"
+#include "sector/flight.hpp"
 
 #include <algorithm>
 

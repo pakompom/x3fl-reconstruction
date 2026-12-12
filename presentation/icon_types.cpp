@@ -1,8 +1,8 @@
 #include "icon_types.hpp"
 
-#include "../game/profile.hpp"
-#include "../sector/object.hpp"
-#include "../types/icon_ids.hpp"
+#include "game/profile.hpp"
+#include "sector/object.hpp"
+#include "types/icon_ids.hpp"
 
 namespace x3fl::presentation {
 namespace {

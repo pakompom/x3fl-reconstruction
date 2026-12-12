@@ -1,5 +1,5 @@
-#include "../execution.hpp"
-#include "../program.hpp"
+#include "story/execution.hpp"
+#include "story/program.hpp"
 
 #include <algorithm>
 #ifdef _WIN32

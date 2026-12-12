@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../engine3d/fixed_math.hpp"
 #include "cockpit_state.hpp"
+#include "engine3d/fixed_math.hpp"
 #include "icon_types.hpp"
 
 namespace x3fl::engine3d {

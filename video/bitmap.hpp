@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../vfs/asset_store.hpp"
 #include "ebm_display.hpp"
+#include "vfs/asset_store.hpp"
 
 #include <array>
 #include <functional>

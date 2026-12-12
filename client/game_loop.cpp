@@ -1,8 +1,8 @@
-#include "../game/profile.hpp"
-#include "../story/native_commands.hpp"
-#include "../system/native_memory.hpp"
 #include "exit.hpp"
 #include "game.hpp"
+#include "game/profile.hpp"
+#include "story/native_commands.hpp"
+#include "system/native_memory.hpp"
 
 #include <bit>
 #include <cstdio>

@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../types/object_types.hpp"
 #include "stream.hpp"
+#include "types/object_types.hpp"
 
 #include <array>
 #include <cstdint>

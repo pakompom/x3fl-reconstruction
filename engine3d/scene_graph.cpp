@@ -1,6 +1,6 @@
 #include "scene_graph.hpp"
 
-#include "../audio/sound_flags.hpp"
+#include "audio/sound_flags.hpp"
 #include "render_mesh.hpp"
 #include "texture_animations.hpp"
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../game/data.hpp"
+#include "game/data.hpp"
 #include "game_save.hpp"
 
 namespace x3fl::save {

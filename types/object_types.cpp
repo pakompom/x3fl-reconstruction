@@ -1,6 +1,6 @@
 #include "object_types.hpp"
 
-#include "../system/ascii.hpp"
+#include "system/ascii.hpp"
 #include "type_queries.hpp"
 
 #include <algorithm>

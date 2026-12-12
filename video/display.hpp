@@ -1,8 +1,8 @@
 #pragma once
 
-#include "../system/settings.hpp"
 #include "bitmap.hpp"
 #include "input_keys.hpp"
+#include "system/settings.hpp"
 
 struct SDL_Window;
 

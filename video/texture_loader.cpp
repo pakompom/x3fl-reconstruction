@@ -1,5 +1,5 @@
-#include "../system/ascii.hpp"
 #include "bitmap.hpp"
+#include "system/ascii.hpp"
 
 namespace x3fl::video {
 using system::endsIgnoreCase;

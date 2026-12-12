@@ -1,9 +1,9 @@
 #pragma once
 
-#include "../story/runtime.hpp"
-#include "../system/hash_table.hpp"
 #include "input.hpp"
 #include "startup.hpp"
+#include "story/runtime.hpp"
+#include "system/hash_table.hpp"
 
 namespace x3fl::client {
 

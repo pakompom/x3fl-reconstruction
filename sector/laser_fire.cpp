@@ -1,5 +1,5 @@
-#include "../client/input.hpp"
-#include "../engine3d/scene_flags.hpp"
+#include "client/input.hpp"
+#include "engine3d/scene_flags.hpp"
 #include "object_subtypes.hpp"
 #include "weapons.hpp"
 

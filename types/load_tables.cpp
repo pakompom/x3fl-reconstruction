@@ -1,10 +1,10 @@
-#include "../engine3d/cut_scene.hpp"
-#include "../game/profile.hpp"
-#include "../system/ascii.hpp"
-#include "../vfs/asset_store.hpp"
 #include "dock_flags.hpp"
 #include "ego_writer.hpp"
+#include "engine3d/cut_scene.hpp"
+#include "game/profile.hpp"
 #include "object_types.hpp"
+#include "system/ascii.hpp"
+#include "vfs/asset_store.hpp"
 
 #include <algorithm>
 #include <array>

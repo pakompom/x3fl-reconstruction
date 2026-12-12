@@ -1,18 +1,18 @@
 #include "d3d_renderer.hpp"
 
-#include "../system/game_string.hpp"
-#include "../system/hash_table.hpp"
-#include "../system/native_memory.hpp"
-#include "../system/settings.hpp"
-#include "../system/settings_flags.hpp"
 #include "scene_buffers.hpp"
+#include "system/game_string.hpp"
+#include "system/hash_table.hpp"
+#include "system/native_memory.hpp"
+#include "system/settings.hpp"
+#include "system/settings_flags.hpp"
 
 #define WIN32_LEAN_AND_MEAN
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
-#include "../video/win_video_mode.hpp"
 #include "d3d_state_manager.hpp"
+#include "video/win_video_mode.hpp"
 
 #include <windows.h>
 #include <algorithm>

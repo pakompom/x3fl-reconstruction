@@ -1,8 +1,8 @@
 #include "render_material.hpp"
 
-#include "../system/ascii.hpp"
-#include "../system/native_sort.hpp"
-#include "../system/settings_flags.hpp"
+#include "system/ascii.hpp"
+#include "system/native_sort.hpp"
+#include "system/settings_flags.hpp"
 
 #include <algorithm>
 #include <cmath>

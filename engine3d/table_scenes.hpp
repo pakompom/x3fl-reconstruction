@@ -1,10 +1,10 @@
 #pragma once
 
-#include "../types/object_types.hpp"
-#include "../vfs/asset_store.hpp"
 #include "cut_scene.hpp"
 #include "load_workspace.hpp"
 #include "resource_catalog.hpp"
+#include "types/object_types.hpp"
+#include "vfs/asset_store.hpp"
 
 #include <functional>
 #include <map>

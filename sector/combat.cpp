@@ -1,9 +1,9 @@
 #include "combat.hpp"
 
-#include "../engine3d/scene_flags.hpp"
-#include "../game/profile.hpp"
-#include "../types/dock_flags.hpp"
+#include "engine3d/scene_flags.hpp"
+#include "game/profile.hpp"
 #include "object_subtypes.hpp"
+#include "types/dock_flags.hpp"
 
 #include <algorithm>
 #include <stdexcept>

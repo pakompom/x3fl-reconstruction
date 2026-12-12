@@ -1,6 +1,6 @@
-#include "../game/data.hpp"
-#include "../movie/movie_system.hpp"
 #include "command_args.hpp"
+#include "game/data.hpp"
+#include "movie/movie_system.hpp"
 #include "sector_world.hpp"
 
 #include <algorithm>

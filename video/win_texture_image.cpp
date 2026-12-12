@@ -1,5 +1,5 @@
-#include "../system/native_memory.hpp"
 #include "bitmap.hpp"
+#include "system/native_memory.hpp"
 #include "win_video_mode.hpp"
 
 #include <algorithm>

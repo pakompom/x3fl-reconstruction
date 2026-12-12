@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../types/ego_reader.hpp"
+#include "types/ego_reader.hpp"
 
 #include <algorithm>
 #include <optional>

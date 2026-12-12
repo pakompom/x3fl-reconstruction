@@ -1,6 +1,6 @@
-#include "../../system/native_memory.hpp"
 #include "dialogs.hpp"
 #include "resources.h"
+#include "system/native_memory.hpp"
 #define DIRECTINPUT_VERSION 0x0800
 #include <cstring>
 #include <dinput.h>

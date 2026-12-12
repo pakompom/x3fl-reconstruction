@@ -1,9 +1,9 @@
 #pragma once
 
-#include "../system/game_clock.hpp"
-#include "../system/hash_table.hpp"
-#include "../system/random.hpp"
-#include "../video/display.hpp"
+#include "system/game_clock.hpp"
+#include "system/hash_table.hpp"
+#include "system/random.hpp"
+#include "video/display.hpp"
 
 namespace x3fl::client {
 

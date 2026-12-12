@@ -1,10 +1,10 @@
 #include "live_slots.hpp"
 
-#include "../client/game.hpp"
-#include "../presentation/cockpits.hpp"
+#include "client/game.hpp"
 #include "game_assets.hpp"
 #include "live_scene.hpp"
 #include "live_sector.hpp"
+#include "presentation/cockpits.hpp"
 
 namespace x3fl::save {
 namespace {

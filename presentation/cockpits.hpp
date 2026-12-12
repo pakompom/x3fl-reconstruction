@@ -1,8 +1,8 @@
 #pragma once
 
-#include "../save/scene_state.hpp"
-#include "../story/runtime.hpp"
 #include "cockpit_state.hpp"
+#include "save/scene_state.hpp"
+#include "story/runtime.hpp"
 
 namespace x3fl::client {
 class Game;

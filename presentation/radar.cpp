@@ -1,6 +1,6 @@
-#include "../sector/object_subtypes.hpp"
-#include "../types/icon_ids.hpp"
 #include "cockpits_internal.hpp"
+#include "sector/object_subtypes.hpp"
+#include "types/icon_ids.hpp"
 
 #include <algorithm>
 #include <cmath>

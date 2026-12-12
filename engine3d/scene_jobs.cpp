@@ -1,6 +1,6 @@
 #include "scene_jobs.hpp"
 
-#include "../system/ascii.hpp"
+#include "system/ascii.hpp"
 
 #include <algorithm>
 #include <cstdlib>

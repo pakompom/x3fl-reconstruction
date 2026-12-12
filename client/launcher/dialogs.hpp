@@ -1,10 +1,10 @@
 #pragma once
 
 #define WIN32_LEAN_AND_MEAN
-#include "../../system/settings.hpp"
-#include "../../text/text_database.hpp"
-#include "../../vfs/asset_store.hpp"
-#include "../../video/win_video_mode.hpp"
+#include "system/settings.hpp"
+#include "text/text_database.hpp"
+#include "vfs/asset_store.hpp"
+#include "video/win_video_mode.hpp"
 
 #include <windows.h>
 #include <filesystem>

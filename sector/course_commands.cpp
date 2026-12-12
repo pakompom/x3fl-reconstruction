@@ -1,8 +1,8 @@
-#include "../client/input.hpp"
-#include "../game/data.hpp"
-#include "../story/native_commands.hpp"
+#include "client/input.hpp"
 #include "command_args.hpp"
+#include "game/data.hpp"
 #include "sector_world.hpp"
+#include "story/native_commands.hpp"
 
 #include <algorithm>
 #include <limits>

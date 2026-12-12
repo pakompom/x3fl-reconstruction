@@ -1,8 +1,8 @@
 #include "signatures.hpp"
 
-#include "../game/profile.hpp"
-#include "../vfs/asset_store.hpp"
+#include "game/profile.hpp"
 #include "native_commands.hpp"
+#include "vfs/asset_store.hpp"
 
 #include <algorithm>
 #include <limits>

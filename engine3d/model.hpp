@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../system/native_memory.hpp"
 #include "render_definitions.hpp"
+#include "system/native_memory.hpp"
 
 #include <memory>
 #include <optional>

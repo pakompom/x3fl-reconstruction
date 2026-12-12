@@ -1,8 +1,8 @@
 #pragma once
 
-#include "../audio/platform.hpp"
-#include "../vfs/asset_store.hpp"
+#include "audio/platform.hpp"
 #include "movie_system.hpp"
+#include "vfs/asset_store.hpp"
 
 namespace x3fl::movie {
 

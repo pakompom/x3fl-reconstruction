@@ -1,6 +1,6 @@
 #include "render_visibility.hpp"
 
-#include "../system/settings_flags.hpp"
+#include "system/settings_flags.hpp"
 
 #include <cmath>
 

@@ -1,6 +1,6 @@
 #include "sound_system.hpp"
 
-#include "../movie/movie_system.hpp"
+#include "movie/movie_system.hpp"
 
 #include <algorithm>
 #include <cmath>

@@ -1,9 +1,9 @@
 #pragma once
 
-#include "../engine3d/texture_animations.hpp"
-#include "../movie/movie_system.hpp"
-#include "../presentation/instrument_bodies.hpp"
+#include "engine3d/texture_animations.hpp"
 #include "fonts.hpp"
+#include "movie/movie_system.hpp"
+#include "presentation/instrument_bodies.hpp"
 
 #include <algorithm>
 #include <map>

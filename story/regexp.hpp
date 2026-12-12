@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../system/hash_table.hpp"
 #include "runtime.hpp"
+#include "system/hash_table.hpp"
 
 namespace x3fl::story {
 

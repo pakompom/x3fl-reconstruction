@@ -1,5 +1,5 @@
 #pragma once
-#include "../client/game.hpp"
+#include "client/game.hpp"
 #include "cockpits.hpp"
 #include "galaxy_map.hpp"
 #include "targeting.hpp"

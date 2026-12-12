@@ -1,6 +1,6 @@
 #include "render_definitions.hpp"
 
-#include "../system/ascii.hpp"
+#include "system/ascii.hpp"
 
 #include <algorithm>
 #include <charconv>

@@ -1,6 +1,6 @@
 #include "xml.hpp"
 
-#include "../system/native_memory.hpp"
+#include "system/native_memory.hpp"
 
 #include <cstdarg>
 #include <cstdio>

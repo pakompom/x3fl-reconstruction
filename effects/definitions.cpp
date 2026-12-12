@@ -1,9 +1,9 @@
 #include "definitions.hpp"
 
-#include "../engine3d/scene_flags.hpp"
-#include "../game/profile.hpp"
-#include "../sector/object.hpp"
-#include "../vfs/asset_store.hpp"
+#include "engine3d/scene_flags.hpp"
+#include "game/profile.hpp"
+#include "sector/object.hpp"
+#include "vfs/asset_store.hpp"
 
 #include <algorithm>
 #include <cstdio>

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../sector/sector_world.hpp"
+#include "sector/sector_world.hpp"
 #include "sector_state.hpp"
 
 namespace x3fl::save {

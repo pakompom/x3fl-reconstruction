@@ -1,6 +1,6 @@
 #include "program.hpp"
 
-#include "../system/native_sort.hpp"
+#include "system/native_sort.hpp"
 
 #include <algorithm>
 #include <bit>

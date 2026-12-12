@@ -1,7 +1,7 @@
 #include "targeting.hpp"
 
-#include "../game/data.hpp"
-#include "../sector/object_subtypes.hpp"
+#include "game/data.hpp"
+#include "sector/object_subtypes.hpp"
 
 #include <algorithm>
 #include <cmath>

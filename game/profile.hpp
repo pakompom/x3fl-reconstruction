@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../system/ascii.hpp"
+#include "system/ascii.hpp"
 
 #include <cstdint>
 #include <filesystem>

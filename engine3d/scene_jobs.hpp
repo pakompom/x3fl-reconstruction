@@ -1,10 +1,10 @@
 #pragma once
 
-#include "../system/game_string.hpp"
-#include "../system/record_allocator.hpp"
 #include "cut_scene.hpp"
 #include "device_lights.hpp"
 #include "scene_flags.hpp"
+#include "system/game_string.hpp"
+#include "system/record_allocator.hpp"
 
 #include <functional>
 #include <memory>

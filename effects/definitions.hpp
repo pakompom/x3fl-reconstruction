@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../engine3d/resource_catalog.hpp"
-#include "../types/type_queries.hpp"
+#include "engine3d/resource_catalog.hpp"
+#include "types/type_queries.hpp"
 
 namespace x3fl::effects {
 using engine3d::Vec3;

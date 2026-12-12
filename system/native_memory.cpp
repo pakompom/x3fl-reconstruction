@@ -1,6 +1,6 @@
 #include "native_memory.hpp"
 
-#include "../game/profile.hpp"
+#include "game/profile.hpp"
 #include "game_clock.hpp"
 
 #include <algorithm>

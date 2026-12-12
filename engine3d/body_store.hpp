@@ -1,9 +1,9 @@
 #pragma once
 
-#include "../vfs/asset_store.hpp"
 #include "body_workspace.hpp"
 #include "cut_scene.hpp"
 #include "model.hpp"
+#include "vfs/asset_store.hpp"
 
 #include <functional>
 #include <list>

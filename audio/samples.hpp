@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../system/record_allocator.hpp"
-#include "../types/ego_reader.hpp"
+#include "system/record_allocator.hpp"
+#include "types/ego_reader.hpp"
 
 #include <array>
 #include <optional>

@@ -1,7 +1,7 @@
 #include "asset_store.hpp"
 
-#include "../game/profile.hpp"
-#include "../system/native_sort.hpp"
+#include "game/profile.hpp"
+#include "system/native_sort.hpp"
 
 #include <algorithm>
 #include <array>

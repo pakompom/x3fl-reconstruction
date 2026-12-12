@@ -1,6 +1,6 @@
 #include "game_clock.hpp"
 
-#include "../engine3d/fixed_math.hpp"
+#include "engine3d/fixed_math.hpp"
 
 #include <algorithm>
 #include <ctime>

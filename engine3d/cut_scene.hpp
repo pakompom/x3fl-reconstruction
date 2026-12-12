@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../system/native_memory.hpp"
 #include "fixed_math.hpp"
+#include "system/native_memory.hpp"
 
 #include <cstddef>
 #include <optional>

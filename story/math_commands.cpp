@@ -1,7 +1,7 @@
 #include "math_commands.hpp"
 
-#include "../client/input.hpp"
-#include "../engine3d/fixed_math.hpp"
+#include "client/input.hpp"
+#include "engine3d/fixed_math.hpp"
 #include "native_commands.hpp"
 
 #include <algorithm>

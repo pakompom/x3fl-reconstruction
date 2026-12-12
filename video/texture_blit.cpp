@@ -1,6 +1,6 @@
-#include "../recording/recorder.hpp"
-#include "../system/ascii.hpp"
 #include "raster.hpp"
+#include "recording/recorder.hpp"
+#include "system/ascii.hpp"
 #include "texture_canvas.hpp"
 
 #include <algorithm>

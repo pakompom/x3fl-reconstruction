@@ -1,7 +1,7 @@
-#include "../types/object_types.hpp"
 #include "render_definitions.hpp"
 #include "scene_graph.hpp"
 #include "texture_animations.hpp"
+#include "types/object_types.hpp"
 
 #include <algorithm>
 

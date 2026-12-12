@@ -1,6 +1,6 @@
 #include "scene_sound.hpp"
 
-#include "../engine3d/scene_flags.hpp"
+#include "engine3d/scene_flags.hpp"
 #include "sound_flags.hpp"
 
 #include <algorithm>

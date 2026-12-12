@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../sector/flight.hpp"
 #include "input.hpp"
+#include "sector/flight.hpp"
 
 namespace x3fl::presentation {
 struct Cockpit;

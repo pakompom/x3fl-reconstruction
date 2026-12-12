@@ -1,4 +1,4 @@
-#include "../game/data.hpp"
+#include "game/data.hpp"
 #include "particles.hpp"
 
 #include <algorithm>

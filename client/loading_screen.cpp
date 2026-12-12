@@ -1,9 +1,9 @@
 #include "loading_screen.hpp"
 
-#include "../engine3d/fixed_math.hpp"
-#include "../game/profile.hpp"
-#include "../system/ascii.hpp"
 #include "client_state.hpp"
+#include "engine3d/fixed_math.hpp"
+#include "game/profile.hpp"
+#include "system/ascii.hpp"
 
 #include <algorithm>
 

@@ -1,6 +1,6 @@
 #include "asset_commands.hpp"
 
-#include "../game/profile.hpp"
+#include "game/profile.hpp"
 #include "native_commands.hpp"
 #include "string_commands.hpp"
 

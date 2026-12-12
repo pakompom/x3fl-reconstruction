@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../engine3d/scene_jobs.hpp"
-#include "../system/hash_table.hpp"
+#include "engine3d/scene_jobs.hpp"
+#include "system/hash_table.hpp"
 
 #include <list>
 

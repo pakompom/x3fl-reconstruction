@@ -1,9 +1,9 @@
 #pragma once
 
-#include "../engine3d/scene_jobs.hpp"
-#include "../save/sector_state.hpp"
-#include "../story/runtime.hpp"
-#include "../system/hash_table.hpp"
+#include "engine3d/scene_jobs.hpp"
+#include "save/sector_state.hpp"
+#include "story/runtime.hpp"
+#include "system/hash_table.hpp"
 
 namespace x3fl::sector {
 

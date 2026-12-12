@@ -1,8 +1,8 @@
 #pragma once
 
-#include "../audio/mixer_volumes.hpp"
-#include "../audio/sound_flags.hpp"
-#include "../audio/wave_format.hpp"
+#include "audio/mixer_volumes.hpp"
+#include "audio/sound_flags.hpp"
+#include "audio/wave_format.hpp"
 #include "settings_flags.hpp"
 
 #include <array>

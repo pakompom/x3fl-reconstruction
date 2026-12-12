@@ -1,5 +1,5 @@
 #pragma once
-#include "../system/hash_table.hpp"
+#include "system/hash_table.hpp"
 
 #include <string>
 #include <string_view>

@@ -1,12 +1,12 @@
 #pragma once
 
-#include "../save/timers.hpp"
-#include "../sector/galaxy.hpp"
-#include "../sector/native_commands.hpp"
 #include "asset_commands.hpp"
 #include "diagnostics.hpp"
 #include "file_commands.hpp"
 #include "regexp.hpp"
+#include "save/timers.hpp"
+#include "sector/galaxy.hpp"
+#include "sector/native_commands.hpp"
 #include "signatures.hpp"
 
 namespace x3fl::story {

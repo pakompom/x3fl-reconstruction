@@ -1,6 +1,6 @@
 #pragma once
-#include "../system/native_memory.hpp"
 #include "cut_scene.hpp"
+#include "system/native_memory.hpp"
 
 #include <cstring>
 #include <type_traits>

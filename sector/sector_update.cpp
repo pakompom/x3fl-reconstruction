@@ -1,9 +1,9 @@
-#include "../client/input.hpp"
-#include "../game/data.hpp"
-#include "../game/profile.hpp"
-#include "../types/dock_flags.hpp"
+#include "client/input.hpp"
+#include "game/data.hpp"
+#include "game/profile.hpp"
 #include "object_subtypes.hpp"
 #include "sector_world.hpp"
+#include "types/dock_flags.hpp"
 
 #include <algorithm>
 #include <cstdlib>

@@ -1,8 +1,8 @@
 #include "voices.hpp"
 
-#include "../game/profile.hpp"
-#include "../text/xml.hpp"
-#include "../vfs/asset_store.hpp"
+#include "game/profile.hpp"
+#include "text/xml.hpp"
+#include "vfs/asset_store.hpp"
 
 #include <bit>
 #include <cstdio>

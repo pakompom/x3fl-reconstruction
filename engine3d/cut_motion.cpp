@@ -1,6 +1,6 @@
-#include "../types/ego_reader.hpp"
 #include "cut_scene.hpp"
 #include "load_workspace.hpp"
+#include "types/ego_reader.hpp"
 
 #include <algorithm>
 #include <cmath>

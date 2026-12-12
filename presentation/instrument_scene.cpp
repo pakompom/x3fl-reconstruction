@@ -1,5 +1,5 @@
-#include "../engine3d/scene_graph.hpp"
-#include "../engine3d/table_scenes.hpp"
+#include "engine3d/scene_graph.hpp"
+#include "engine3d/table_scenes.hpp"
 #include "instrument_bodies.hpp"
 
 namespace x3fl::presentation {

@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../vfs/asset_store.hpp"
 #include "runtime.hpp"
+#include "vfs/asset_store.hpp"
 
 namespace x3fl::story {
 

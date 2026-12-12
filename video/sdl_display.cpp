@@ -1,4 +1,4 @@
-#include "../game/profile.hpp"
+#include "game/profile.hpp"
 #include "sdl_input.hpp"
 
 #ifdef _WIN32

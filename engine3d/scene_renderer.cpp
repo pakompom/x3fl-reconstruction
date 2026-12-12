@@ -1,10 +1,10 @@
-#include "../system/ascii.hpp"
-#include "../system/native_sort.hpp"
-#include "../system/settings_flags.hpp"
 #include "render_material.hpp"
 #include "render_visibility.hpp"
 #include "renderer.hpp"
 #include "scene_buffers.hpp"
+#include "system/ascii.hpp"
+#include "system/native_sort.hpp"
+#include "system/settings_flags.hpp"
 #include "texture_animations.hpp"
 
 #include <algorithm>

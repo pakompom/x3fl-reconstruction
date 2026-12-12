@@ -1,12 +1,12 @@
-#include "../audio/sound_flags.hpp"
-#include "../engine3d/scene_flags.hpp"
-#include "../game/data.hpp"
-#include "../story/native_commands.hpp"
-#include "../types/object_classes.hpp"
-#include "../types/type_queries.hpp"
+#include "audio/sound_flags.hpp"
 #include "command_args.hpp"
+#include "engine3d/scene_flags.hpp"
+#include "game/data.hpp"
 #include "object_subtypes.hpp"
 #include "sector_world.hpp"
+#include "story/native_commands.hpp"
+#include "types/object_classes.hpp"
+#include "types/type_queries.hpp"
 
 #include <algorithm>
 

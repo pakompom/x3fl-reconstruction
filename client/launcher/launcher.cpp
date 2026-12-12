@@ -1,5 +1,5 @@
-#include "../../game/profile.hpp"
 #include "dialogs.hpp"
+#include "game/profile.hpp"
 #include "resources.h"
 
 #include <string>

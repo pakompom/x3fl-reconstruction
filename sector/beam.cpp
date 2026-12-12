@@ -1,5 +1,5 @@
-#include "../client/input.hpp"
-#include "../engine3d/scene_graph.hpp"
+#include "client/input.hpp"
+#include "engine3d/scene_graph.hpp"
 #include "weapons.hpp"
 
 #include <algorithm>

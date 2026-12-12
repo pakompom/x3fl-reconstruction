@@ -1,7 +1,7 @@
-#include "../audio/scene_sound.hpp"
-#include "../engine3d/collision.hpp"
-#include "../engine3d/scene_flags.hpp"
-#include "../game/data.hpp"
+#include "audio/scene_sound.hpp"
+#include "engine3d/collision.hpp"
+#include "engine3d/scene_flags.hpp"
+#include "game/data.hpp"
 #include "sector_world.hpp"
 
 #include <algorithm>

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../story/runtime.hpp"
+#include "story/runtime.hpp"
 #include "weapons.hpp"
 
 namespace x3fl::sector {

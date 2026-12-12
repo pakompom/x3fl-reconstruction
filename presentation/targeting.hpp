@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../sector/sector_world.hpp"
 #include "cockpit_state.hpp"
+#include "sector/sector_world.hpp"
 
 namespace x3fl::presentation {
 

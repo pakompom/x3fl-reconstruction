@@ -1,6 +1,6 @@
 #include "vertices.hpp"
 
-#include "../game/data.hpp"
+#include "game/data.hpp"
 
 #include <algorithm>
 #include <cmath>

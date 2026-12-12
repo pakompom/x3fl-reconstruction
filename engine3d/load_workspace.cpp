@@ -1,6 +1,6 @@
 #include "load_workspace.hpp"
 
-#include "../client/client_state.hpp"
+#include "client/client_state.hpp"
 
 namespace x3fl::engine3d {
 

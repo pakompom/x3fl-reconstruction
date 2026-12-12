@@ -1,8 +1,8 @@
 #include "texture_canvas.hpp"
 
-#include "../engine3d/render_material.hpp"
-#include "../recording/recorder.hpp"
+#include "engine3d/render_material.hpp"
 #include "raster.hpp"
+#include "recording/recorder.hpp"
 
 #include <algorithm>
 

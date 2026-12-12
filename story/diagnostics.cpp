@@ -1,8 +1,8 @@
 #include "diagnostics.hpp"
 
-#include "../system/settings_flags.hpp"
 #include "asset_commands.hpp"
 #include "native_commands.hpp"
+#include "system/settings_flags.hpp"
 
 #include <algorithm>
 #include <bit>

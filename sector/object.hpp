@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../engine3d/fixed_math.hpp"
-#include "../types/object_types.hpp"
+#include "engine3d/fixed_math.hpp"
+#include "types/object_types.hpp"
 
 #include <array>
 #include <optional>

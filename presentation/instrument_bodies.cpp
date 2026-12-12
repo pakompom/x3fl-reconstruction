@@ -1,7 +1,7 @@
 #include "instrument_bodies.hpp"
 
-#include "../engine3d/fixed_math.hpp"
-#include "../engine3d/scene_flags.hpp"
+#include "engine3d/fixed_math.hpp"
+#include "engine3d/scene_flags.hpp"
 
 #include <algorithm>
 

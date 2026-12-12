@@ -1,5 +1,5 @@
-#include "../system/ascii.hpp"
 #include "model.hpp"
+#include "system/ascii.hpp"
 
 #include <algorithm>
 

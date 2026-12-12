@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../runtime.hpp"
+#include "story/runtime.hpp"
 
 namespace x3fl::story::aot {
 

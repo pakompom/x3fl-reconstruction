@@ -1,7 +1,7 @@
 #include "player_input.hpp"
 
-#include "../story/native_commands.hpp"
 #include "game.hpp"
+#include "story/native_commands.hpp"
 
 namespace x3fl::client {
 

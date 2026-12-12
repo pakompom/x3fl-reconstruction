@@ -1,10 +1,10 @@
-#include "../engine3d/scene_flags.hpp"
-#include "../game/data.hpp"
-#include "../story/native_commands.hpp"
-#include "../system/settings_flags.hpp"
-#include "../types/type_queries.hpp"
 #include "command_args.hpp"
+#include "engine3d/scene_flags.hpp"
+#include "game/data.hpp"
 #include "sector_world.hpp"
+#include "story/native_commands.hpp"
+#include "system/settings_flags.hpp"
+#include "types/type_queries.hpp"
 
 #include <algorithm>
 #include <cmath>

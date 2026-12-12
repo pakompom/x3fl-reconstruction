@@ -1,4 +1,4 @@
-#include "../game/data.hpp"
+#include "game/data.hpp"
 #include "sector_world.hpp"
 
 #include <algorithm>

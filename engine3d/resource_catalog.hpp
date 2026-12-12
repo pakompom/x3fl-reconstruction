@@ -1,8 +1,8 @@
 #pragma once
 
-#include "../system/game_string.hpp"
-#include "../system/record_allocator.hpp"
 #include "fixed_math.hpp"
+#include "system/game_string.hpp"
+#include "system/record_allocator.hpp"
 
 #include <functional>
 #include <string>

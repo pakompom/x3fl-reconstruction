@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../effects/particles.hpp"
+#include "effects/particles.hpp"
 #include "float_matrix.hpp"
 #include "render_mesh.hpp"
 #include "scene_graph.hpp"

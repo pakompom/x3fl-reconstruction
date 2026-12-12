@@ -1,4 +1,4 @@
-#include "../engine3d/fixed_math.hpp"
+#include "engine3d/fixed_math.hpp"
 #include "raster.hpp"
 
 #include <algorithm>

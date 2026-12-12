@@ -1,10 +1,10 @@
-#include "../client/input.hpp"
-#include "../engine3d/scene_flags.hpp"
-#include "../game/data.hpp"
-#include "../types/dock_flags.hpp"
-#include "../types/type_queries.hpp"
+#include "client/input.hpp"
+#include "engine3d/scene_flags.hpp"
+#include "game/data.hpp"
 #include "object_subtypes.hpp"
 #include "sector_world.hpp"
+#include "types/dock_flags.hpp"
+#include "types/type_queries.hpp"
 
 #include <algorithm>
 #include <limits>

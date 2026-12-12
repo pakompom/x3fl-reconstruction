@@ -1,8 +1,8 @@
 #pragma once
 
-#include "../engine3d/fixed_math.hpp"
-#include "../story/native_commands.hpp"
-#include "../story/runtime.hpp"
+#include "engine3d/fixed_math.hpp"
+#include "story/native_commands.hpp"
+#include "story/runtime.hpp"
 
 #include <array>
 #include <cstddef>

@@ -1,7 +1,7 @@
-#include "../client/client_state.hpp"
-#include "../video/pixel_format.hpp"
 #include "body_workspace.hpp"
+#include "client/client_state.hpp"
 #include "model.hpp"
+#include "video/pixel_format.hpp"
 
 #include <algorithm>
 #include <map>

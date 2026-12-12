@@ -69,16 +69,33 @@ struct DrawLighting {
     int count{2};
     int primaryCount{};
 };
-enum class MaterialResult { Draw, SkipGroup, EndPart };
+enum class MaterialResult { Draw, EndPart };
 
-struct BoundShaderMaterial {
+// S3D_RenderMaterialPasses, Windows FL 0x004e1470.
+constexpr Float4 materialQualityColor(unsigned quality) {
+    constexpr Float4 colors[]{{.5f, .5f, .5f, 1},       {.690f, .550f, .340f, 1}, {.955f, .637f, .538f, 1},
+                              {.972f, .960f, .915f, 1}, {1, .766f, .336f, 1},     {1, .766f, .496f, 1}};
+    return colors[quality < std::size(colors) ? quality : 0];
+}
+
+struct MaterialState {
+    // Defaults in the Windows 3_0 effects, before the material parameter block.
+    BlendFactor source{BlendFactor::One};
+    BlendFactor destination{BlendFactor::Zero};
+    bool blend{};
+    bool depthTest{true};
+    bool depthWrite{true};
+    bool cull{true};
+    bool alphaTest{};
+};
+
+struct BoundShaderMaterial : MaterialState {
     EffectKind effect{};
     ShaderProgram program{ShaderProgram::BaseNormalShip};
     std::array<Word, 7> texture{};
     std::array<MaterialUniform, 27> uniforms;
-    std::uint32_t flags{};
-    BlendFactor source{BlendFactor::SrcAlpha};
-    BlendFactor destination{BlendFactor::InvSrcAlpha};
+    bool wrap{true};
+    bool anisotropic{};
     float brightness{1};
     float contrast{1};
     float saturation{1};
@@ -86,6 +103,7 @@ struct BoundShaderMaterial {
 
     BoundShaderMaterial();
     MaterialUniform* uniform(std::string_view name);
+    const MaterialUniform* uniform(std::string_view name) const;
 };
 
 struct MaterialPass : BoundShaderMaterial {
@@ -94,18 +112,12 @@ struct MaterialPass : BoundShaderMaterial {
     const Material* catalogMaterial{};
     unsigned features{};
     std::string_view effectName;
-    short technique{};
     FloatMatrix uv = FloatMatrix::identity();
     FloatMatrix color = FloatMatrix::identity();
     std::uint32_t classicFlags{};
-    bool blend{};
-    bool depthTest{};
-    bool depthWrite{};
-    bool cull{};
-    bool alphaTest{};
     bool writeColor{true};
     bool writeAlpha{};
-    bool wrap{};
+    bool clearAlpha{};
     bool nearestMin{};
     bool nearestMag{};
     bool fogged{};
@@ -114,6 +126,7 @@ struct MaterialPass : BoundShaderMaterial {
     float alphaReference{};
 };
 
+MaterialState classicState(unsigned flags);
 SelectedLights selectLightNodes(SceneInstance&, std::span<SceneInstance* const>, std::size_t slots = 8);
 void selectInstanceLights(SceneView& view, SceneInstance& node);
 DrawLighting selectLights(const DrawPart&, const SceneView&, std::size_t slots = 8);
@@ -121,6 +134,7 @@ MaterialPass materialPass(const DrawPart&, const RenderGroup&, const SceneView&,
                           bool bloomAvailable);
 video::BitmapRef loadMaterialTexture(video::TextureLoader&, const RenderDefinitions&, Word texture,
                                      Word interfaceScale = 1, std::uint32_t renderFlags = 0x100);
+const video::BitmapRef& defaultMaterialTexture(const video::TextureLoader&, unsigned unit);
 FloatMatrix textureMatrix(const Basis& transform);
 
 } // namespace x3::engine3d

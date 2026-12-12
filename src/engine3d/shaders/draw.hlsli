@@ -1,10 +1,15 @@
-// Shared by VS and PS. The original program table is at Linux 0x082b3700.
-// Windows loads the corresponding compiled .fb effects by material name.
+// Shared by VS and PS. The reference programs are the Windows shader/3_0/*.fb effects.
 #if defined(XtStandardLighting) || defined(XtTerraformer) || defined(XtStandardLightingDamage)
 #define XtSurface
 #endif
-#if defined(XtSurface) || defined(BaseNormalShip) || defined(BaseNormalShipBumpOld) || defined(Boron) || defined(Paranid) || defined(Asteroid)
+#if defined(BaseNormalShip) || defined(BaseNormalShipBumpOld)
+#define Ship
+#endif
+#if defined(XtSurface) || defined(Ship) || defined(Boron) || defined(Paranid) || defined(Asteroid) || defined(Glass)
 #define LitSurface
+#endif
+#if defined(SceneBuffer) || defined(SceneBufferAlpha)
+#define Batch
 #endif
 #if defined(BloomNormalize) || defined(BloomFilter) || defined(BloomCombine) || defined(RenderPrimitive)
 #define ScreenQuad
@@ -81,16 +86,21 @@ struct Interpolants {
 #ifdef Bump
     float3 tangentU : TEXCOORD4;
     float3 tangentV : TEXCOORD5;
-#elif defined(BaseNormalShip)
+#elif !defined(XtSurface) && !defined(Asteroid)
     float3 reflection : TEXCOORD4;
 #endif
 #if defined(XtFresnel) || defined(Boron) || defined(Paranid)
     float3 mixWeights : TEXCOORD6;
 #endif
-#if defined(XtSurface) || defined(Boron) || defined(Paranid)
+#if defined(XtSurface) || defined(Boron) || defined(Paranid) || defined(Glass)
     float2 fresnel : TEXCOORD7;
 #endif
-#elif defined(Planet) || defined(Particle)
+#elif defined(Planet) || defined(Particle) || defined(Moon)
     float4 color : TEXCOORD1;
+#ifdef Moon
+    float specular : TEXCOORD2;
+#endif
+#elif defined(Batch) || defined(AdditiveEffect)
+    float fade : TEXCOORD1;
 #endif
 };

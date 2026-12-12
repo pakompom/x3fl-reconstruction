@@ -33,7 +33,6 @@ struct Image {
     unsigned width{}, height{};
     unsigned layers{}, levels{};
     SDL_GPUTextureFormat format{};
-    video::MipFilter mip{};
 };
 
 Image createImage(SDL_GPUDevice* device, unsigned width, unsigned height, SDL_GPUTextureUsageFlags usage,
@@ -76,6 +75,7 @@ struct Sampling {
 
 enum class Layout { Mesh, Tangents, Batch, Particle, Quad };
 enum class Depth { Off, Read, Write, Clear };
+enum class AlphaBlend { MatchColor, Clear, Screen, Add };
 inline constexpr unsigned rgb =
     SDL_GPU_COLORCOMPONENT_R | SDL_GPU_COLORCOMPONENT_G | SDL_GPU_COLORCOMPONENT_B;
 inline constexpr unsigned rgba = rgb | SDL_GPU_COLORCOMPONENT_A;
@@ -89,6 +89,7 @@ struct PipelineKey {
     bool blend{};
     BlendFactor source{BlendFactor::SrcAlpha}, destination{BlendFactor::InvSrcAlpha};
     unsigned mask{rgba};
+    AlphaBlend alpha{};
     bool depthTarget{};
     SDL_GPUSampleCount samples{};
     auto operator<=>(const PipelineKey&) const = default;

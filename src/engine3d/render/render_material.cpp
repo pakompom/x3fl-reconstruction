@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 namespace x3::engine3d {
 
@@ -15,73 +16,46 @@ namespace RenderFlag2 = system::RenderFlag2;
 namespace {
 using system::equalIgnoreCase;
 
-// The effect table supplies capabilities. Material parameters set the corresponding enable bits.
-enum ShaderFlag : unsigned {
-    SupportsBump = 0x2,
-    SupportsLightMap = 0x8,
-    SupportsDetail = 0x20,
-    SupportsCull = 0x40,
-    SupportsAlphaTest = 0x80,
-    CullEnabled = 0x100,
-    AlphaTestEnabled = 0x200,
-    WrapEnabled = 0x400,
-    SupportsBlend = 0x800,
-    SupportsDepthTest = 0x1000,
-    BlendEnabled = 0x2000,
-    DepthTestEnabled = 0x8000,
-    DepthWriteEnabled = 0x10000,
-    FilterMag = 0x20000,
-    FilterMin = 0x40000,
-    MaskedColorWrite = 0x80000,
-    ForceMaterialDefaults = 0x100000,
-};
-
+// Windows shader/3_0 effects. The race shaders bake these constants into the
+// bytecode. Standard and XT materials instead take their values from parameters.
 struct Effect {
     std::string_view name;
     EffectKind kind;
-    unsigned flags;
+    ShaderProgram program;
     float specular{};
     float power{};
     float diffuse{};
     float reflection{};
-    float blur{};
 };
 
-// Linux 0x082a8300, S3D_BindMaterialTexturesAndParameters 0x08174d90 | Windows shader material selection 0x004e1470
-constexpr Effect kEffects[]{{"gui2d", EffectKind::Gui, 0x8c1},
-                            {"argon", EffectKind::Ship, 0x18df, 3, 5, .4f, 1, 3},
-                            {"khaak", EffectKind::Ship, 0x18df, .1f, 6, .5f, .1f, 3},
-                            {"split", EffectKind::Ship, 0x18df, 2, 8, .5f, 1, .2f},
-                            {"terran", EffectKind::Ship, 0x18df, 2, 6, 1, 1, 3},
-                            {"xenon", EffectKind::Ship, 0x18df, 2, 6, .5f, .5f, 3},
-                            {"standard_lighting", EffectKind::Standard, 0x18df, 1, 10, 1, 1, 0},
-                            {"nebulafog", EffectKind::NebulaFog, 0x801},
-                            {"planet_haze", EffectKind::PlanetHaze, 1},
-                            {"teladi", EffectKind::Ship, 0x18df, 2, 6, .5f, .5f, 3},
-                            {"nebula", EffectKind::Nebula, 0x18c1},
-                            {"planet_v", EffectKind::Planet, 0x18cd},
-                            {"boron", EffectKind::Boron, 0x18df, 2, 10, .4f, 1, 0},
-                            {"paranid", EffectKind::Paranid, 0x18df, 4, 10, .5f, 1, 3},
-                            {"effects", EffectKind::Effects, 0x18c1},
-                            {"engine", EffectKind::Engine, 0x18c1},
-                            {"glass", EffectKind::Glass, 0x18d3, 2, 6, .5f, .5f, 3},
-                            {"moon", EffectKind::Moon, 0x18e7, .5f, 1, 1, 0, 3},
-                            {"asteroid", EffectKind::Asteroid, 0x18eb, 1, 3, 1, .5f, 3},
-                            {"teladi_nodiff", EffectKind::Ship, 0x1018df, 2, 6, .5f, .5f, 2},
-                            {"adeffects", EffectKind::Advertising, 0x18df, 3, 5, .4f, 1, 3},
-                            {"XT_standard_lighting", EffectKind::XtStandard, 0x18ff, 4, 6, 1, .5f, 3},
-                            {"XT_terraformer", EffectKind::XtTerraformer, 0x18ff, 4, 6, 1, .5f, 3},
-                            {"XT_standard_lighting_damage", EffectKind::XtDamage, 0x18ff, 4, 6, 1, .5f, 3}};
+constexpr Effect kEffects[]{
+    {"gui2d", EffectKind::Gui, ShaderProgram::Texenv},
+    {"argon", EffectKind::Ship, ShaderProgram::BaseNormalShip, 3, 5, .4f, 1},
+    {"khaak", EffectKind::Ship, ShaderProgram::BaseNormalShip, 3, 6, .5f, .5f},
+    {"split", EffectKind::Ship, ShaderProgram::BaseNormalShip, 3, 10, .5f, 1},
+    {"terran", EffectKind::Ship, ShaderProgram::BaseNormalShip, 3, 5, 1, 1},
+    {"xenon", EffectKind::Ship, ShaderProgram::BaseNormalShip, 3, 6, .5f, .5f},
+    {"standard_lighting", EffectKind::Standard, ShaderProgram::BaseNormalShip},
+    {"max_standard_lighting", EffectKind::Standard, ShaderProgram::BaseNormalShip},
+    {"nebulafog", EffectKind::NebulaFog, ShaderProgram::NebulaFog},
+    {"planet_haze", EffectKind::PlanetHaze, ShaderProgram::PlanetHaze},
+    {"teladi", EffectKind::Ship, ShaderProgram::BaseNormalShip, 3, 6, .5f, .5f},
+    {"nebula", EffectKind::Nebula, ShaderProgram::Texenv},
+    {"planet_v", EffectKind::Planet, ShaderProgram::Planet},
+    {"boron", EffectKind::Boron, ShaderProgram::Boron},
+    {"paranid", EffectKind::Paranid, ShaderProgram::Paranid},
+    {"effects", EffectKind::Effects, ShaderProgram::AdditiveEffect},
+    {"engine", EffectKind::Engine, ShaderProgram::AdditiveEffect},
+    {"glass", EffectKind::Glass, ShaderProgram::Glass},
+    {"moon", EffectKind::Moon, ShaderProgram::Moon},
+    {"asteroid", EffectKind::Asteroid, ShaderProgram::Asteroid},
+    {"teladi_nodiff", EffectKind::Ship, ShaderProgram::BaseNormalShip, 3, 6, .5f, .5f},
+    {"adeffects", EffectKind::Advertising, ShaderProgram::AdEffects},
+    {"XT_standard_lighting", EffectKind::XtStandard, ShaderProgram::XtStandardLighting},
+    {"XT_terraformer", EffectKind::XtTerraformer, ShaderProgram::XtTerraformer},
+    {"XT_standard_lighting_damage", EffectKind::XtDamage, ShaderProgram::XtStandardLightingDamage}};
 
-void setFlag(unsigned& mask, unsigned bit, bool set) {
-    if (set) {
-        mask |= bit;
-    } else {
-        mask &= ~bit;
-    }
-}
-
-void blend(MaterialPass& pass, BlendFactor source, BlendFactor destination) {
+void blend(MaterialState& pass, BlendFactor source, BlendFactor destination) {
     pass.blend = true;
     pass.source = source;
     pass.destination = destination;
@@ -122,10 +96,11 @@ FloatMatrix colorCorrection(float brightness, float contrast, float saturation, 
 
 // S3D_BindMaterialTexturesAndParameters. Linux 0x08174d90 | Windows effect setup in 0x004e1470
 void bindShaderParameters(BoundShaderMaterial& pass, const ShaderMaterial& shader) {
-    auto effect = std::ranges::find(kEffects, shader.effect, &Effect::name);
+    auto effect = std::ranges::find_if(
+        kEffects, [&](const Effect& entry) { return equalIgnoreCase(shader.effect, entry.name); });
     if (effect == std::end(kEffects)) {
-        // ORIGINAL_DEVIATION: [port] Linux raises SIGTRAP for an unrecognized effect; Windows loads it
-        // by name. The shared renderer draws unknown materials in magenta with the Tag program.
+        // ORIGINAL_DEVIATION: D3D9 loads custom effects by name. The SDL shader table
+        // draws unknown materials in magenta with the Tag program.
 #ifdef X3_D3D9
         for (const auto& param : shader.parameters) {
             if (param.type == ShaderParamType::Integer && param.integer && isMaterialTexture(param.nameId)) {
@@ -136,17 +111,8 @@ void bindShaderParameters(BoundShaderMaterial& pass, const ShaderMaterial& shade
         pass.program = ShaderProgram::Tag;
         return;
     }
-    pass.flags = effect->flags | ShaderFlag::DepthTestEnabled | ShaderFlag::MaskedColorWrite;
     pass.effect = effect->kind;
-    auto defaults = [&] {
-        if (effect->specular) {
-            scalar(pass, "g_MatSpecularStrength") = effect->specular;
-            scalar(pass, "g_MatSpecularPower") = effect->power;
-            scalar(pass, "g_MatDiffuseStrength") = effect->diffuse;
-            scalar(pass, "g_MatReflectionStrength") = effect->reflection;
-        }
-    };
-    defaults();
+    pass.program = effect->program;
     for (const auto& param : shader.parameters) {
         if (auto* u = pass.uniform(param.name)) {
             // ORIGINAL_DEVIATION: [port] Linux aborts on a type mismatch, even for a float2
@@ -163,9 +129,6 @@ void bindShaderParameters(BoundShaderMaterial& pass, const ShaderMaterial& shade
             continue;
         }
         if (param.type == ShaderParamType::Real) {
-            if (!param.values[0]) {
-                continue;
-            }
             if (equalIgnoreCase(param.name, "g_Brightness")) {
                 pass.brightness = param.values[0];
             }
@@ -179,7 +142,7 @@ void bindShaderParameters(BoundShaderMaterial& pass, const ShaderMaterial& shade
                 pass.hue = param.values[0];
             }
         }
-        if (param.type != ShaderParamType::Integer) {
+        if (param.type != ShaderParamType::Integer && param.type != ShaderParamType::Boolean) {
             continue;
         }
         const auto v = param.integer;
@@ -188,36 +151,29 @@ void bindShaderParameters(BoundShaderMaterial& pass, const ShaderMaterial& shade
         }
         switch (param.nameId) {
         case ShaderParamId::DiffuseMinFilter:
-            setFlag(pass.flags, ShaderFlag::FilterMin, v != 1);
-            break;
-        case ShaderParamId::DiffuseFilter:
-            setFlag(pass.flags, ShaderFlag::FilterMag, v != 1);
+            pass.anisotropic = param.type == ShaderParamType::Integer;
             break;
         case ShaderParamId::CullMode:
-            setFlag(pass.flags, ShaderFlag::CullEnabled, v != 1);
+            pass.cull = v != 1;
             break;
         case ShaderParamId::AlphaTestEnable:
-            setFlag(pass.flags, ShaderFlag::AlphaTestEnabled, v != 0);
+            pass.alphaTest = v != 0;
             break;
         case ShaderParamId::AlphaBlendEnable:
-            if (v) {
-                pass.flags |= ShaderFlag::BlendEnabled;
-            }
-            break;
-        case ShaderParamId::Wrap:
-            setFlag(pass.flags, ShaderFlag::WrapEnabled, v != 0);
+            pass.blend = v != 0;
             break;
         default:
             break;
         }
         if (equalIgnoreCase(param.name, "g_ZEnable")) {
-            setFlag(pass.flags, ShaderFlag::DepthTestEnabled, v != 0);
+            pass.depthTest = v != 0;
         }
-        if (equalIgnoreCase(param.name, "g_ZWriteEnable") && v) {
-            pass.flags |= ShaderFlag::DepthWriteEnabled;
+        if (equalIgnoreCase(param.name, "g_ZWriteEnable")) {
+            pass.depthWrite = v != 0;
         }
-        if (equalIgnoreCase(param.name, "g_ColorWriteEnable")) {
-            setFlag(pass.flags, ShaderFlag::MaskedColorWrite, v != 15);
+        // D3D9 uses g_Wrap for seam interpolation and t_SamplerAddressMode for sampling.
+        if (equalIgnoreCase(param.name, "t_SamplerAddressMode")) {
+            pass.wrap = v == 1;
         }
         bool src = equalIgnoreCase(param.name, "g_SrcBlend");
         bool dst = equalIgnoreCase(param.name, "g_DestBlend");
@@ -230,8 +186,20 @@ void bindShaderParameters(BoundShaderMaterial& pass, const ShaderMaterial& shade
             }
         }
     }
-    if (pass.flags & ShaderFlag::ForceMaterialDefaults) {
-        defaults();
+    if (effect->kind == EffectKind::Ship) {
+        scalar(pass, "g_MatSpecularStrength") = effect->specular;
+        scalar(pass, "g_MatSpecularPower") = effect->power;
+        scalar(pass, "g_MatDiffuseStrength") = effect->diffuse;
+        scalar(pass, "g_MatReflectionStrength") = effect->reflection;
+    }
+    if (auto* matrix = shader.parameter(ShaderParamId::ColorMatrix);
+        matrix && matrix->type == ShaderParamType::Boolean && !matrix->integer) {
+        pass.brightness = pass.contrast = pass.saturation = 1;
+        pass.hue = 0;
+    }
+    if (pass.alphaTest) {
+        pass.depthWrite = true;
+        pass.blend = false;
     }
 }
 
@@ -244,7 +212,6 @@ void resolveEffect(MaterialPass& pass, const ShaderMaterial& shader, const Scene
     }
     static_cast<BoundShaderMaterial&>(pass) = *shader.binding;
     pass.effectName = shader.effect;
-    pass.technique = shader.technique;
     if (pass.effect == EffectKind::Missing) {
         return;
     }
@@ -253,9 +220,9 @@ void resolveEffect(MaterialPass& pass, const ShaderMaterial& shader, const Scene
     float hue = pass.hue;
     if (!(node.flags2 & InstanceFlag2::IgnoreColorModifier)) {
         if (node.colorModifier.y != kFixedOne) {
-            saturation = std::clamp(node.colorModifier.y / 65536.f, 0.f, 5.1f);
+            saturation = std::clamp(node.colorModifier.y / 65536.f, -5.1f, 5.1f);
         }
-        if (node.colorModifier.x > 0) {
+        if (node.colorModifier.x != 0) {
             hue = std::clamp(float(node.colorModifier.x), 0.f, 360.f);
         }
     }
@@ -264,129 +231,110 @@ void resolveEffect(MaterialPass& pass, const ShaderMaterial& shader, const Scene
     }
 }
 
-void shaderState(MaterialPass& pass, const SceneInstance& node, bool bloom) {
-    auto has = [&](unsigned mask) { return (pass.flags & mask) == mask; };
-    pass.cull = has(ShaderFlag::SupportsCull | ShaderFlag::CullEnabled);
-    pass.nearestMin = !has(ShaderFlag::FilterMin);
-    pass.nearestMag = !has(ShaderFlag::FilterMag);
-    pass.wrap = has(ShaderFlag::WrapEnabled);
-    pass.alphaTest = has(ShaderFlag::SupportsAlphaTest | ShaderFlag::AlphaTestEnabled);
-    pass.alphaReference = .2f;
-    pass.depthTest = pass.depthTest && has(ShaderFlag::SupportsDepthTest | ShaderFlag::DepthTestEnabled);
-    pass.depthWrite = pass.depthTest && has(ShaderFlag::DepthWriteEnabled);
-    pass.blend =
-        has(ShaderFlag::SupportsBlend | ShaderFlag::BlendEnabled) || node.alphaOverride || pass.fogged;
-    if (!pass.alphaTest && pass.blend && !has(ShaderFlag::BlendEnabled)) {
-        blend(pass, BlendFactor::SrcAlpha, BlendFactor::One);
+// S3D_RenderMaterialPasses. Windows AP 0x004c0150, FL 0x004e1470.
+// Apply per-instance overrides after the cached material block. Some .fb passes
+// specify literal render states, which take precedence over the effect variables.
+void drawState(MaterialPass& pass, const SceneInstance& node, const SceneView& view, bool bloom) {
+    const bool classicBlend = pass.classicFlags & kMaterialBlendMask;
+    if (node.alphaOverride) {
+        scalar(pass, "g_AlphaValue") = node.alphaOverride / 255.f;
     }
-    if (!pass.cull) {
+    if (node.alphaOverride || pass.fogged) {
+        if (!classicBlend && !pass.blend) {
+            pass.source = BlendFactor::SrcAlpha;
+            if (pass.fogged || pass.destination == BlendFactor::InvSrcAlpha) {
+                pass.destination = BlendFactor::InvSrcAlpha;
+            } else {
+                pass.destination = BlendFactor::One;
+            }
+        }
+        pass.blend = true;
+        pass.depthWrite = false;
+    }
+    if (node.alphaOverride && (node.flags2 & InstanceFlag2::ForceAlphaBlend)) {
+        blend(pass, BlendFactor::SrcAlpha, BlendFactor::InvSrcAlpha);
+    }
+    if ((node.flags2 & InstanceFlag2::DisableDepthTest) ||
+        !(view.camera.cameraFlags & (CameraFlag::DepthBuffer | CameraFlag::FocusNearPlane))) {
+        pass.depthTest = pass.depthWrite = false;
+    }
+    const bool maskCamera = view.camera.cameraFlags & CameraFlag::MaskGlow;
+    const bool opaque = !pass.blend && !pass.alphaTest;
+    const bool lightMap =
+        pass.texture[3] > 0 && pass.effect != EffectKind::Asteroid && pass.effect != EffectKind::Glass;
+    pass.clearAlpha = bloom && maskCamera && pass.blend;
+    pass.writeAlpha = pass.clearAlpha || (bloom && !maskCamera && opaque);
+    scalar(pass, "g_EnableGlow") = float(bloom && !maskCamera && opaque && lightMap);
+    if (bloom && !maskCamera && opaque && !lightMap && !classicBlend) {
+        // Windows clears the bloom mask on opaque geometry without a light map.
+        scalar(pass, "g_AlphaValue") = 0;
+    }
+
+    switch (pass.effect) {
+    case EffectKind::Gui:
+        pass.nearestMin = pass.nearestMag = true;
+        pass.cull = pass.depthTest = pass.depthWrite = false;
+        pass.writeAlpha = false;
+        break;
+    case EffectKind::NebulaFog:
+        pass.depthTest = pass.depthWrite = pass.cull = pass.alphaTest = false;
+        pass.wrap = pass.writeAlpha = false;
+        blend(pass, BlendFactor::One, BlendFactor::InvSrcColor);
+        break;
+    case EffectKind::PlanetHaze:
+        pass.depthTest = pass.cull = pass.writeAlpha = true;
+        pass.depthWrite = pass.alphaTest = pass.wrap = false;
+        blend(pass, BlendFactor::SrcColor, BlendFactor::One);
+        break;
+    case EffectKind::Nebula:
+    case EffectKind::Moon:
+    case EffectKind::Planet:
+        pass.writeAlpha = false;
+        break;
+    case EffectKind::Effects:
+    case EffectKind::Engine:
+    case EffectKind::Advertising:
+        pass.writeAlpha = true;
+        break;
+    default:
+        break;
+    }
+    pass.clearAlpha = pass.clearAlpha && pass.writeAlpha;
+    if (!pass.cull && pass.effect != EffectKind::Asteroid && pass.effect != EffectKind::Moon) {
         pass.features |= ShaderFeature::TwoSided;
     }
     if (scalar(pass, "g_bColor_Mixing") != 0) {
         pass.features |= ShaderFeature::XtFresnel;
     }
-    const bool lightMapGlow = bloom && pass.texture[3] > 0 && has(ShaderFlag::SupportsLightMap);
-    const bool glow = (!has(ShaderFlag::MaskedColorWrite) || lightMapGlow) && !pass.blend && !pass.alphaTest;
-    pass.writeAlpha = glow;
-    scalar(pass, "g_EnableGlow") = float(glow);
-    if (pass.fogged && !node.alphaOverride && !has(ShaderFlag::BlendEnabled)) {
-        blend(pass, BlendFactor::SrcAlpha, BlendFactor::InvSrcAlpha);
-    }
-    if (pass.alphaTest) {
-        pass.blend = pass.fogged || node.alphaOverride;
-        if (pass.blend) {
-            blend(pass, BlendFactor::SrcAlpha, BlendFactor::InvSrcAlpha);
-        }
-    }
-    switch (pass.effect) {
-    case EffectKind::Gui:
-        pass.program = ShaderProgram::Texenv;
-        pass.depthTest = pass.depthWrite = false;
-        pass.writeAlpha = false;
-        blend(pass, BlendFactor::SrcAlpha, BlendFactor::InvSrcAlpha);
-        break;
-
-    case EffectKind::Ship:
-    case EffectKind::Standard:
-    case EffectKind::Glass:
-        pass.program = ShaderProgram::BaseNormalShip;
-        break;
-    case EffectKind::NebulaFog:
-        pass.program = ShaderProgram::NebulaFog;
-        pass.depthTest = pass.depthWrite = pass.cull = pass.alphaTest = false;
-        blend(pass, BlendFactor::One, BlendFactor::InvSrcColor);
-        break;
-
-    case EffectKind::PlanetHaze:
-        pass.program = ShaderProgram::PlanetHaze;
-        pass.depthTest = pass.cull = true;
-        pass.depthWrite = pass.alphaTest = false;
-        blend(pass, BlendFactor::SrcColor, BlendFactor::One);
-        break;
-
-    case EffectKind::Nebula:
-        pass.program = ShaderProgram::Texenv;
-        pass.writeAlpha = false;
-        pass.blend = has(ShaderFlag::BlendEnabled);
-        if (!pass.blend && node.alphaOverride) {
-            blend(pass, BlendFactor::One, BlendFactor::InvSrcColor);
-        }
-        break;
-
-    case EffectKind::Moon:
-    case EffectKind::Planet:
-        pass.program = ShaderProgram::Planet;
-        pass.depthTest = pass.depthWrite = true;
-        pass.writeAlpha = false;
-        break;
-
-    case EffectKind::Effects:
-        pass.program = ShaderProgram::Texenv;
-        pass.writeAlpha = true;
-        if (node.flags2 & InstanceFlag2::Bullet) {
-            pass.depthTest = true;
-            pass.depthWrite = false;
-        }
-        break;
-
-    case EffectKind::Asteroid:
-        pass.program = ShaderProgram::Asteroid;
-        // Windows AP S3D_RenderMaterialPasses (0x004c37d3).
-        // Opaque asteroids have no light map. Clear the bloom mask even over a bright background.
-        if (bloom && !pass.blend && !pass.alphaTest) {
-            pass.writeAlpha = true;
-            scalar(pass, "g_AlphaValue") = 0;
-        }
-        break;
-    case EffectKind::Paranid:
-        pass.program = ShaderProgram::Paranid;
-        pass.blend = false;
-        break;
-    case EffectKind::Boron:
-        pass.program = ShaderProgram::Boron;
-        break;
-    case EffectKind::Engine:
-        pass.program = ShaderProgram::Texenv;
-        pass.writeAlpha = pass.depthTest = true;
-        pass.depthWrite = false;
-        break;
-    case EffectKind::Advertising:
-        pass.program = ShaderProgram::AdEffects;
-        pass.writeAlpha = true;
-        break;
-    case EffectKind::XtStandard:
-        pass.program = ShaderProgram::XtStandardLighting;
-        break;
-    case EffectKind::XtTerraformer:
-        pass.program = ShaderProgram::XtTerraformer;
-        break;
-    case EffectKind::XtDamage:
-        pass.program = ShaderProgram::XtStandardLightingDamage;
-        break;
-    case EffectKind::Missing:
-        break;
-    }
 }
+
+}
+
+// Windows AP 0x004c0150. Classic blend modes are tested in priority order.
+// The depth-write decision precedes the destination-blend / alpha-test exception.
+MaterialState classicState(unsigned flags) {
+    MaterialState pass;
+    pass.cull = !(flags & MPF_2SIDED);
+    pass.alphaTest = (flags & (MPF_ALPHATEST | MPF_DESTINATIONBLEND)) == MPF_ALPHATEST;
+    pass.depthWrite = pass.alphaTest || !(flags & kMaterialBlendMask);
+    if (pass.depthWrite) {
+        return pass;
+    }
+    if (flags & MPF_MULTIPLY) {
+        blend(pass, BlendFactor::DstColor, BlendFactor::Zero);
+    } else if (flags & MPF_MULTIPLY2X) {
+        blend(pass, BlendFactor::DstColor, BlendFactor::SrcColor);
+    } else if (flags & MPF_SRCCOLOR) {
+        blend(pass, BlendFactor::SrcColor, BlendFactor::InvSrcColor);
+    } else if (flags & MPF_ALPHABLEND) {
+        blend(pass, BlendFactor::SrcAlpha, BlendFactor::InvSrcAlpha);
+    } else if (flags & MPF_ALPHATEST) {
+        pass.source = BlendFactor::SrcAlpha;
+        pass.destination = BlendFactor::InvSrcAlpha;
+    } else {
+        blend(pass, BlendFactor::One, BlendFactor::One);
+    }
+    return pass;
 }
 
 BoundShaderMaterial::BoundShaderMaterial()
@@ -419,6 +367,10 @@ BoundShaderMaterial::BoundShaderMaterial()
                 {"g_TextureAlpha", 1, {1}}}} {}
 
 MaterialUniform* BoundShaderMaterial::uniform(std::string_view name) {
+    return const_cast<MaterialUniform*>(std::as_const(*this).uniform(name));
+}
+
+const MaterialUniform* BoundShaderMaterial::uniform(std::string_view name) const {
     auto it = std::ranges::find_if(uniforms, [&](const auto& u) { return equalIgnoreCase(u.name, name); });
     return it == uniforms.end() ? nullptr : &*it;
 }
@@ -495,8 +447,7 @@ SelectedLights selectLightNodes(SceneInstance& node, std::span<SceneInstance* co
         auto compare = [](const auto& a, const auto& b) {
             return int(a.intensity < b.intensity) - int(a.intensity > b.intensity);
         };
-        decltype(selected.slots) work;
-        system::nativeSort(ranked, compare, std::span(work).first(selected.count));
+        system::microsoftSort(ranked, compare);
     }
     return selected;
 }
@@ -538,16 +489,8 @@ DrawLighting selectLights(const DrawPart& draw, const SceneView& view, std::size
         auto& target = out.sources[primary ? out.primaryCount : out.count++];
         if (primary) {
             out.primary[out.primaryCount++] = source;
-#ifdef X3_D3D9
             const auto unit = normalize(delta);
             target.position = {unit.x / 65536.f, unit.y / 65536.f, unit.z / 65536.f, 0};
-#else
-            // ORIGINAL_BUG: [port] Linux divides by zero for coincident light positions;
-            // Windows uses the fixed-point normalization helper before uploading the direction.
-            const Float3 v{float(delta.x), float(delta.y), float(delta.z)};
-            const float length = std::sqrt(dot(v, v));
-            target.position = {v.x / length, v.y / length, v.z / length, 0};
-#endif
         } else {
             target.position = {handle.position[0], handle.position[1], handle.position[2], 0};
             if (directional) {
@@ -571,7 +514,6 @@ MaterialPass materialPass(const DrawPart& draw, const RenderGroup& group, const 
 #ifdef X3_D3D9
     pass.uv.row[3][3] = 0;
 #endif
-    pass.depthTest = !(node.flags2 & InstanceFlag2::DisableDepthTest) && (view.camera.cameraFlags & 0x800004);
     const ModelMaterial* m = nullptr;
     Word id = group.material;
     const auto& materials = draw.body.materials;
@@ -596,11 +538,7 @@ MaterialPass materialPass(const DrawPart& draw, const RenderGroup& group, const 
             if (bump && bump->integer < 0) {
                 auto* normal = animation(node, bump->integer);
                 if (!normal || std::int16_t(normal->activeTexture) < 0) {
-#ifdef X3_D3D9
                     pass.result = MaterialResult::EndPart;
-#else
-                    pass.result = MaterialResult::SkipGroup;
-#endif
                     return pass;
                 }
             }
@@ -627,41 +565,18 @@ MaterialPass materialPass(const DrawPart& draw, const RenderGroup& group, const 
     pass.original = m;
     if (m && m->shader) {
         resolveEffect(pass, *m->shader, node);
-        shaderState(pass, node, bloomAvailable && (view.options.renderFlags2 & RenderFlag2::GlowFilter));
-        if (view.camera.cameraFlags & 0x200000) {
-            scalar(pass, "g_EnableGlow") = 0;
-            if (pass.effect != EffectKind::Effects && pass.effect != EffectKind::Engine &&
-                pass.effect != EffectKind::Advertising) {
-                pass.writeAlpha = false;
-            }
-        }
     } else {
-        pass.depthWrite = true;
         unsigned flags = 0;
         const Word classicId = animated ? animated->activeTexture : id;
         if (m) {
             flags = m->flags;
             pass.texture = {m->texture, m->bumpMap, m->specularMap, m->lightMap, m->environmentMap, 0, 0};
-            scalar(pass, "g_MatDiffuseStrength") = m->textureValue / 100.f;
-            scalar(pass, "g_MatReflectionStrength") = m->environmentStrength;
-            auto* u = pass.uniform("g_MatEmissiveColor");
-            for (int i = 0; i < 3; ++i) {
-                u->value[i] = m->selfIllumination * m->diffuse[i] / 25500.f;
-            }
         } else if (static_cast<unsigned>(classicId) < view.definitions.materials.size()) {
             const auto& global = view.definitions.materials[classicId];
             pass.catalogMaterial = &global;
             flags = global.flags;
             // ORIGINAL_BUG: The fixed global material path preloads the specular map and leaves its sampler empty.
             pass.texture = {global.texture, global.bumpMap, 0, global.lightMap, global.environmentMap, 0, 0};
-            scalar(pass, "g_MatDiffuseStrength") =
-                (global.diffuse[0] + global.diffuse[1] + global.diffuse[2]) / 765.f;
-            scalar(pass, "g_MatReflectionStrength") = global.environmentStrength;
-            auto* u = pass.uniform("g_MatEmissiveColor");
-            for (int i = 0; i < 3; ++i) {
-                u->value[i] = global.selfIllumination ? global.selfIllumination * global.diffuse[i] / 25500.f
-                                                      : global.emissive[i] / 255.f;
-            }
         } else {
             pass.texture[0] = classicId;
         }
@@ -677,35 +592,45 @@ MaterialPass materialPass(const DrawPart& draw, const RenderGroup& group, const 
             pass.texture[4] = 0;
         }
         pass.classicFlags = flags;
-        scalar(pass, "g_MatSpecularPower") = 1;
-        if (flags & MPF_DESTINATIONBLEND) {
-            blend(pass, BlendFactor::One, BlendFactor::One);
+        const auto* global = pass.catalogMaterial;
+        if (m || global) {
+            const auto sum = [](const auto& color) { return color[0] + color[1] + color[2]; };
+            const auto emissive = m ? m->selfIllumination : global->selfIllumination;
+            const auto shininess = m ? m->shininess : global->shininess;
+
+            auto& emission = pass.uniform("g_MatEmissiveColor")->value;
+            for (int i = 0; i < 3; ++i) {
+                emission[i] = emissive ? emissive * (m ? m->diffuse[i] : global->diffuse[i]) / 25500.f
+                              : global ? global->emissive[i] / 255.f
+                                       : 0;
+            }
+            emission[3] = emissive || global ? 1.f : 0.f;
+            scalar(pass, "g_MatDiffuseStrength") = emissive ? 0
+                                                   : m      ? m->textureValue * .01f
+                                                            : sum(global->diffuse) / 765.f;
+            scalar(pass, "g_MatSpecularStrength") =
+                m ? m->shineStrength * .01f : sum(global->specular) / 255.f;
+            scalar(pass, "g_MatSpecularPower") = shininess ? float(1 + shininess)
+                                                 : m       ? 1 + sum(m->specular) * .13020833f
+                                                           : 30.f;
+            scalar(pass, "g_MatReflectionStrength") =
+                pass.texture[4] > 0 ? (m ? m->environmentStrength : global->environmentStrength) * .04f : 0;
         }
-        if (flags & MPF_ALPHABLEND) {
-            blend(pass, BlendFactor::SrcAlpha, BlendFactor::InvSrcAlpha);
-        }
-        if (flags & MPF_MULTIPLY) {
-            blend(pass, BlendFactor::DstColor, BlendFactor::Zero);
-        }
-        if (flags & MPF_MULTIPLY2X) {
-            blend(pass, BlendFactor::DstColor, BlendFactor::SrcColor);
-        }
-        if (flags & MPF_SRCCOLOR) {
-            blend(pass, BlendFactor::SrcColor, BlendFactor::InvSrcColor);
-        }
-        if (pass.blend) {
-            pass.depthWrite = false;
-        }
-        if (flags & MPF_ALPHATEST) {
-            pass.depthWrite = true;
-            pass.alphaTest = true;
-            pass.blend = false;
-        }
-        pass.cull = !(flags & MPF_2SIDED);
         pass.nearestMag = pass.nearestMin = flags & MPF_NOFILTERING;
-        pass.program = pass.texture[1] && !(node.flags2 & InstanceFlag2::DisableBumpMapping)
-                           ? ShaderProgram::BaseNormalShipBumpOld
-                           : ShaderProgram::BaseNormalShip;
+        pass.anisotropic = !pass.nearestMin;
+        const bool low = (pass.texture[1] || pass.texture[3] || pass.texture[4]) &&
+                         !(node.flags2 & InstanceFlag2::DisableBumpMapping);
+        if (view.lensflare) {
+            pass.effect = EffectKind::Effects;
+            pass.program = ShaderProgram::AdditiveEffect;
+        } else {
+            pass.effect = EffectKind::Standard;
+            pass.program = low ? ShaderProgram::BaseNormalShipBumpOld : ShaderProgram::BaseNormalShip;
+        }
+        if (low && group.usesTangents && !view.lensflare) {
+            pass.features |= ShaderFeature::Bump;
+        }
+        static_cast<MaterialState&>(pass) = classicState(flags);
     }
     if (m && m->shader &&
         ((m->flags & ModelMaterial::AnimatedTextureTransform) ||
@@ -732,15 +657,13 @@ MaterialPass materialPass(const DrawPart& draw, const RenderGroup& group, const 
             }
         }
     }
-#ifdef X3_D3D9
     if (m && m->shader) {
-        for (const auto& param : m->shader->parameters) {
-            if (param.type == ShaderParamType::Integer && param.integer && isMaterialTexture(param.nameId)) {
-                view.definitions.setTextureFlags(pass.texture[materialTextureSlot(param.nameId)], m->flags);
+        for (std::size_t unit = 0; unit < pass.texture.size(); ++unit) {
+            if (m->shader->binding->texture[unit]) {
+                view.definitions.setTextureFlags(pass.texture[unit], m->flags);
             }
         }
     }
-#endif
     if (node.skin > 0 && pass.texture[0] >= 0) {
         auto& diffuse = pass.texture[0];
         auto replacement = view.definitions.remapSkinTexture(node.skin, diffuse);
@@ -752,41 +675,34 @@ MaterialPass materialPass(const DrawPart& draw, const RenderGroup& group, const 
             diffuse = replacement;
         }
     }
-    if (m && m->shader && pass.texture[1] > 0 && (pass.flags & ShaderFlag::SupportsBump) &&
-        group.usesTangents && !(node.flags2 & InstanceFlag2::DisableBumpMapping)) {
+    if (m && m->shader && pass.texture[1] > 0 && group.usesTangents &&
+        !(node.flags2 & InstanceFlag2::DisableBumpMapping)) {
         pass.features |= ShaderFeature::Bump;
     }
-    bool hasDetail = pass.texture[5] > 0;
-#ifndef X3_D3D9
-    hasDetail = hasDetail && (pass.flags & ShaderFlag::SupportsDetail);
-#endif
-    if (hasDetail) {
+    if (pass.texture[5] > 0) {
         const float halfAngle = (float(view.camera.focus / 2) / 65536.f) * 6.2831855f;
         const float weight =
             float(((float(node.size) * 0.5f) / float(distance)) / std::tan(double(halfAngle)));
         scalar(pass, "p_DetailMapBlendWeight") = std::min(weight, .9f);
     }
-    if (node.alphaOverride) {
-        scalar(pass, "g_AlphaValue") = node.alphaOverride / 255.f;
-        pass.blend = true;
-        pass.depthWrite = false;
-    }
-#ifndef X3_D3D9
-    if (pass.effect == EffectKind::Effects && pass.blend && pass.source == BlendFactor::One &&
-        pass.destination == BlendFactor::One && animated && (node.flags & InstanceFlag::UseCameraRotation) &&
-        !(node.flags2 & (InstanceFlag2::ScreenSpace | InstanceFlag2::Bullet)) && !view.lensflare) {
-        pass.program = ShaderProgram::AdditiveEffect;
-    }
-#endif
+    // 3_0 .fb passes use D3DCMP_GREATEREQUAL with AlphaRef=1.
+    pass.alphaReference = 1.f / 255;
     if (draw.fogPass || (node.flags2 & InstanceFlag2::FogPass)) {
-        pass.program = ShaderProgram::ZOnly;
-        pass.writeAlpha = false;
-        pass.writeColor = false;
-        pass.alphaTest = false;
-        pass.depthWrite = true;
-        pass.depthTest = true;
+        pass.alphaTest = (m ? m->flags : pass.classicFlags) & MPF_ALPHATEST;
+        if (m && m->shader) {
+            if (const auto* test = m->shader->parameter(ShaderParamId::AlphaTestEnable);
+                test && test->type == ShaderParamType::Integer) {
+                pass.alphaTest = test->integer != 0;
+            }
+        }
+        pass.program = pass.alphaTest ? ShaderProgram::ZOnlyAlpha : ShaderProgram::ZOnly;
+        pass.writeColor = pass.blend = pass.anisotropic = false;
+        pass.depthTest = pass.depthWrite = true;
+        pass.nearestMin = pass.nearestMag = true;
+        pass.features = 0;
+    } else {
+        drawState(pass, node, view, bloomAvailable && (view.options.renderFlags2 & RenderFlag2::GlowFilter));
     }
-    pass.wrap |= bool(draw.mesh.parts[draw.part].flags & MeshPart::WrapTexture);
     return pass;
 }
 
@@ -855,5 +771,24 @@ video::BitmapRef loadMaterialTexture(video::TextureLoader& loader, const RenderD
     return loader.X_OpenTexture(name, bitmapFlags | (depth <= 16   ? 0x100100u
                                                      : depth <= 24 ? 0x80200u
                                                                    : 0x82000u));
+}
+
+// S3D_RenderMaterialPasses. Windows 0x004e1470
+const video::BitmapRef& defaultMaterialTexture(const video::TextureLoader& loader, unsigned unit) {
+    switch (unit) {
+    case 0:
+        return loader.gray;
+    case 1:
+        return loader.shaderNormals ? loader.normal : loader.lowNormal;
+    case 2:
+        return loader.white;
+    case 4:
+        // NONE_ENVI is the empty cube. ENVI substitutes for a missing named environment asset.
+        return loader.defaultEnvironment;
+    case 6:
+        return loader.occlusion;
+    default:
+        return loader.black;
+    }
 }
 } // namespace x3::engine3d

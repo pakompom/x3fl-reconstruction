@@ -6,6 +6,7 @@ namespace x3::engine3d {
 
 enum class ShaderProgram : std::uint8_t {
     SceneBuffer,
+    SceneBufferAlpha,
     BaseNormalShip,
     BaseNormalShipBumpOld,
     XtStandardLighting,
@@ -13,11 +14,14 @@ enum class ShaderProgram : std::uint8_t {
     XtStandardLightingDamage,
     Boron,
     Paranid,
+    Glass,
     Asteroid,
+    Moon,
     Planet,
     PlanetHaze,
     NebulaFog,
     ZOnly,
+    ZOnlyAlpha,
     Particle,
     BloomNormalize,
     BloomFilter,

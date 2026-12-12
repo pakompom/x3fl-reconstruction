@@ -14,26 +14,21 @@ Position scaledPosition(Vec3 v, float s) {
     return {v.x * s, v.y * s, v.z * s};
 }
 
-std::uint32_t particleColor(const Material& m, int opacity, std::uint32_t previous) {
+std::uint32_t particleColor(const Material& m, int opacity) {
     unsigned alpha = 255;
     auto rgb = m.emissive;
-    if (m.flags & 0xc0) {
+    if (m.flags & (MPF_MULTIPLY | MPF_MULTIPLY2X)) {
         for (auto& c : rgb) {
             c = std::uint8_t(c + opacity * (255 - c) / 255);
         }
-    } else if (m.flags & 0x400) {
+    } else if (m.flags & MPF_SRCCOLOR) {
         for (auto& c : rgb) {
             c = std::uint8_t(opacity * c / 255);
         }
-    } else if (m.flags & 6) {
+    } else if (m.flags & (MPF_DESTINATIONBLEND | MPF_ALPHABLEND)) {
         alpha = std::uint8_t(opacity);
     } else {
-#ifdef _WIN32
         return 0;
-#else
-        // ORIGINAL_BEHAVIOR: [port] For an unclassified material Linux reuses the last particle color. Windows uses zero.
-        return previous;
-#endif
     }
     return (alpha << 24) | (std::uint32_t(rgb[0]) << 16) | (std::uint32_t(rgb[1]) << 8) | rgb[2];
 }
@@ -67,12 +62,11 @@ ParticleBuffer Particles::build(const JobScene& scene, const SceneInstance& came
             slot = out.batches.back().firstParticle;
         }
     }
-    std::uint32_t color = 0;
     for (const auto& p : active_) {
         if (p.scene != &scene || p.texture < 0 || std::size_t(p.texture) >= materials.size()) {
             continue;
         }
-        color = particleColor(materials[p.texture], p.opacity, color);
+        const auto color = particleColor(materials[p.texture], p.opacity);
         const Position head = scaledPosition(p.position, scene.systemScale);
         const Position tail =
             (p.flags & ParticleEmitter::PEDF_TRAIL) ? scaledPosition(p.trail, scene.systemScale) : head;

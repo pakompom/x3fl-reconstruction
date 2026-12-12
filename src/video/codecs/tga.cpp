@@ -97,11 +97,9 @@ BitmapRef S_ReadTGA(std::span<const std::uint8_t> bytes, std::uint32_t flags, in
                 row = height - 1 - row;
             }
             auto column = pixel % width;
-#ifdef X3_D3D9
             if (bytes[TgaHeader::Descriptor] & kRightOrigin) {
                 column = width - 1 - column;
             }
-#endif
             auto out = level.pixels.data() + 4 * (row * width + column);
             if (stride >= 3) {
                 out[0] = p[2];
@@ -109,18 +107,14 @@ BitmapRef S_ReadTGA(std::span<const std::uint8_t> bytes, std::uint32_t flags, in
                 out[2] = p[0];
             } else if (stride == 1) {
                 out[0] = out[1] = out[2] = p[0];
-            }
-#ifdef X3_D3D9
-            else {
+            } else {
+                // ORIGINAL_BEHAVIOR: Windows expands two-byte true color as RGB555.
                 const unsigned packed = p[0] | (unsigned(p[1]) << 8);
                 for (unsigned j = 0; j < 3; ++j) {
                     unsigned c = (packed >> (10 - j * 5)) & 31;
                     out[j] = std::uint8_t((c << 3) | (c >> 2));
                 }
             }
-#else
-            // ORIGINAL_BUG: [port] Windows decodes two-byte pixels as RGB555. Linux skips their RGB copy.
-#endif
             out[3] = stride == 4 ? p[3] : 255;
         }
         cursor += (repeat ? 1 : packet) * stride;

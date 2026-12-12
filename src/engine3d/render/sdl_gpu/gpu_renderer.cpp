@@ -1,6 +1,7 @@
 #include "gpu_renderer.hpp"
 
 #include "engine3d/render/scene_buffers.hpp"
+#include "game/profile.hpp"
 #include "gpu_resources.hpp"
 #include "video/display.hpp"
 
@@ -58,7 +59,24 @@ struct Geometry {
 struct Quad {
     float left{-1}, top{1}, right{1}, bottom{-1};
     float u0{}, v0{}, u1{1}, v1{1};
+
+    void offsetUV(float du, float dv) {
+        u0 += du;
+        u1 += du;
+        v0 += dv;
+        v1 += dv;
+    }
 };
+
+// D3D9 samples integer pixel centers. SDL GPU's first sample is half a pixel to the right and down.
+FloatMatrix pixelCenterTransform(FloatMatrix matrix, const SceneView& view) {
+    const float x = 1.f / view.width, y = 1.f / view.height;
+    for (auto& row : matrix.row) {
+        row[0] += row[3] * x;
+        row[1] -= row[3] * y;
+    }
+    return matrix;
+}
 
 Float4 unpack(std::uint32_t color) {
     return {float(color >> 16 & 255) / 255, float(color >> 8 & 255) / 255, float(color & 255) / 255,
@@ -72,7 +90,13 @@ SDL_FColor background(const SceneInstance& camera) {
 
 SDL_GPUSampleCount sampleCount(SDL_GPUDevice* device, const system::SystemState& settings) {
     if (settings.renderFlags & system::RenderFlag::Antialiasing) {
-        for (int n = std::min(3, settings.antialias); n > 0; --n) {
+#ifdef _WIN32
+        // The Windows registry indexes 2x, 4x, 6x, 8x. As in D3D9, fall back to 2x for unsupported 6x.
+        const int requested = settings.antialias == 3 ? 3 : settings.antialias == 1 ? 2 : 1;
+#else
+        const int requested = std::min(3, settings.antialias);
+#endif
+        for (int n = requested; n > 0; --n) {
             auto samples = SDL_GPUSampleCount(n);
             if (SDL_GPUTextureSupportsSampleCount(device, colorFormat, samples) &&
                 SDL_GPUTextureSupportsSampleCount(device, depthFormat, samples)) {
@@ -81,6 +105,15 @@ SDL_GPUSampleCount sampleCount(SDL_GPUDevice* device, const system::SystemState&
         }
     }
     return SDL_GPU_SAMPLECOUNT_1;
+}
+
+int anisotropy(int mode) {
+#ifdef _WIN32
+    // VideoFilterMode is a zero-based list in the Windows registry. AF Mode in YAML uses zero for off.
+    return mode < 0 ? 0 : mode >= 1 && mode <= 3 ? 2 << mode : 2;
+#else
+    return 1 << std::clamp(mode, 0, 4);
+#endif
 }
 
 PipelineKey quadPipeline(ShaderProgram program = ShaderProgram::RenderPrimitive) {
@@ -100,12 +133,13 @@ struct GPURenderer::State {
     using Mesh = std::weak_ptr<RenderMesh>;
     std::map<Mesh, std::unordered_map<const RenderGroup*, Geometry>, std::owner_less<Mesh>> meshes;
     Image blank, black, blackCube;
-    Image scene, multisample, depth, environment, bloom[2];
+    Image defaults[7];
+    Image scene, multisample, depth, environment, environmentDepth, bloom[2];
     unsigned faces{};
     SDL_GPUCommandBuffer* commands{};
     SDL_GPURenderPass* pass{};
     SDL_GPUGraphicsPipeline* bound{};
-    bool hasDepth{};
+    const Image* passDepth{};
     SDL_GPUSampleCount passSamples{};
     unsigned pendingClear{};
     SDL_FColor clearColor{};
@@ -160,8 +194,8 @@ struct GPURenderer::State {
 
     void beginPass(const Image& image, unsigned clear, SDL_FColor color = {}, unsigned layer = 0) {
         endPass();
-        hasDepth = &image == &scene;
-        passSamples = hasDepth ? samples : SDL_GPU_SAMPLECOUNT_1;
+        passDepth = &image == &scene ? &depth : &image == &environment ? &environmentDepth : nullptr;
+        passSamples = &image == &scene ? samples : SDL_GPU_SAMPLECOUNT_1;
         const bool msaa = passSamples != SDL_GPU_SAMPLECOUNT_1;
         SDL_GPUColorTargetInfo target{};
         target.texture = msaa ? multisample.texture.get() : image.texture.get();
@@ -173,13 +207,13 @@ struct GPURenderer::State {
             target.resolve_texture = scene.texture.get();
         }
         SDL_GPUDepthStencilTargetInfo z{};
-        z.texture = depth.texture.get();
+        z.texture = passDepth ? passDepth->texture.get() : nullptr;
         z.clear_depth = 1;
         z.load_op = (clear & ClearDepth) ? SDL_GPU_LOADOP_CLEAR : SDL_GPU_LOADOP_LOAD;
         z.store_op = SDL_GPU_STOREOP_STORE;
         z.stencil_load_op = SDL_GPU_LOADOP_DONT_CARE;
         z.stencil_store_op = SDL_GPU_STOREOP_DONT_CARE;
-        pass = SDL_BeginGPURenderPass(frame(), &target, 1, hasDepth ? &z : nullptr);
+        pass = SDL_BeginGPURenderPass(frame(), &target, 1, passDepth ? &z : nullptr);
         if (!pass) {
             fail("Beginning GPU render pass");
         }
@@ -201,7 +235,7 @@ struct GPURenderer::State {
     }
 
     void screen() {
-        if (!pass || !hasDepth || pendingClear) {
+        if (!pass || passDepth != &depth || pendingClear) {
             beginPass(scene, std::exchange(pendingClear, 0u), clearColor);
         }
     }
@@ -213,7 +247,7 @@ struct GPURenderer::State {
 
     void bind(PipelineKey key, const ShaderUniforms& uniforms, SDL_GPUBufferBinding vertices,
               std::span<const SDL_GPUTextureSamplerBinding> bindings) {
-        key.depthTarget = hasDepth;
+        key.depthTarget = passDepth != nullptr;
         key.samples = passSamples;
         auto* pipeline = pipelines.get(key);
         if (pipeline != bound) {
@@ -233,11 +267,11 @@ struct GPURenderer::State {
     }
 
     void quad(PipelineKey key, const Image& texture, const ShaderUniforms& uniforms, Quad q = {},
-              bool wrap = false) {
+              Sampling sampling = {}) {
         const float coords[]{q.left, q.top,    q.u0, q.v0, q.right, q.top,    q.u1, q.v0,
                              q.left, q.bottom, q.u0, q.v1, q.right, q.bottom, q.u1, q.v1};
         const auto vertices = uploads.stream(std::as_bytes(std::span(coords)));
-        const SDL_GPUTextureSamplerBinding binding{texture.texture.get(), pipelines.sampler({wrap})};
+        const SDL_GPUTextureSamplerBinding binding{texture.texture.get(), pipelines.sampler(sampling)};
         bind(key, uniforms, vertices, {&binding, 1});
         SDL_DrawGPUPrimitives(pass, 4, 1, 0, 0);
     }
@@ -257,8 +291,7 @@ struct GPURenderer::State {
         return cached.image;
     }
 
-    const Image& texture(const SceneView& view, Word id, unsigned unit,
-                         const RenderTexture* resolved = nullptr) {
+    const Image& texture(const SceneView& view, Word id, unsigned unit, bool substitute = true) {
         const auto& defs = view.definitions;
         if (unit == 4 && faces == 6 && view.environmentFace < 0 && view.environmentReady &&
             unsigned(id) < defs.textures.size() &&
@@ -266,7 +299,7 @@ struct GPURenderer::State {
             return environment;
         }
         if (id > 0 && owner.textureOverride) {
-            const auto source = resolved ? *resolved : owner.textureOverride(id);
+            const auto source = owner.textureOverride(id);
             if (source.bitmap && source.bitmap->cube == (unit == 4)) {
                 const auto& image = update(id, source);
                 if (image.texture) {
@@ -274,7 +307,19 @@ struct GPURenderer::State {
                 }
             }
         }
-        return unit == 4 ? blackCube : unit == 3 ? blank : black;
+        if (substitute) {
+            auto& fallback = defaults[unit];
+            if (!fallback.texture) {
+                const auto& bitmap = defaultMaterialTexture(owner.textures_, unit);
+                if (bitmap && bitmap->cube == (unit == 4)) {
+                    uploads.upload(fallback, *bitmap);
+                }
+            }
+            if (fallback.texture) {
+                return fallback;
+            }
+        }
+        return unit == 4 ? blackCube : unit == 3 || unit == 5 ? blank : black;
     }
 
     const Geometry& geometry(const std::shared_ptr<RenderMesh>& mesh, const RenderGroup& group) {
@@ -300,13 +345,25 @@ void GPURenderer::initialize(video::Display& display, system::SystemState& setti
                              : shaderFormat == SDL_GPU_SHADERFORMAT_DXIL ? "DXIL"
                                                                          : "SPIR-V";
     display.multisampleCount = s.samples == SDL_GPU_SAMPLECOUNT_1 ? 0 : 1 << int(s.samples);
-    settings.modelLodScale = settings.shaderQuality == 0 ? 1.4f : settings.shaderQuality == 1 ? 1.2f : 1.f;
+    // S_Create3DDevice on hardware supporting ps_3_0. Windows 0x004f2370
+    settings.modelLodScale = settings.shaderQuality == 0 ? 1.2f : settings.shaderQuality == 1 ? 1.15f : 1.f;
+    if (settings.shaderQuality < 2) {
+        settings.renderFlags2 &= ~RenderFlag2::GlowFilter;
+    }
+    if (!settings.shaderQuality) {
+        settings.renderFlags2 |= RenderFlag2::DisableEnvironmentMapping;
+    } else {
+        settings.renderFlags2 &= ~RenderFlag2::DisableEnvironmentMapping;
+    }
+    // The translated shaders use the ps_3_0 normal format at all quality settings.
+    settings.renderFlags2 &= ~RenderFlag2::LowQualityBumpMaps;
+    textures_.shaderNormals = true;
     settings.antialiasName =
         display.multisampleCount ? std::to_string(display.multisampleCount) + "x" : "NONE";
-    settings.anisotropicName = settings.renderFlags2 & RenderFlag2::AnisotropicFiltering
-                                   ? std::to_string(1 << std::clamp(settings.anisotropic, 0, 4)) + "x"
+    const int level = anisotropy(settings.anisotropic);
+    settings.anisotropicName = (settings.renderFlags2 & RenderFlag2::AnisotropicFiltering) && level > 1
+                                   ? std::to_string(level) + "x"
                                    : "NONE";
-    textures_.shaderNormals = false;
 }
 
 DrawableViewport GPURenderer::drawableViewport() const {
@@ -358,13 +415,13 @@ void GPURenderer::clearCameraBuffers(const SceneInstance& camera, std::uint32_t 
 void GPURenderer::beginView(const SceneView& view) {
     auto& s = *state_;
     const int w = int(s.scene.width), h = int(s.scene.height);
-    const int y = view.camera.deviceViewport == CameraViewport::Updated ? h - view.y - view.height : view.y;
-    const bool full = !view.x && !y && view.width == w && view.height == h;
+    // S3D_UpdateCameraViewport (Windows 0x004dbdf0) measures Y from the top of the surface.
+    const bool full = !view.x && !view.y && view.width == w && view.height == h;
     if (full) {
         clearCameraBuffers(view.camera, view.options.renderFlags);
     }
     s.screen();
-    s.setViewport({view.x, y, view.width, view.height});
+    s.setViewport({view.x, view.y, view.width, view.height});
     if (!full) {
         // Attachment clears would also erase the main camera behind an inset monitor.
         const unsigned mask = cameraClearMask(view.camera, view.options.renderFlags);
@@ -385,7 +442,8 @@ bool GPURenderer::beginEnvironment() {
     if (!s.environment.texture) {
         s.environment =
             createImage(s.device, 256, 256, sampledTarget, colorFormat, SDL_GPU_SAMPLECOUNT_1, 9, true);
-        s.environment.mip = video::MipFilter::Linear;
+        s.environmentDepth =
+            createImage(s.device, 256, 256, SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET, depthFormat);
     }
     s.faces = 0;
     return true;
@@ -393,7 +451,7 @@ bool GPURenderer::beginEnvironment() {
 
 bool GPURenderer::selectEnvironmentFace(unsigned face) {
     auto& s = *state_;
-    s.beginPass(s.environment, ClearColor, {}, face);
+    s.beginPass(s.environment, ClearColor | ClearDepth, {}, face);
     ++s.faces;
     return true;
 }
@@ -420,20 +478,29 @@ void GPURenderer::composite(const RenderFrameOptions&) {
         }
     }
     ShaderUniforms uniforms{};
+    // Windows bloom.fb DEFAULT uses the unshifted scene UV, then adds 1/ViewPortSize
+    // for the half-resolution glow map. Account for D3D9's integer pixel centers at each size.
+    const float dx = 1.f / s.scene.width, dy = 1.f / s.scene.height;
+    Quad downsample;
+    downsample.offsetUV(-.5f / w, -.5f / h);
     s.beginPass(s.bloom[0], ClearColor);
-    s.quad(quadPipeline(ShaderProgram::BloomNormalize), s.scene, uniforms);
+    s.quad(quadPipeline(ShaderProgram::BloomNormalize), s.scene, uniforms, downsample);
+    Quad filter;
+    filter.offsetUV(dx - .5f / w, dy - .5f / h);
     for (int i = 0; i < 2; ++i) {
         s.beginPass(s.bloom[1 - i], ClearColor);
-        uniforms.material[ShaderUniforms::FilterStep] = {i == 0 ? 1.f / w : 0, i == 1 ? 1.f / h : 0};
-        s.quad(quadPipeline(ShaderProgram::BloomFilter), s.bloom[i], uniforms);
+        uniforms.material[ShaderUniforms::FilterStep] = {i == 0 ? 2 * dx : 0, i == 1 ? 2 * dy : 0};
+        s.quad(quadPipeline(ShaderProgram::BloomFilter), s.bloom[i], uniforms, filter);
     }
     s.screen();
     auto key = quadPipeline(ShaderProgram::BloomCombine);
     key.blend = true;
-    key.source = BlendFactor::InvDstColor;
-    key.destination = BlendFactor::One;
-    key.mask = rgb;
-    s.quad(key, s.bloom[0], uniforms);
+    key.source = BlendFactor::One;
+    key.destination = BlendFactor::InvSrcColor;
+    key.alpha = AlphaBlend::Clear;
+    Quad combine;
+    combine.offsetUV(.5f * dx, .5f * dy);
+    s.quad(key, s.bloom[0], uniforms, combine);
 }
 
 // S3D_RenderMaterialPasses. Linux 0x0817ca80 | Windows 0x004e1470
@@ -448,14 +515,31 @@ void GPURenderer::draw(const SceneView& view, const DrawPart& draw) {
     const auto m = prepareMeshTransform(view, draw);
     const auto lights = selectLights(draw, view);
     ShaderUniforms u{};
-    u.clip = m.clip;
+    u.clip = pixelCenterTransform(m.clip, view);
+    u.tint = materialQualityColor(gameEdition() == GameEdition::FL ? draw.node.qualityModifier : 0);
     u.world = m.world;
     u.worldInverseTranspose = m.worldInverseTranspose;
     u.viewInverse = m.viewInverse;
     u.view = m.view;
     u.projection = m.projection;
     u.lights = lights.sources;
-    u.lightCount = float(lights.count);
+    // Windows binds an unclaimed major light as a point light when a shader lacks LightDir_Dir1.
+    // Reserve its data once, then vary the active count between materials sharing this mesh.
+    int singleDirectionCount = lights.count;
+    if (const auto* second = lights.primary[1]) {
+        const bool directional = second->flags & InstanceFlag::DirectionalLight;
+        if (directional ||
+            sub(sub(distance(draw.node.worldPosition, second->worldPosition), second->lightRange),
+                draw.node.size) <= 0) {
+            const auto& light = *second->deviceLight;
+            auto& target = u.lights[singleDirectionCount++];
+            target.position = {light.position[0], light.position[1], light.position[2], 0};
+            target.diffuse = lights.sources[1].diffuse;
+            target.attenuation =
+                directional ? Float3{1, 0, 0}
+                            : Float3{light.attenuation[0], light.attenuation[1], light.attenuation[2]};
+        }
+    }
     for (const auto& group : mesh->parts[draw.part].groups) {
         if (group.indexData.empty() || group.vertexData.empty()) {
             continue;
@@ -464,32 +548,29 @@ void GPURenderer::draw(const SceneView& view, const DrawPart& draw) {
         if (material.result == MaterialResult::EndPart) {
             break;
         }
-        if (material.result == MaterialResult::SkipGroup) {
-            continue;
-        }
-
         PipelineKey key{material.program, material.features,
                         group.usesTangents ? Layout::Tangents : Layout::Mesh};
-        RenderTexture bump;
-#ifndef _WIN32
-        // ORIGINAL_BEHAVIOR: [port] Linux 0x0817ff31 tests the loaded t_BumpTexture bitmap's
-        // DDS flag before choosing the ship program and its sampler set.
-        if (key.program == ShaderProgram::BaseNormalShip && (key.features & ShaderFeature::Bump) &&
-            textureOverride) {
-            bump = textureOverride(material.texture[1]);
-            if (bump.bitmap && !(bump.bitmap->flags & 0x400)) {
-                key.program = ShaderProgram::BaseNormalShipBumpOld;
-            }
-        }
-#endif
         key.depth = !material.depthTest ? Depth::Off : material.depthWrite ? Depth::Write : Depth::Read;
         key.cull = material.cull;
         key.blend = material.blend;
         key.source = material.source;
         key.destination = material.destination;
         key.mask = (material.writeColor ? rgb : 0) | (material.writeAlpha ? SDL_GPU_COLORCOMPONENT_A : 0);
+        if (material.writeAlpha && material.blend) {
+            // These Windows effect passes hard-code separate alpha factors in their state blocks.
+            if (material.effect == EffectKind::Effects) {
+                key.alpha = AlphaBlend::Screen;
+            } else if (material.effect == EffectKind::Advertising) {
+                key.alpha = AlphaBlend::Add;
+            } else if (material.clearAlpha && material.effect != EffectKind::Engine) {
+                key.alpha = AlphaBlend::Clear;
+            }
+        }
         u.uv = material.uv;
         u.color = material.color;
+        const bool oneDirection = key.program == ShaderProgram::Planet ||
+                                  key.program == ShaderProgram::Moon || key.program == ShaderProgram::Paranid;
+        u.lightCount = float(oneDirection ? singleDirectionCount : lights.count);
         u.fogBias = material.fogBias;
         u.fogSlope = material.fogSlope;
         u.alphaReference = material.alphaTest ? material.alphaReference : -1;
@@ -503,16 +584,17 @@ void GPURenderer::draw(const SceneView& view, const DrawPart& draw) {
         while (mask) {
             const unsigned unit = std::countr_zero(mask);
             mask &= mask - 1;
-            const auto& image =
-                s.texture(view, material.texture[unit], unit, unit == 1 && bump.resolved ? &bump : nullptr);
+            const auto& image = s.texture(view, material.texture[unit], unit);
             Sampling sampling{};
-            sampling.mip = image.mip;
             if (unit != 4) {
-                sampling.wrap = material.wrap || unit == 5;
+                sampling.wrap = material.wrap;
                 sampling.nearestMin = material.nearestMin;
                 sampling.nearestMag = material.nearestMag;
-                if (view.options.renderFlags2 & RenderFlag2::AnisotropicFiltering) {
-                    sampling.anisotropy = 1 << std::clamp(view.options.anisotropic, 0, 4);
+                if (material.effect != EffectKind::Gui && image.levels > 1) {
+                    sampling.mip = sampling.nearestMag ? video::MipFilter::Nearest : video::MipFilter::Linear;
+                }
+                if (material.anisotropic && (view.options.renderFlags2 & RenderFlag2::AnisotropicFiltering)) {
+                    sampling.anisotropy = anisotropy(view.options.anisotropic);
                 }
             }
             bindings[count++] = {image.texture.get(), s.pipelines.sampler(sampling)};
@@ -536,21 +618,28 @@ void GPURenderer::drawBatch(const SceneView& view, const BodyBatch& batch, const
     const auto& data = material.buffer->vertices;
     const auto vertices = s.uploads.stream(std::as_bytes(std::span(data)));
     const auto& image = s.texture(view, material.texture, 0);
-    const bool nearest = material.effect == "gui2d";
-    const SDL_GPUTextureSamplerBinding binding{image.texture.get(),
-                                               s.pipelines.sampler({false, nearest, nearest})};
-    PipelineKey key{ShaderProgram::SceneBuffer, 0, Layout::Batch};
+    const bool gui = material.effect == "gui2d";
+    const bool dust = material.effect == "stardust";
+    const Sampling sampling{!dust, gui, gui, gui ? video::MipFilter::Base : video::MipFilter::Linear};
+    const SDL_GPUTextureSamplerBinding binding{image.texture.get(), s.pipelines.sampler(sampling)};
+    PipelineKey key{gui || dust ? ShaderProgram::SceneBufferAlpha : ShaderProgram::SceneBuffer, 0,
+                    Layout::Batch};
     key.blend = true;
-    if (batch.instanceFlags2 & InstanceFlag2::Bullet) {
+    if (gui || dust) {
+        key.mask = rgb;
+    } else if (batch.instanceFlags2 & InstanceFlag2::Bullet) {
         key.source = BlendFactor::One;
         key.destination = BlendFactor::InvSrcColor;
         key.depth = Depth::Read;
     } else {
-        key.mask = rgb;
+        // ORIGINAL_DEVIATION: The generic INSTANCE technique inherits the last D3DX effect
+        // block. SDL batches only retain a texture and effect name, so use source alpha.
+        if (material.effect != "engine") {
+            key.alpha = AlphaBlend::Screen;
+        }
     }
     ShaderUniforms u{};
-    // ORIGINAL_BEHAVIOR: The projection bypass tests just the first character of the effect name.
-    u.clip = material.effect.starts_with('g') ? FloatMatrix::identity() : view.viewProjection;
+    u.clip = pixelCenterTransform(gui ? FloatMatrix::identity() : view.viewProjection, view);
     s.bind(key, u, vertices, {&binding, 1});
     SDL_DrawGPUPrimitives(s.pass, unsigned(data.size()), 1, 0, 0);
 }
@@ -568,7 +657,8 @@ void GPURenderer::drawParticles(const SceneView& view, const effects::ParticleBu
     key.mask = rgb;
     ShaderUniforms u{};
     u.view = view.view;
-    u.projection = view.projection;
+    u.projection = pixelCenterTransform(view.projection, view);
+    auto* sampler = s.pipelines.sampler({true, false, false, video::MipFilter::Linear});
     for (const auto& batch : particles.batches) {
         const auto capacity = particles.vertices.size() / 6;
         if (unsigned(batch.materialId) >= view.definitions.materials.size() ||
@@ -595,7 +685,7 @@ void GPURenderer::drawParticles(const SceneView& view, const effects::ParticleBu
         constexpr auto useAlpha = MPF_TEXTUREALPHA | MPF_ALPHABLEND;
         u.material[ShaderUniforms::TextureAlpha][0] = (mat.flags & useAlpha) == useAlpha ? 1.f : 0.f;
         const auto& texture = s.texture(view, mat.texture, 0);
-        const SDL_GPUTextureSamplerBinding binding{texture.texture.get(), s.pipelines.sampler({})};
+        const SDL_GPUTextureSamplerBinding binding{texture.texture.get(), sampler};
         s.bind(key, u, vertices, {&binding, 1});
         SDL_DrawGPUPrimitives(s.pass, unsigned(batch.particleCount * 6), 1, unsigned(batch.firstParticle * 6),
                               0);
@@ -612,24 +702,25 @@ void GPURenderer::drawFade(const SceneView&, std::uint32_t color) {
     }
 }
 
+// RenderScreenOverlay. Windows 0x004e7cc0
 void GPURenderer::drawOverlay(const SceneView& view, Word diffuse, Word alpha, bool tiled) {
     auto& s = *state_;
-    const auto& d = s.texture(view, diffuse, 0);
-    if (&d == &s.black) {
+    const auto& d = s.texture(view, diffuse, 0, false);
+    const auto& a = s.texture(view, alpha, 0, false);
+    if (&d == &s.black || &a == &s.black) {
         return;
     }
-    const auto& a = s.texture(view, alpha, 0);
     s.fullscreen();
     Quad q;
     q.u1 = tiled ? float(view.options.width) / d.width : 1;
-    q.v0 = tiled ? float(view.options.height) / d.height : 1;
-    q.v1 = 0;
+    q.v1 = tiled ? float(view.options.height) / d.height : 1;
+    const Sampling sampling{tiled, true, true};
     auto key = quadPipeline();
     key.mask = rgb;
     key.blend = true;
-    s.quad(key, a, {}, q, tiled);
+    s.quad(key, a, {}, q, sampling);
     key.source = key.destination = BlendFactor::One;
-    s.quad(key, d, {}, q, tiled);
+    s.quad(key, d, {}, q, sampling);
 }
 
 void GPURenderer::endFrame() {

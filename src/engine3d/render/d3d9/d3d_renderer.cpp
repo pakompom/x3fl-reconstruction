@@ -1043,16 +1043,14 @@ struct D3DRenderer::State {
     IDirect3DBaseTexture9* fallback(video::TextureLoader& loader, std::size_t unit) {
         auto& t = dummy[unit];
         if (!t.object) {
-            const video::BitmapRef defaults[]{loader.white,    loader.normal,      loader.white,
-                                              loader.black,    loader.environment, loader.black,
-                                              loader.occlusion};
-            if (defaults[unit] && (unit == 4) == defaults[unit]->cube) {
-                t.object = transfers.upload(device, *defaults[unit]);
+            const auto& stock = defaultMaterialTexture(loader, unit);
+            if (stock && (unit == 4) == stock->cube) {
+                t.object = transfers.upload(device, *stock);
             }
             if (!t.object) {
                 constexpr std::array<std::uint8_t, 4> kColor[]{
-                    {255, 255, 255, 255}, {128, 128, 255, 128}, {255, 255, 255, 255}, {0, 0, 0, 0},
-                    {0, 0, 0, 255},       {0, 0, 0, 0},         {255, 255, 255, 255}};
+                    {128, 128, 128, 255}, {128, 128, 255, 128}, {255, 255, 255, 255}, {0, 0, 0, 0},
+                    {0, 0, 0, 255},       {0, 0, 0, 0},         {0, 0, 0, 255}};
                 video::Bitmap bitmap;
                 bitmap.width = bitmap.height = 1;
                 bitmap.cube = unit == 4;
@@ -1685,77 +1683,26 @@ void materialConstants(Effect& fx, const ShaderMaterial& shader, const MaterialP
 
 // S3D_RenderMaterialPasses. Linux 0x0817ca80 | Windows 0x004e1470
 void classicConstants(Effect& fx, const MaterialPass& pass, const DrawPart& draw) {
-    const auto* local = pass.original;
-    const auto* global = pass.catalogMaterial;
-    if (!local && !global) {
+    if (!pass.original && !pass.catalogMaterial) {
         return;
     }
-    auto sum = [](const auto& color) { return color[0] + color[1] + color[2]; };
-    const auto emissive = local ? local->selfIllumination : global->selfIllumination;
-    float diffuseStrength = local ? local->textureValue * .01f : sum(global->diffuse) / 765.f;
-    Point emission{};
-    if (emissive) {
-        for (int i = 0; i < 3; ++i) {
-            emission[i] = emissive * (local ? local->diffuse[i] : global->diffuse[i]) / 25500.f;
-        }
-        emission[3] = 1;
-        diffuseStrength = 0;
-    } else if (global) {
-        for (int i = 0; i < 3; ++i) {
-            emission[i] = global->emissive[i] / 255.f;
-        }
-        emission[3] = 1;
+    for (auto name :
+         {"g_MatDiffuseStrength", "g_MatSpecularStrength", "g_MatSpecularPower", "g_MatReflectionStrength"}) {
+        fx.scalar(name, pass.uniform(name)->value[0]);
     }
-    const auto shininess = local ? local->shininess : global->shininess;
-    fx.scalar("g_MatDiffuseStrength", diffuseStrength);
-    fx.vector("g_MatEmissiveColor", emission);
-    fx.scalar("g_MatSpecularStrength", local ? local->shineStrength * .01f : sum(global->specular) / 255.f);
-    fx.scalar("g_MatSpecularPower", shininess ? float(1 + shininess)
-                                    : local   ? 1 + sum(local->specular) * .13020833f
-                                              : 30.f);
-    fx.scalar("g_MatReflectionStrength",
-              pass.texture[4] > 0 ? (local ? local->environmentStrength : global->environmentStrength) * .04f
-                                  : 0);
+    fx.vector("g_MatEmissiveColor", pass.uniform("g_MatEmissiveColor")->value);
     fx.integer("g_Wrap", (draw.mesh.parts[draw.part].flags & MeshPart::WrapTexture) ? 3 : 0);
-    auto flags = pass.classicFlags;
-    fx.integer("g_CullMode", (flags & MPF_2SIDED) ? D3DCULL_NONE : D3DCULL_CCW);
+    // Record the base state. Fog and alpha overrides vary between instances sharing this block.
+    const auto state = classicState(pass.classicFlags);
+    fx.integer("g_CullMode", state.cull ? D3DCULL_CCW : D3DCULL_NONE);
     fx.integer("g_BlendOp", D3DBLENDOP_ADD);
     fx.boolean("g_ZEnable", true);
     fx.scalar("g_AlphaValue", 1);
-    bool test = (flags & (MPF_ALPHATEST | MPF_DESTINATIONBLEND)) == MPF_ALPHATEST;
-    bool blend = (flags & kMaterialBlendMask) != 0;
-    int source = D3DBLEND_ONE;
-    int destination = D3DBLEND_ZERO;
-    if (flags & MPF_MULTIPLY) {
-        source = D3DBLEND_DESTCOLOR;
-        destination = D3DBLEND_ZERO;
-    } else if (flags & MPF_MULTIPLY2X) {
-        source = D3DBLEND_DESTCOLOR;
-        destination = D3DBLEND_SRCCOLOR;
-    } else if (flags & MPF_SRCCOLOR) {
-        source = D3DBLEND_SRCCOLOR;
-        destination = D3DBLEND_INVSRCCOLOR;
-    } else if (flags & MPF_ALPHABLEND) {
-        source = D3DBLEND_SRCALPHA;
-        destination = D3DBLEND_INVSRCALPHA;
-    } else if ((flags & (MPF_ALPHATEST | MPF_DESTINATIONBLEND)) == (MPF_ALPHATEST | MPF_DESTINATIONBLEND)) {
-        source = D3DBLEND_SRCALPHA;
-        destination = D3DBLEND_INVSRCALPHA;
-        blend = false;
-    } else if (flags & MPF_DESTINATIONBLEND) {
-        source = D3DBLEND_ONE;
-        destination = D3DBLEND_ONE;
-    }
-    if (test) {
-        source = D3DBLEND_ONE;
-        destination = D3DBLEND_ZERO;
-        blend = false;
-    }
-    fx.boolean("g_ALPHATESTENABLE", test);
-    fx.boolean("g_ZWriteEnable", test || !(flags & kMaterialBlendMask));
-    fx.boolean("g_AlphaBlendEnable", blend);
-    fx.integer("g_SrcBlend", source);
-    fx.integer("g_DestBlend", destination);
+    fx.boolean("g_ALPHATESTENABLE", state.alphaTest);
+    fx.boolean("g_ZWriteEnable", state.depthWrite);
+    fx.boolean("g_AlphaBlendEnable", state.blend);
+    fx.integer("g_SrcBlend", int(state.source) + 1);
+    fx.integer("g_DestBlend", int(state.destination) + 1);
 }
 
 // S3D_RenderMaterialPasses. Linux 0x0817ca80 | Windows 0x004e1470
@@ -1843,9 +1790,6 @@ void D3DRenderer::draw(const SceneView& view, const DrawPart& draw) {
         if (pass.result == MaterialResult::EndPart) {
             return;
         }
-        if (pass.result == MaterialResult::SkipGroup) {
-            continue;
-        }
         auto* m = pass.original;
         auto* shader = m && m->shader ? &*m->shader : nullptr;
         std::string name = shader ? shader->effect : view.lensflare ? "effects" : "standard_lighting";
@@ -1872,12 +1816,7 @@ void D3DRenderer::draw(const SceneView& view, const DrawPart& draw) {
         }
         const char* technique = "DEFAULT";
         if (depthOnly) {
-            bool alpha = (m ? m->flags : pass.classicFlags) & MPF_ALPHATEST;
-            if (auto* param = shader ? shader->parameter(ShaderParamId::AlphaTestEnable) : nullptr;
-                param && param->type == ShaderParamType::Integer) {
-                alpha = param->integer != 0;
-            }
-            technique = alpha ? "Z_Only_Alpha" : "Z_Only_Fast";
+            technique = pass.alphaTest ? "Z_Only_Alpha" : "Z_Only_Fast";
         } else if (!(draw.node.flags2 & InstanceFlag2::DisableBumpMapping)) {
             if (shader && pass.texture[1] > 0) {
                 technique = "BUMPMAP";
@@ -1993,7 +1932,7 @@ void D3DRenderer::draw(const SceneView& view, const DrawPart& draw) {
                 }
             }
             if ((draw.node.flags2 & InstanceFlag2::DisableDepthTest) ||
-                !(view.camera.cameraFlags & 0x800004)) {
+                !(view.camera.cameraFlags & (CameraFlag::DepthBuffer | CameraFlag::FocusNearPlane))) {
                 fx->boolean("g_ZEnable", false);
                 fx->boolean("g_ZWriteEnable", false);
             }
@@ -2006,12 +1945,8 @@ void D3DRenderer::draw(const SceneView& view, const DrawPart& draw) {
                 }
             }
         }
-        constexpr Point kQualityColors[]{{.5f, .5f, .5f, 1},       {.690f, .550f, .340f, 1},
-                                         {.955f, .637f, .538f, 1}, {.972f, .960f, .915f, 1},
-                                         {1, .766f, .336f, 1},     {1, .766f, .496f, 1}};
-        unsigned quality = draw.node.qualityModifier;
-        fx->vector("g_MatQualityColor", kQualityColors[quality < 6 ? quality : 0]);
-        if (draw.node.alphaOverride && (draw.node.flags2 & 0x8000000)) {
+        fx->vector("g_MatQualityColor", materialQualityColor(draw.node.qualityModifier));
+        if (draw.node.alphaOverride && (draw.node.flags2 & InstanceFlag2::ForceAlphaBlend)) {
             fx->boolean("g_AlphaBlendEnable", true);
             fx->boolean("g_ZWriteEnable", false);
             fx->integer("g_SrcBlend", D3DBLEND_SRCALPHA);
@@ -2025,7 +1960,7 @@ void D3DRenderer::draw(const SceneView& view, const DrawPart& draw) {
             }
             const bool blended = fx->flag("g_AlphaBlendEnable");
             const bool transparent = blended || fx->flag("g_ALPHATESTENABLE");
-            const bool maskCamera = view.camera.cameraFlags & 0x200000;
+            const bool maskCamera = view.camera.cameraFlags & CameraFlag::MaskGlow;
             const bool glow = bloom && !maskCamera && !transparent && pass.texture[3] > 0 &&
                               fx->parameter("t_LightMapTexture");
             fx->scalar("g_EnableGlow", glow ? 1.f : 0.f);
@@ -2271,6 +2206,7 @@ void D3DRenderer::drawFade(const SceneView& view, std::uint32_t color) {
     const Vertex v[]{{l, b, 0, 1, color}, {l, t, 0, 1, color}, {r, b, 0, 1, color}, {r, t, 0, 1, color}};
     d->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, v, sizeof(Vertex));
     states->setStreamSource(0, nullptr, 0, 0);
+    S3D_ResetAlphaAndCullState();
 }
 
 // RenderScreenOverlay. Linux 0x08179b90 | Windows 0x004e7cc0
@@ -2323,6 +2259,7 @@ void D3DRenderer::drawOverlay(const SceneView& view, Word diffuse, Word alpha, b
     d->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, vertices, sizeof(Vertex));
     states->SetTexture(0, nullptr);
     states->setStreamSource(0, nullptr, 0, 0);
+    S3D_ResetAlphaAndCullState();
 }
 
 void D3DRenderer::endFrame() {

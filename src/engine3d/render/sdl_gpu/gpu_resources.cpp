@@ -173,7 +173,6 @@ void Uploads::upload(Image& image, const video::Bitmap& bitmap) {
         image = createImage(device_, w, h, generate ? sampledTarget : SDL_GPU_TEXTUREUSAGE_SAMPLER, format,
                             SDL_GPU_SAMPLECOUNT_1, levels, bitmap.cube);
     }
-    image.mip = levels > 1 ? bitmap.mipFilter : video::MipFilter::Base;
     for (unsigned face = 0; face < image.layers; ++face) {
         const auto& chain = bitmap.faces[face];
         for (unsigned level = 0; level < (generate ? 1u : supplied); ++level) {
@@ -214,7 +213,7 @@ SDL_GPUSampler* Pipelines::sampler(Sampling key) {
         info.mag_filter = key.nearestMag ? SDL_GPU_FILTER_NEAREST : SDL_GPU_FILTER_LINEAR;
         info.mipmap_mode = key.mip == video::MipFilter::Linear ? SDL_GPU_SAMPLERMIPMAPMODE_LINEAR
                                                                : SDL_GPU_SAMPLERMIPMAPMODE_NEAREST;
-        info.max_lod = key.mip == video::MipFilter::Base || key.nearestMin ? 0.f : 32.f;
+        info.max_lod = key.mip == video::MipFilter::Base ? 0.f : 32.f;
         info.address_mode_u = info.address_mode_v = info.address_mode_w =
             key.wrap ? SDL_GPU_SAMPLERADDRESSMODE_REPEAT : SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
         info.enable_anisotropy = key.anisotropy > 1 && !key.nearestMin && !key.nearestMag;
@@ -303,6 +302,7 @@ struct VertexInput {
             buffer.pitch = sizeof(SceneBatchVertex);
             add(0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, offsetof(SceneBatchVertex, position));
             add(1, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2, offsetof(SceneBatchVertex, uv));
+            add(2, SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4_NORM, offsetof(SceneBatchVertex, color));
             break;
         case Layout::Particle: {
             using Vertex = effects::ParticleVertex;
@@ -344,9 +344,8 @@ void Pipelines::prepareScene(SDL_GPUSampleCount samples, bool glow) {
             }
             hull.mask = rgb;
             warm(hull);
-            // A fading cutout can still write depth. Glass only reads it.
+            // Fading hulls switch to depth reads. Cutouts retain the write pipeline above.
             hull.blend = true;
-            warm(hull);
             hull.depth = Depth::Read;
             warm(hull);
         }
@@ -356,11 +355,13 @@ void Pipelines::prepareScene(SDL_GPUSampleCount samples, bool glow) {
         PipelineKey depth{ShaderProgram::ZOnly, 0, Layout::Tangents, Depth::Write, cull};
         depth.mask = 0;
         warm(depth);
+        depth.program = ShaderProgram::ZOnlyAlpha;
+        warm(depth);
         const unsigned features = cull ? 0 : ShaderFeature::TwoSided;
-        warm({ShaderProgram::Texenv, features, Layout::Mesh, Depth::Read, cull, true, BlendFactor::One,
-              BlendFactor::InvSrcColor});
         warm({ShaderProgram::AdditiveEffect, features, Layout::Mesh, Depth::Read, cull, true,
-              BlendFactor::One, BlendFactor::One});
+              BlendFactor::One, BlendFactor::InvSrcColor, rgba, AlphaBlend::Screen});
+        warm({ShaderProgram::AdditiveEffect, features, Layout::Mesh, Depth::Read, cull, true,
+              BlendFactor::One, BlendFactor::One, rgba, AlphaBlend::Screen});
     }
     warm({ShaderProgram::BaseNormalShip, ShaderFeature::TwoSided, Layout::Tangents, Depth::Read, false, true,
           BlendFactor::One, BlendFactor::InvSrcColor, rgb});
@@ -368,10 +369,12 @@ void Pipelines::prepareScene(SDL_GPUSampleCount samples, bool glow) {
           BlendFactor::One, rgb});
     warm({ShaderProgram::BaseNormalShip, 0, Layout::Mesh, Depth::Read, false, true, BlendFactor::One,
           BlendFactor::One, rgb});
-    warm({ShaderProgram::Texenv, 0, Layout::Mesh, Depth::Read, true, true, BlendFactor::One,
-          BlendFactor::One});
+    warm({ShaderProgram::Texenv, ShaderFeature::TwoSided, Layout::Mesh, Depth::Off, false, true,
+          BlendFactor::SrcAlpha, BlendFactor::InvSrcAlpha, rgb});
     warm({ShaderProgram::AdEffects, ShaderFeature::TwoSided, Layout::Tangents, Depth::Read, false, true,
-          BlendFactor::SrcColor, BlendFactor::InvSrcColor});
+          BlendFactor::SrcColor, BlendFactor::InvSrcColor, rgba, AlphaBlend::Add});
+    warm({ShaderProgram::SceneBufferAlpha, 0, Layout::Batch, Depth::Off, false, true, BlendFactor::SrcAlpha,
+          BlendFactor::InvSrcAlpha, rgb});
     warm({ShaderProgram::SceneBuffer, 0, Layout::Batch, Depth::Read, false, true, BlendFactor::One,
           BlendFactor::InvSrcColor});
     warm({ShaderProgram::Particle, 0, Layout::Particle, Depth::Read, false, true, BlendFactor::SrcColor,
@@ -413,8 +416,22 @@ SDL_GPUGraphicsPipeline* Pipelines::get(PipelineKey key) {
     blend.enable_blend = key.blend;
     blend.src_color_blendfactor = factors[unsigned(key.source)];
     blend.dst_color_blendfactor = factors[unsigned(key.destination)];
-    blend.src_alpha_blendfactor = alphaFactor(key.source);
-    blend.dst_alpha_blendfactor = alphaFactor(key.destination);
+    switch (key.alpha) {
+    case AlphaBlend::MatchColor:
+        blend.src_alpha_blendfactor = alphaFactor(key.source);
+        blend.dst_alpha_blendfactor = alphaFactor(key.destination);
+        break;
+    case AlphaBlend::Clear:
+        blend.src_alpha_blendfactor = blend.dst_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ZERO;
+        break;
+    case AlphaBlend::Screen:
+        blend.src_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE;
+        blend.dst_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
+        break;
+    case AlphaBlend::Add:
+        blend.src_alpha_blendfactor = blend.dst_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE;
+        break;
+    }
     blend.color_blend_op = blend.alpha_blend_op = SDL_GPU_BLENDOP_ADD;
     blend.enable_color_write_mask = true;
     blend.color_write_mask = key.mask;

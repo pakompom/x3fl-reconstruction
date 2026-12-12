@@ -12,23 +12,25 @@ XT_SURFACE = SURFACE | FEATURES["XtFresnel"]
 TEXTURES = ("DIFFUSE", "NORMAL", "SPECULAR", "LIGHT", "ENVIRONMENT", "DETAIL", "OCCLUSION")
 
 # Program, vertex attribute locations, texture slots from MaterialPass, and optional features.
-# Bump adds the two tangent attributes and normal map.
+# Bump adds both tangent attributes, the normal map and, for XT materials, the detail map.
 PROGRAMS = [
-    ("SceneBuffer", "01", "0", 0),
-    ("BaseNormalShip", "012", "034", SURFACE),
-    # ORIGINAL_BEHAVIOR: [port] Linux BaseNormalShipBumpOld samples the specular map
-    # and uses the interpolated mesh normal directly (fragment shader at 0x08219aa4).
-    ("BaseNormalShipBumpOld", "012", "0234", 0),
-    ("XtStandardLighting", "012", "023456", XT_SURFACE),
-    ("XtTerraformer", "012", "023456", XT_SURFACE),
-    ("XtStandardLightingDamage", "012", "023456", XT_SURFACE),
+    ("SceneBuffer", "012", "0", 0),
+    ("SceneBufferAlpha", "012", "0", 0),
+    ("BaseNormalShip", "012", "0234", SURFACE),
+    ("BaseNormalShipBumpOld", "012", "0234", SURFACE),
+    ("XtStandardLighting", "012", "02346", XT_SURFACE),
+    ("XtTerraformer", "012", "02346", XT_SURFACE),
+    ("XtStandardLightingDamage", "012", "02346", XT_SURFACE),
     ("Boron", "012", "0234", SURFACE),
     ("Paranid", "012", "0234", SURFACE),
-    ("Asteroid", "012", "025", SURFACE),
+    ("Glass", "012", "024", FEATURES["TwoSided"]),
+    ("Asteroid", "012", "025", FEATURES["Bump"]),
+    ("Moon", "012", "0235", 0),
     ("Planet", "012", "03", 0),
     ("PlanetHaze", "02", "0", 0),
     ("NebulaFog", "01", "0", 0),
     ("ZOnly", "0", "", 0),
+    ("ZOnlyAlpha", "01", "0", 0),
     ("Particle", "0123", "0", 0),
     ("BloomNormalize", "01", "0", 0),
     ("BloomFilter", "01", "0", 0),
@@ -100,11 +102,13 @@ def variant(args, program, attributes, textures, vertex, bits):
         attributes = ""
         if bits & FEATURES["Bump"]:
             textures += "1"
-            if program == "BaseNormalShip":
-                textures += "2"
+            if program.startswith("Xt"):
+                textures += "5"
         for index, slot in enumerate(sorted(textures)):
             defines.append(f"{TEXTURES[int(slot)]}={index}")
-        uniforms = int(program not in {"ZOnly", "Tag", "SceneBuffer", "BloomNormalize", "BloomCombine"})
+        uniforms = int(
+            program not in {"ZOnly", "Tag", "SceneBuffer", "SceneBufferAlpha", "BloomNormalize", "BloomCombine"}
+        )
     return compile_stage(args, vertex, defines), mask(textures), uniforms, mask(attributes)
 
 

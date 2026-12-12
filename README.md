@@ -48,7 +48,7 @@ Unless marked TC or AP, function addresses refer to the Linux `X3FL_main` and Wi
 
 ## Build
 
-Install CMake 3.20+, a C++20 compiler and development packages for zlib and libxml2. The default build also needs SDL 3.2+, Python 3.8+ and the shader tools for your platform.
+Install CMake 3.20+, a C++20 compiler and development packages for zlib, libxml2 and [OpenAL Soft](https://openal-soft.org/). The default build also needs SDL 3.2+, Python 3.8+ and the shader tools for your platform.
 
 | Platform | Renderer | Shader tools |
 | --- | --- | --- |
@@ -56,7 +56,12 @@ Install CMake 3.20+, a C++20 compiler and development packages for zlib and libx
 | Linux (x86-64, i686) | Vulkan (experimental) | `glslc` |
 | Windows (x64, x86) | Direct3D 12 (experimental) | `dxc` |
 
-On **macOS and Linux**, install OpenAL, OpenSSL, libyaml and libjpeg development packages. For movies and voices, add `pkg-config` and the FFmpeg and libvorbisfile development packages.
+On **macOS and Linux**, install OpenSSL, libyaml and libjpeg development packages. For movies and voices, add `pkg-config` and the FFmpeg and libvorbisfile development packages.
+
+All platforms use OpenAL Soft for playback. CMake looks for its package config and can also use `pkg-config` on macOS and Linux.
+
+- **macOS with Homebrew** — Install `openal-soft` and add `-DOpenAL_ROOT="$(brew --prefix openal-soft)"` to the configure command below.
+- **Windows binary distribution** — Extract the OpenAL Soft binary ZIP and add `-DOpenAL_ROOT="C:/path/to/openal-soft-1.25.2-bin"`. CMake selects the matching architecture and copies `OpenAL32.dll` beside `x3_game.exe`.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release

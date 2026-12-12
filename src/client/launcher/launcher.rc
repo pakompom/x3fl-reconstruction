@@ -18,8 +18,7 @@ BEGIN
     PUSHBUTTON      "Controller...", 1199, 148, 23, 120, 19
     PUSHBUTTON      "Screenshots...", 1201, 20, 48, 120, 19
     PUSHBUTTON      "Mods...", 1242, 148, 48, 120, 19
-    AUTOCHECKBOX    "Enable EAX audio", 1241, 20, 75, 248, 12
-    AUTOCHECKBOX    "Start with default settings", 1108, 20, 91, 248, 12
+    AUTOCHECKBOX    "Start with default settings", 1108, 20, 80, 248, 12
     DEFPUSHBUTTON   "Play", IDOK, 118, 122, 86, 18
     PUSHBUTTON      "Cancel", IDCANCEL, 210, 122, 68, 18
 END

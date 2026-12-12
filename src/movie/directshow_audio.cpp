@@ -2,22 +2,23 @@
 
 #ifdef _WIN32
 #include <algorithm>
-#include <cstring>
 
 namespace x3::movie {
 
 // S_OpenMovie buffered audio setup. Linux 0x08182830 | Windows 0x004fdf90
-DirectShowAudio::OpenResult DirectShowAudio::open(IAudioMediaStream& stream, IDirectSound8& output) {
+DirectShowAudio::OpenResult DirectShowAudio::open(IAudioMediaStream& stream, bool audioOnly) {
     WAVEFORMATEX fmt{};
-    if (FAILED(stream.GetFormat(&fmt)) || !fmt.nAvgBytesPerSec || !fmt.wBitsPerSample) {
+    if (FAILED(stream.GetFormat(&fmt)) || fmt.wFormatTag != WAVE_FORMAT_PCM || fmt.wBitsPerSample != 16 ||
+        (fmt.nChannels != 1 && fmt.nChannels != 2) || fmt.nBlockAlign != 2 * fmt.nChannels ||
+        !fmt.nSamplesPerSec || fmt.nSamplesPerSec > INT_MAX / (2 * fmt.nBlockAlign)) {
         return OpenResult::AudioUnavailable;
     }
-    bytesPerSample_ = fmt.wBitsPerSample / 8;
-    auto chunk = std::uint32_t(2000u * fmt.nAvgBytesPerSec) / 1000;
-    capacity_ = std::uint32_t(5000u * fmt.nAvgBytesPerSec) / 1000;
-    if (!bytesPerSample_ || !capacity_ || !chunk) {
-        return OpenResult::AudioUnavailable;
-    }
+    rate_ = static_cast<ALsizei>(fmt.nSamplesPerSec);
+    frameBytes_ = fmt.nBlockAlign;
+    format_ = fmt.nChannels == 1 ? AL_FORMAT_MONO16 : AL_FORMAT_STEREO16;
+    // Keep the original two-second audio reads. A video shares its decoder graph with
+    // audio, so request smaller chunks to avoid waiting for two seconds of video frames.
+    const DWORD chunk = (audioOnly ? 2 * rate_ : std::max(1, rate_ / 10)) * frameBytes_;
     try {
         decoded_.resize(chunk);
     } catch (const std::bad_alloc&) {
@@ -28,172 +29,152 @@ DirectShowAudio::OpenResult DirectShowAudio::open(IAudioMediaStream& stream, IDi
         FAILED(data_->SetBuffer(chunk, decoded_.data(), 0)) || FAILED(data_->SetFormat(&fmt))) {
         return OpenResult::AudioUnavailable;
     }
-    // ORIGINAL_BEHAVIOR: A failure at CreateSample closes even a playable video, while a
-    // subsequent DirectSound buffer allocation failure allows the same movie to play silently.
     if (FAILED(stream.CreateSample(data_, 0, &sample_))) {
         return OpenResult::StreamFailure;
     }
-    DSBUFFERDESC desc{sizeof(desc)};
-    desc.dwFlags = DSBCAPS_LOCSOFTWARE | DSBCAPS_CTRLVOLUME | DSBCAPS_GETCURRENTPOSITION2;
-    desc.dwBufferBytes = capacity_;
-    desc.lpwfxFormat = &fmt;
-    return SUCCEEDED(output.CreateSoundBuffer(&desc, &buffer_, nullptr)) ? OpenResult::Ready
-                                                                         : OpenResult::AudioUnavailable;
+    alGetError();
+    alGenSources(1, &source_);
+    if (!source_) {
+        return OpenResult::AudioUnavailable;
+    }
+    alSourcei(source_, AL_SOURCE_RELATIVE, AL_TRUE);
+    alSourcef(source_, AL_ROLLOFF_FACTOR, 0);
+    alGenBuffers(static_cast<ALsizei>(buffers_.size()), buffers_.data());
+    return alGetError() == AL_NO_ERROR ? OpenResult::Ready : OpenResult::AudioUnavailable;
 }
 
 // Linux 0x08184ab0 | Windows 0x004fffe0
 void DirectShowAudio::clear() {
-    if (buffer_) {
-        buffer_->Stop();
+    stop();
+    if (source_) {
+        alDeleteSources(1, &source_);
+        source_ = 0;
     }
-    releaseMediaInterface(buffer_);
+    if (buffers_[0]) {
+        alDeleteBuffers(static_cast<ALsizei>(buffers_.size()), buffers_.data());
+        buffers_ = {};
+    }
     releaseMediaInterface(sample_);
     releaseMediaInterface(data_);
     decltype(decoded_){}.swap(decoded_);
 }
 
-bool DirectShowAudio::stopForSeek() {
-    if (outputState_ != OutputState::Idle && buffer_ && FAILED(buffer_->Stop())) {
-        return false;
-    }
-    outputState_ = OutputState::Idle;
-    return true;
-}
-
 bool DirectShowAudio::stop() {
-    if (buffer_ && FAILED(buffer_->Stop())) {
-        return false;
+    if (pending_) {
+        sample_->CompletionStatus(COMPSTAT_ABORT | COMPSTAT_WAIT, INFINITE);
+        pending_ = false;
     }
-    start();
-    return true;
+    ended_ = false;
+    next_ = 0;
+    if (!source_) {
+        return true;
+    }
+    alGetError();
+    alSourceStop(source_);
+    alSourcei(source_, AL_BUFFER, 0);
+    return alGetError() == AL_NO_ERROR;
 }
 
-bool DirectShowAudio::write(DWORD at, DWORD count, const BYTE* source) {
-    void* first{};
-    void* second{};
-    DWORD n{};
-    DWORD m{};
-    auto lock = [&] { return buffer_->Lock(at, count, &first, &n, &second, &m, 0); };
-    auto result = retry_(lock);
-    if (result == DSERR_BUFFERLOST && source) {
-        buffer_->Restore();
-        result = retry_(lock);
-    }
-    if (FAILED(result)) {
+bool DirectShowAudio::volume(int millibels) {
+    if (!source_) {
         return false;
     }
-    if (source) {
-        std::memcpy(first, source, n);
-        if (second) {
-            std::memcpy(second, source + n, m);
+    alGetError();
+    alSourcef(source_, AL_GAIN, audio::millibelsToGain(millibels));
+    return alGetError() == AL_NO_ERROR;
+}
+
+bool DirectShowAudio::queueSample(int startMs, int endMs) {
+    DWORD bytes{};
+    if (FAILED(data_->GetInfo(nullptr, nullptr, &bytes)) || bytes > decoded_.size()) {
+        return false;
+    }
+    if (!bytes) {
+        return true;
+    }
+    STREAM_TIME t0{};
+    STREAM_TIME t1{};
+    if (FAILED(sample_->GetSampleTimes(&t0, &t1, nullptr))) {
+        return false;
+    }
+    const auto first = t0 / 10000;
+    const auto last = t1 / 10000;
+    // ORIGINAL_DEVIATION: Trim speech preroll and the final sample to whole PCM frames.
+    // The Windows ring writer can split a stereo frame between channels.
+    auto offset = [&](int time) -> DWORD {
+        if (time <= first) {
+            return 0;
         }
-    } else {
-        std::memset(first, 0, n);
-        if (second) {
-            std::memset(second, 0, m);
+        if (time >= last) {
+            return bytes;
+        }
+        return static_cast<DWORD>((time - first) * (bytes / frameBytes_) / (last - first)) * frameBytes_;
+    };
+    const auto from = offset(startMs);
+    const auto to = endMs > 0 ? offset(endMs) : bytes;
+    if (endMs > 0 && last >= endMs) {
+        ended_ = true;
+    }
+    if (to > from) {
+        auto buffer = buffers_[next_];
+        alBufferData(buffer, format_, decoded_.data() + from, static_cast<ALsizei>(to - from), rate_);
+        alSourceQueueBuffers(source_, 1, &buffer);
+        next_ = (next_ + 1) % buffers_.size();
+        ALint state{};
+        alGetSourcei(source_, AL_SOURCE_STATE, &state);
+        if (state != AL_PLAYING) {
+            // The previous buffers may have finished while AMStream was decoding.
+            // Restart with only the new buffer, or OpenAL will replay the entire queue.
+            ALint count{};
+            alGetSourcei(source_, AL_BUFFERS_QUEUED, &count);
+            while (count-- > 1) {
+                ALuint old{};
+                alSourceUnqueueBuffers(source_, 1, &old);
+            }
+            alSourcePlay(source_);
         }
     }
-    return SUCCEEDED(buffer_->Unlock(first, n, second, m));
+    return alGetError() == AL_NO_ERROR;
 }
 
 // Linux 0x08183740 (OpenAL queue) | Windows 0x004fed40
-UpdateResult DirectShowAudio::pump(IMediaControl& control, IMediaPosition& clock, int startMs, int endMs) {
-    if (!buffer_ || !sample_) {
-        return UpdateResult::Failed;
+UpdateResult DirectShowAudio::pump(int startMs, int endMs) {
+    alGetError();
+    ALint played{};
+    alGetSourcei(source_, AL_BUFFERS_PROCESSED, &played);
+    while (played-- > 0) {
+        ALuint buffer{};
+        alSourceUnqueueBuffers(source_, 1, &buffer);
     }
-    if (outputState_ == OutputState::Idle && sampleState_ == SampleState::Request) {
-        buffer_->Stop();
-        remaining_ = 0;
-        writeAt_ = 0;
-        buffer_->SetCurrentPosition(0);
-    }
-    DWORD play{};
-    DWORD safeWrite{};
-    if (FAILED(buffer_->GetCurrentPosition(&play, &safeWrite))) {
-        return UpdateResult::Failed;
-    }
-    if (sampleState_ == SampleState::Pending && sample_->CompletionStatus(0, 0) == S_OK) {
-        sampleState_ = SampleState::Ready;
-    }
-    auto finish = [&] {
-        sampleState_ = SampleState::Ended;
-        control.Pause();
-        remaining_ = distance(play, writeAt_);
-        outputState_ = OutputState::Draining;
-    };
-    if (sampleState_ == SampleState::Ready) {
-        DWORD bytes{};
-        if (FAILED(data_->GetInfo(nullptr, nullptr, &bytes)) || bytes > decoded_.size()) {
-            return UpdateResult::Failed;
-        }
-        if (outputState_ == OutputState::Idle || distance(writeAt_, play) > bytes) {
-            STREAM_TIME t0{};
-            STREAM_TIME t1{};
-            STREAM_TIME now{};
-            sample_->GetSampleTimes(&t0, &t1, &now);
-            int first = static_cast<int>(t0 / 10000);
-            int last = static_cast<int>(t1 / 10000);
-            auto offset = [&](int time) {
-                std::int64_t result =
-                    first == last ? 0 : (std::int64_t(time) - first) * bytes / (std::int64_t(last) - first);
-                // ORIGINAL_BUG: Align to a scalar PCM sample, even on a stereo stream.
-                return result - result % bytesPerSample_;
-            };
-            auto from = first < startMs ? offset(startMs) : 0;
-            auto to = endMs > 0 && last > endMs ? offset(endMs) : bytes;
-            if (to <= from) {
-                sampleState_ = SampleState::Request;
-            } else if (0 <= from && to <= bytes &&
-                       write(writeAt_, static_cast<DWORD>(to - from), decoded_.data() + from)) {
-                sampleState_ = SampleState::Request;
-                writeAt_ = (writeAt_ + static_cast<DWORD>(to - from)) % capacity_;
-                if (outputState_ == OutputState::Idle) {
-                    if (FAILED(buffer_->Play(0, 0, DSBPLAY_LOOPING))) {
-                        return UpdateResult::Failed;
-                    }
-                    outputState_ = OutputState::Playing;
-                }
-            }
-            if (endMs > 0 && last >= endMs) {
-                finish();
-            }
-        }
-    }
-    if (sampleState_ == SampleState::Request) {
-        double current{};
-        clock.get_CurrentPosition(&current);
-        auto r = retry_([&] { return sample_->Update(SSUPDATE_ASYNC, nullptr, nullptr, 0); });
-        if (r == MS_S_ENDOFSTREAM) {
-            DWORD bytes{};
-            if (FAILED(data_->GetInfo(nullptr, nullptr, &bytes))) {
+    ALint queued{};
+    alGetSourcei(source_, AL_BUFFERS_QUEUED, &queued);
+    if (!ended_ && queued < static_cast<ALint>(buffers_.size())) {
+        HRESULT status{};
+        if (pending_) {
+            status = sample_->CompletionStatus(0, 0);
+        } else {
+            // End-of-stream can return a final short read. Clear the last byte count
+            // so that a zero-length end marker never repeats the preceding sample.
+            if (FAILED(data_->SetActual(0))) {
                 return UpdateResult::Failed;
             }
-            if (bytes) {
-                sampleState_ = SampleState::Ready;
-            } else {
-                finish();
+            status = retry_([&] { return sample_->Update(SSUPDATE_ASYNC, nullptr, nullptr, 0); });
+        }
+        pending_ = status == MS_S_PENDING;
+        if (status == S_OK || status == MS_S_ENDOFSTREAM) {
+            ended_ = status == MS_S_ENDOFSTREAM;
+            if (!queueSample(startMs, endMs)) {
+                return UpdateResult::Failed;
             }
-        } else {
-            // ORIGINAL_BUG: Any nonzero result other than end-of-stream is treated as pending, including errors.
-            sampleState_ = r == S_OK ? SampleState::Ready : SampleState::Pending;
+            alGetSourcei(source_, AL_BUFFERS_QUEUED, &queued);
+        } else if (!pending_ && status != MS_S_NOUPDATE && status != E_ABORT) {
+            return UpdateResult::Failed;
         }
     }
-    if (outputState_ != OutputState::Draining) {
-        return UpdateResult::Running;
+    if (alGetError() != AL_NO_ERROR) {
+        return UpdateResult::Failed;
     }
-    auto left = distance(play, writeAt_);
-    if (left && left <= remaining_) {
-        remaining_ = left;
-        auto silence = distance(writeAt_, play);
-        if (silence < distance(safeWrite, play)) {
-            write(writeAt_, silence, nullptr);
-        }
-        return UpdateResult::Running;
-    }
-    buffer_->Stop();
-    outputState_ = OutputState::Idle;
-    writeAt_ = 0;
-    return UpdateResult::Finished;
+    return ended_ && !queued ? UpdateResult::Finished : UpdateResult::Running;
 }
 } // namespace x3::movie
 #endif

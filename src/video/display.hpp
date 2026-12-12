@@ -209,12 +209,8 @@ public:
     }
 #endif
 
-    virtual void* window() const {
-        return nullptr;
-    }
-
     virtual bool canUpdateMovies() const {
-        return window() != nullptr;
+        return false;
     }
 
 protected:

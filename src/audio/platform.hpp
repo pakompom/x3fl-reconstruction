@@ -1,11 +1,10 @@
 #pragma once
 
 #include "sound_system.hpp"
-#include "wave_format.hpp"
 
 namespace x3::audio {
 
-// Sound effects and movies share a 50 dB range. Each backend handles muting separately.
+// Sound effects and movies share a 50 dB range.
 constexpr int volumeToMillibels(int level) {
     return engine3d::wrappingProduct(5000, level) / 256 - 5000;
 }
@@ -19,25 +18,18 @@ struct SoundCone {
     int volume{};
 };
 
-struct WindowsAudioOptions : WaveFormat {
-    std::function<void()> relieveMemoryPressure;
-};
+class OpenALContext;
 
 class NativeOutput : public ChannelOutput {
 public:
-    // Creates the platform's channel bank. The Windows path takes the game HWND.
-    // Device initialization updates the capability flags consumed by SFX.
-    static std::unique_ptr<NativeOutput> allocate(const WindowsAudioOptions& windows = {});
-    virtual bool initializeDevice(SoundSettings& settings, void* window) = 0;
+    static std::unique_ptr<NativeOutput> allocate();
+    // Effects and media share a device. On failure, disable sound for this session.
+    virtual void initializeDevice(SoundSettings& settings) = 0;
 
-    static std::unique_ptr<NativeOutput> open(SoundSettings& settings, void* window = nullptr,
-                                              const WindowsAudioOptions& windows = {}) {
-        auto output = allocate(windows);
-        return output && output->initializeDevice(settings, window) ? std::move(output) : nullptr;
+    std::shared_ptr<OpenALContext> context() const {
+        return context_;
     }
 
-    // Shared with the platform movie mixer (ALCcontext or IDirectSound8).
-    virtual void* playbackDevice() const = 0;
     virtual bool configure(int channel, const SoundCone& cone, int effectsVolume) = 0;
     virtual bool position(int channel, engine3d::Vec3 point) = 0;
     virtual bool direction(int channel, engine3d::Vec3 vector) = 0;
@@ -50,6 +42,7 @@ public:
     virtual void resume() = 0;
 
 protected:
+    std::shared_ptr<OpenALContext> context_;
     system::RecordCharge<0, 20> driverState_;
 };
 

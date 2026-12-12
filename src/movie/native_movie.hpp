@@ -7,7 +7,7 @@
 namespace x3::movie {
 
 struct NativeMovieOptions {
-    audio::NativeOutput* audio{};
+    std::shared_ptr<audio::OpenALContext> audio;
     std::function<std::uint32_t()> soundFlags;
     void* directDraw{}; // Windows IDirectDraw for the AMStream primary-video media stream.
     std::function<bool()> disableManualCodecControl;

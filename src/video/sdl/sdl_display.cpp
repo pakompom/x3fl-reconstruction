@@ -142,15 +142,8 @@ public:
         return window_;
     }
 
-    void* window() const override {
-#ifdef _WIN32
-        // DirectSound still requires the native window handle.
-        return window_ ? SDL_GetPointerProperty(SDL_GetWindowProperties(window_),
-                                                SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr)
-                       : nullptr;
-#else
-        return window_;
-#endif
+    bool canUpdateMovies() const override {
+        return window_ != nullptr;
     }
 
     void fill(Rect r, std::uint32_t rgb) override {

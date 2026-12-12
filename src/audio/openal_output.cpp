@@ -1,7 +1,5 @@
-#include "platform.hpp"
-
-#ifndef _WIN32
 #include "openal_context.hpp"
+#include "platform.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -27,8 +25,6 @@ class OpenALOutput final : public NativeOutput {
     };
 
     std::array<Slot, 32> slots_;
-    std::shared_ptr<OpenALContext> context_;
-    float savedGain_{};
 
     static bool valid(int n) {
         return n >= 0 && n < 32;
@@ -42,49 +38,41 @@ class OpenALOutput final : public NativeOutput {
     bool create(const std::shared_ptr<Sample>& sample, int n) {
         auto& slot = slots_[n];
         slot.handles = system::RecordCharge<0, 8>(true);
+        alGetError();
         alGenSources(1, &slot.source);
         alGenBuffers(1, &slot.buffer);
-        if (!slot.source || !slot.buffer) {
+        if (alGetError() != AL_NO_ERROR) {
             release(n);
             return false;
         }
         alBufferData(slot.buffer, sample->bytesPerSample == 2 ? AL_FORMAT_MONO16 : AL_FORMAT_MONO8,
                      sample->pcm.data(), static_cast<ALsizei>(sample->pcm.size()), sample->sourceRate);
-        alSourceQueueBuffers(slot.source, 1, &slot.buffer);
-        alSourcef(slot.source, AL_GAIN, 1.0f);
-        if (!(sample->pcmFlags & PcmFlag::Control3D)) {
-            setPan(slot.source, 0);
+        alSourcei(slot.source, AL_BUFFER, static_cast<ALint>(slot.buffer));
+        if (alGetError() != AL_NO_ERROR) {
+            release(n);
+            return false;
         }
         slot.sample = sample;
         return true;
     }
 
 public:
-    bool initializeDevice(SoundSettings& settings, void*) override {
+    // Linux 0x08160780, 0x08181d00 | Windows 0x004f72e0
+    void initializeDevice(SoundSettings& settings) override {
         driverState_ = system::RecordCharge<0, 20>(true);
-        if (!(settings.deviceFlags & DeviceFlag::NoEffects) && !initialize()) {
+        if (settings.deviceFlags & DeviceFlag::NoEffects) {
+            return;
+        }
+        context_ = OpenALContext::open();
+        if (!context_) {
             // ORIGINAL_DEVIATION: Linux persists disabled audio settings on failure.
-            // Mute only this session so the next launch can retry the default device.
             settings.deviceFlags &= ~(DeviceFlag::EffectsEnabled | DeviceFlag::MusicEnabled);
             settings.deviceFlags |= DeviceFlag::NoEffects | DeviceFlag::NoMusic;
-        }
-        return true;
-    }
-
-    // Linux 0x08160780, 0x08181d00 | Windows 0x004f72e0
-    bool initialize() {
-        context_ = OpenALContext::acquire();
-        if (!context_) {
-            return false;
+            return;
         }
         alDistanceModel(AL_INVERSE_DISTANCE_CLAMPED);
         alDopplerFactor(1);
         alSpeedOfSound(343300);
-        return true;
-    }
-
-    void* playbackDevice() const override {
-        return context_ ? context_->get() : nullptr;
     }
 
     ~OpenALOutput() override {
@@ -119,9 +107,8 @@ public:
             rate = sample->sampleRate;
         }
         int level = engine3d::wrap(std::int64_t(effectsVolume) * volume) / 320;
-        // ORIGINAL_BEHAVIOR: [port] A zero mixed level still gives a 2D source
-        // -5000 millibels on Linux. DirectSound sets it to -10000.
-        int millibels = volumeToMillibels(level);
+        // Keep the Windows mute level when the mixed 2D volume reaches zero.
+        int millibels = level ? volumeToMillibels(level) : -10000;
         alGetError();
         alSourcef(src, AL_GAIN, millibelsToGain(std::min(0, millibels)));
         slot.pending3D = (sample->pcmFlags & PcmFlag::Control3D) != 0;
@@ -129,17 +116,13 @@ public:
             return true;
         }
         setPan(src, pan ? 156 * pan - 10000 : 0);
-        // ORIGINAL_BUG: Reusing a source at normal speed leaves its previous pitch intact.
-        if (rate != sample->sampleRate) {
-            alSourcef(src, AL_PITCH, static_cast<float>(double(rate) / sample->sampleRate));
-        }
+        // Windows sets the frequency on every play, including reuse at normal speed.
+        alSourcef(src, AL_PITCH, static_cast<float>(double(rate) / sample->sampleRate));
         alSourcei(src, AL_LOOPING, frames == -1);
-        alGetError();
         alSource3f(src, AL_VELOCITY, 0, 0, 0);
         alSourcef(src, AL_ROLLOFF_FACTOR, 0);
         alSourcei(src, AL_SOURCE_RELATIVE, AL_TRUE);
         alSourcef(src, AL_REFERENCE_DISTANCE, 1);
-        alGetError();
         alSourcePlay(src);
         if (alGetError() == AL_NO_ERROR) {
             return true;
@@ -233,7 +216,9 @@ public:
         if (!source(n)) {
             return false;
         }
-        alSource3f(source(n), AL_VELOCITY, v.x / 10.0f, v.y / 10.0f, -float(v.z) / 10.0f);
+        // ORIGINAL_DEVIATION: Drop the Linux port's /10 scaling. Source velocity and the speed
+        // of sound already use the same units per second, matching Windows DirectSound.
+        alSource3f(source(n), AL_VELOCITY, float(v.x), float(v.y), -float(v.z));
         return true;
     }
 
@@ -281,30 +266,24 @@ public:
         return true;
     }
 
-    // Linux 0x08160830, 0x08160880 | Windows uses the focus/cooperative level of DirectSound
+    // Linux 0x08160830, 0x08160880 | Windows DirectSound handled focus automatically.
     void suspend() override {
-        if (!context_) {
-            return;
+        if (context_) {
+            context_->suspend();
         }
-        alGetListenerf(AL_GAIN, &savedGain_);
-        alListenerf(AL_GAIN, 0);
-        alcSuspendContext(context_->get());
     }
 
     void resume() override {
-        if (!context_) {
-            return;
+        if (context_) {
+            context_->resume();
         }
-        alcProcessContext(context_->get());
-        alListenerf(AL_GAIN, savedGain_);
     }
 };
 
 } // namespace
 
-std::unique_ptr<NativeOutput> NativeOutput::allocate(const WindowsAudioOptions&) {
+std::unique_ptr<NativeOutput> NativeOutput::allocate() {
     return std::make_unique<OpenALOutput>();
 }
 
 } // namespace x3::audio
-#endif

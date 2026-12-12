@@ -4,9 +4,11 @@ project(x3 LANGUAGES CXX)
 find_package(ZLIB REQUIRED)
 find_package(libdeflate CONFIG QUIET)
 find_package(LibXml2 REQUIRED)
+include(cmake/OpenALSoft.cmake)
 
 add_library(x3 STATIC
     src/audio/music.cpp
+    src/audio/openal_output.cpp
     src/audio/samples.cpp
     src/audio/scene_sound.cpp
     src/audio/sound_commands.cpp
@@ -216,7 +218,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_compile_definitions(x3 PUBLIC _FILE_OFFSET_BITS=64)
 endif()
 target_include_directories(x3 PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
-target_link_libraries(x3 PRIVATE ZLIB::ZLIB LibXml2::LibXml2 ${CMAKE_DL_LIBS})
+target_link_libraries(x3 PRIVATE ZLIB::ZLIB LibXml2::LibXml2 ${CMAKE_DL_LIBS} OpenAL::OpenAL)
 if(TARGET libdeflate::libdeflate_static OR TARGET libdeflate::libdeflate_shared)
     if(TARGET libdeflate::libdeflate_static)
         target_link_libraries(x3 PRIVATE libdeflate::libdeflate_static)
@@ -228,29 +230,20 @@ endif()
 if(WIN32)
     option(X3_D3D9 "Use the legacy Direct3D 9 renderer and Win32 launcher" OFF)
     target_sources(x3 PRIVATE
-        src/audio/directsound_output.cpp
         src/movie/directshow_audio.cpp
         src/movie/directshow_movie.cpp
         src/movie/windows_frame.cpp
     )
-    target_link_libraries(x3 PRIVATE advapi32 shell32 windowscodecs ole32 dsound dxguid
+    target_link_libraries(x3 PRIVATE advapi32 shell32 windowscodecs ole32 dxguid
                                        amstrmid strmiids dmoguids oleaut32 wbemuuid)
 else()
-    target_sources(x3 PRIVATE src/audio/openal_output.cpp src/movie/ffmpeg_movie.cpp)
+    target_sources(x3 PRIVATE src/movie/ffmpeg_movie.cpp)
     find_package(OpenSSL REQUIRED COMPONENTS Crypto)
     target_link_libraries(x3 PRIVATE OpenSSL::Crypto)
     find_path(LIBYAML_INCLUDE_DIR yaml.h REQUIRED)
     find_library(LIBYAML_LIBRARY NAMES yaml REQUIRED)
     target_include_directories(x3 PRIVATE ${LIBYAML_INCLUDE_DIR})
     target_link_libraries(x3 PRIVATE ${LIBYAML_LIBRARY})
-    find_package(OpenAL REQUIRED)
-    if(TARGET OpenAL::OpenAL)
-        target_link_libraries(x3 PRIVATE OpenAL::OpenAL)
-    else()
-        # FindOpenAL first provided the imported target in CMake 3.25.
-        target_include_directories(x3 PRIVATE ${OPENAL_INCLUDE_DIR})
-        target_link_libraries(x3 PRIVATE ${OPENAL_LIBRARY})
-    endif()
     find_package(PkgConfig QUIET)
     if(PkgConfig_FOUND)
         pkg_check_modules(MOVIE_CODECS QUIET IMPORTED_TARGET libavformat libavcodec libavutil libswscale libswresample vorbisfile)
@@ -398,6 +391,13 @@ endif()
 add_executable(x3_game src/client/main.cpp)
 if(WIN32)
     target_sources(x3_game PRIVATE src/client/win_main.cpp)
+    if(openal_sdk_dll)
+        # Both import libraries request OpenAL32.dll, including the 64-bit build.
+        add_custom_command(TARGET x3_game POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${openal_sdk_dll}"
+                    "$<TARGET_FILE_DIR:x3_game>/OpenAL32.dll"
+            VERBATIM)
+    endif()
     if(X3_D3D9)
         enable_language(RC)
         target_sources(x3_game PRIVATE

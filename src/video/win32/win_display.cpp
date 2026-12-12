@@ -187,10 +187,6 @@ public:
         return device_.ptr;
     }
 
-    void* window() const override {
-        return window_;
-    }
-
     // S_UpdateMoviePlayback. Windows 0x004ffaf0 | Linux 0x081845e0 uses graphics initialization.
     bool canUpdateMovies() const override {
         return active_ || (input.flags & InputFlag::RunInBackground);
@@ -235,6 +231,7 @@ public:
         pollMouse();
         joystick_.poll();
         MSG msg{};
+        bool suspended = false;
         while (!input.quit) {
             if (closeRequested_) {
                 closeRequested_ = false;
@@ -249,9 +246,16 @@ public:
                 if (!PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
                     break;
                 }
-            } else if (GetMessageW(&msg, nullptr, 0, 0) <= 0) {
-                input.quit = true;
-                break;
+            } else {
+                // DirectSound used to handle focus loss. Pause only while the game waits.
+                if (!suspended && suspendAudio) {
+                    suspendAudio();
+                    suspended = true;
+                }
+                if (GetMessageW(&msg, nullptr, 0, 0) <= 0) {
+                    input.quit = true;
+                    break;
+                }
             }
             if (msg.message == WM_QUIT) {
                 input.quit = true;
@@ -259,6 +263,9 @@ public:
             }
             TranslateMessage(&msg);
             DispatchMessageW(&msg);
+        }
+        if (suspended && resumeAudio) {
+            resumeAudio();
         }
     }
 

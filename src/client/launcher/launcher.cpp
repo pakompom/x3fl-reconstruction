@@ -51,7 +51,6 @@ void Win_ReadLauncherCheckboxes(HWND dialog, system::SystemState& s) {
     setFlag(s.profilingFlags, system::ProfilingFlag::IgnoreSavedSettings, checked(1108));
     // The disabled benchmark option and the absent control 1110 both read as unchecked.
     s.profilingFlags &= ~(system::ProfilingFlag::Benchmark | 0x20u);
-    setFlag(s.soundFlags, audio::DeviceFlag::EaxRequested, checked(1241));
 }
 
 // Win_FinishLauncherDialog and Win_DeleteProductRegistryKey. Windows 0x004fc870, 0x004d7500
@@ -81,12 +80,9 @@ INT_PTR CALLBACK Win_LauncherDialogProc(HWND dialog, UINT message, WPARAM param,
         SetWindowLongPtrA(dialog, DWLP_USER, value);
         auto& ui = state.ui;
         CheckDlgButton(dialog, 1108, BST_UNCHECKED);
-        CheckDlgButton(dialog, 1241,
-                       ui.settings.soundFlags & audio::DeviceFlag::EaxRequested ? BST_CHECKED
-                                                                                : BST_UNCHECKED);
         EnableWindow(GetDlgItem(dialog, 1242), !ui.assets.directoryEntries(gamePath("mods/*.cat")).empty());
         SetDlgItemTextA(dialog, IDD_LAUNCHER, gameProfile().title);
-        localize(dialog, ui, 1910, 0, {IDD_LAUNCHER, 1197, 1199, 1201, 1242, 1241, 1108});
+        localize(dialog, ui, 1910, 0, {IDD_LAUNCHER, 1197, 1199, 1201, 1242, 1108});
         labelActions(dialog, state);
         ui.systemTimer = 12;
         if (state.readPad) {

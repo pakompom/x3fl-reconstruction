@@ -101,7 +101,6 @@ public:
 
 class LinuxMovie final : public MovieStream {
     NativeMovieOptions options_;
-    std::shared_ptr<audio::OpenALContext> context_;
     std::uint32_t flags_;
     Track video_;
     Track audio_;
@@ -131,7 +130,7 @@ class LinuxMovie final : public MovieStream {
     std::deque<double> timestamps_;
 
     bool makeSource(int channels, int rate) {
-        if (!context_ || channels <= 0 || rate <= 0) {
+        if (!options_.audio || channels <= 0 || rate <= 0) {
             return false;
         }
         sampleRate_ = rate;
@@ -414,8 +413,8 @@ class LinuxMovie final : public MovieStream {
     }
 
 public:
-    LinuxMovie(std::uint32_t flags, NativeMovieOptions options, std::shared_ptr<audio::OpenALContext> context)
-        : options_(std::move(options)), context_(std::move(context)), flags_(flags) {
+    LinuxMovie(std::uint32_t flags, NativeMovieOptions options)
+        : options_(std::move(options)), flags_(flags) {
         system::accountRepresentedAllocation(0, 0x1150);
     }
 
@@ -442,7 +441,7 @@ public:
         }
         // ORIGINAL_BUG: A video with an audio track opens the second demuxer even when
         // the movie was explicitly loaded with noAudio.
-        if (context_ && video_.first(AVMEDIA_TYPE_AUDIO) >= 0 &&
+        if (options_.audio && video_.first(AVMEDIA_TYPE_AUDIO) >= 0 &&
             (!audio_.open(path, AVMEDIA_TYPE_AUDIO) ||
              !makeSource(audio_.codec->ch_layout.nb_channels, audio_.codec->sample_rate))) {
             return false;
@@ -611,13 +610,12 @@ public:
 
 // S_InitMovieSystem and S_OpenMovie. Linux 0x081836d0, 0x08182830 | Windows 0x004fdf90
 OpenStream nativeOpener(const vfs::AssetStore& assets, NativeMovieOptions options) {
-    auto context = audio::OpenALContext::acquire();
-    return [&assets, options = std::move(options),
-            context](int id, std::uint32_t flags) -> std::unique_ptr<MovieStream> {
-        auto movie = std::make_unique<LinuxMovie>(flags, options, context);
-        auto file = findMediaFile(assets, id, options.discRoot);
-        return file && movie->open(*file) ? std::move(movie) : nullptr;
-    };
+    return
+        [&assets, options = std::move(options)](int id, std::uint32_t flags) -> std::unique_ptr<MovieStream> {
+            auto movie = std::make_unique<LinuxMovie>(flags, options);
+            auto file = findMediaFile(assets, id, options.discRoot);
+            return file && movie->open(*file) ? std::move(movie) : nullptr;
+        };
 }
 } // namespace x3::movie
 #else

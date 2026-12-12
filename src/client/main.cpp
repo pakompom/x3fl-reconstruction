@@ -131,16 +131,7 @@ int CL_RunGameWithExceptionHandler(int argc, char** argv) {
 #else
         auto display = video::allocateDisplay(settings);
 #endif
-        audio::WindowsAudioOptions wave{settings.waveFormat};
-        wave.relieveMemoryPressure = [&] {
-            if (display->relieveMemoryPressure) {
-                display->relieveMemoryPressure();
-            }
-        };
-        auto audio = audio::NativeOutput::allocate(wave);
-        if (!audio) {
-            client::P_Leave(2);
-        }
+        auto audio = audio::NativeOutput::allocate();
         display->suspendAudio = [&] { audio->suspend(); };
         display->resumeAudio = [&] { audio->resume(); };
         audio::SoundSettings sound{settings.soundFlags,
@@ -240,13 +231,11 @@ int CL_RunGameWithExceptionHandler(int argc, char** argv) {
         };
         game.openAudio = [&] {
             sound.deviceFlags = settings.soundFlags;
-            if (!audio->initializeDevice(sound, display->window())) {
-                client::P_Leave(2);
-            }
+            audio->initializeDevice(sound);
             game.sound.setDeviceFlags(sound.deviceFlags);
             movie::NativeMovieOptions media;
             media.windowsSampleRate = settings.waveFormat.sampleRate;
-            media.audio = audio.get();
+            media.audio = audio->context();
             media.soundFlags = [&] { return settings.soundFlags; };
             media.disableManualCodecControl = [&] {
                 return (settings.renderFlags2 & system::RenderFlag2::DisableManualCodecControl) != 0;

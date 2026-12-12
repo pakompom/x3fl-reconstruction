@@ -1,6 +1,7 @@
 #pragma once
 
 #ifdef _WIN32
+#include "audio/openal_context.hpp"
 #include "native_movie.hpp"
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -8,8 +9,8 @@
 #include <windows.h>
 #include <dshow.h>
 #include <amstream.h>
+#include <array>
 #include <austream.h>
-#include <dsound.h>
 
 namespace x3::movie {
 
@@ -45,7 +46,7 @@ private:
     bool inHandler_{};
 };
 
-// Two seconds of decoded AMStream samples feed a five-second software DirectSound ring.
+// DirectShow decodes into one asynchronous sample. OpenAL owns the queued PCM copies.
 class DirectShowAudio {
 public:
     enum class OpenResult { Ready, AudioUnavailable, StreamFailure };
@@ -56,44 +57,27 @@ public:
         clear();
     }
 
-    OpenResult open(IAudioMediaStream& stream, IDirectSound8& output);
+    OpenResult open(IAudioMediaStream& stream, bool audioOnly);
     void clear();
     bool stop();
-    bool stopForSeek();
-
-    void start() {
-        outputState_ = OutputState::Idle;
-        sampleState_ = SampleState::Request;
-    }
-
-    void busyVideoSample() {
-        outputState_ = OutputState::Playing;
-    }
-
-    bool volume(LONG level) {
-        return buffer_ && SUCCEEDED(buffer_->SetVolume(level));
-    }
-
-    UpdateResult pump(IMediaControl&, IMediaPosition&, int startMs, int endMs);
+    bool volume(int millibels);
+    UpdateResult pump(int startMs, int endMs);
 
 private:
-    enum class OutputState { Idle, Playing, Draining } outputState_{OutputState::Idle};
-    enum class SampleState { Request, Pending, Ready, Ended } sampleState_{SampleState::Request};
     MovieAllocationRetry& retry_;
     IAudioData* data_{};
     IAudioStreamSample* sample_{};
-    IDirectSoundBuffer* buffer_{};
     system::NativeVector<BYTE, 0> decoded_;
-    DWORD capacity_{};
-    DWORD writeAt_{};
-    DWORD remaining_{};
-    int bytesPerSample_{};
+    ALuint source_{};
+    std::array<ALuint, 3> buffers_{};
+    std::size_t next_{};
+    ALenum format_{};
+    ALsizei rate_{};
+    int frameBytes_{};
+    bool pending_{};
+    bool ended_{};
 
-    DWORD distance(DWORD from, DWORD to) const {
-        return (capacity_ + to - from) % capacity_;
-    }
-
-    bool write(DWORD offset, DWORD count, const BYTE* source);
+    bool queueSample(int startMs, int endMs);
 };
 
 } // namespace x3::movie

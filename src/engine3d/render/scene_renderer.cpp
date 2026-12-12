@@ -1,7 +1,6 @@
 #include "engine3d/assets/body_store.hpp"
 #include "engine3d/projection.hpp"
 #include "engine3d/scene/texture_animations.hpp"
-#include "game/profile.hpp"
 #include "render_material.hpp"
 #include "render_visibility.hpp"
 #include "renderer.hpp"
@@ -20,10 +19,6 @@ namespace RenderFlag = system::RenderFlag;
 namespace RenderFlag2 = system::RenderFlag2;
 
 namespace {
-Word floatDistance(Vec3 v) {
-    return length(v);
-}
-
 // Linux 0x08082c80 | Windows 0x004a2ab0
 SceneInstance* findBone(SceneInstance& node, std::string_view name) {
     if (auto* path = node.path(); path && !path->name.empty() && system::equalIgnoreCase(path->name, name)) {
@@ -117,7 +112,7 @@ void wrapStarfield(SceneInstance& node, SceneInstance& camera, SceneGraph& graph
     Vec3 offset = node.position - camera.position;
     offset = {wrapAxis(offset.x), wrapAxis(offset.y), wrapAxis(offset.z)};
     node.worldPosition = offset + camera.position;
-    float relativeDistance = float(fixedDiv(floatDistance(offset), 0x100000)) * kFixedToFloat;
+    float relativeDistance = float(fixedDiv(renderDistance(offset), 0x100000)) * kFixedToFloat;
     if (camera.cameraFlags & CameraFlag::AnimateStarfieldStreaks) {
         Vec3 delta = offset - node.velocity;
         node.velocity = offset;
@@ -182,7 +177,7 @@ void selectDetail(SceneInstance& node, const SceneView& view, SceneGraph& graph,
     }
     Word total = graph.totalSize(node);
     if ((view.camera.cameraFlags & CameraFlag::Fog) && !(node.flags & InstanceFlag::IgnoreFog) &&
-        static_cast<unsigned>(floatDistance(view.camera.position - node.worldPosition)) >
+        static_cast<unsigned>(renderDistance(view.camera.position - node.worldPosition)) >
             static_cast<unsigned>(add(total, fogEnd(view)))) {
         node.flags &= ~InstanceFlag::Visible;
         return;
@@ -243,12 +238,8 @@ void selectDetail(SceneInstance& node, const SceneView& view, SceneGraph& graph,
             }
         } else {
             for (Word i = last; i > 0; --i) {
-                // TC 0x0047dda2 and AP 0x0047d442 truncate the x87 product directly.
-                // FL 0x00496892 rounds to float first, e.g. 20 * 1.15f becomes 23.
-                const Word threshold = body->meshes[i].lodPixelThreshold;
-                const double scaled = gameEdition() == GameEdition::FL
-                                          ? float(threshold) * view.options.lodScale
-                                          : double(threshold) * view.options.lodScale;
+                // Round as in FL 0x00496892 so thresholds such as 20 * 1.15f reach 23.
+                const float scaled = body->meshes[i].lodPixelThreshold * view.options.lodScale;
                 if (lodPixels < truncateToWord(scaled)) {
                     lod = i;
                     break;
@@ -523,9 +514,9 @@ SceneView makeView(JobScene& scene, SceneInstance& camera, RenderDefinitions& de
     view.y = fixedMul(camera.viewport[0], output.height);
     view.width = fixedMul(sub(camera.viewport[3], camera.viewport[2]), output.width);
     view.height = fixedMul(sub(camera.viewport[1], camera.viewport[0]), output.height);
-    view.view = sceneViewMatrix(camera, scene.systemScale);
+    view.view = cameraViewMatrix(camera, scene.systemScale);
     view.projection = cameraProjectionMatrix(camera, o.scaleX, o.scaleY);
-    view.viewProjection = product(cameraViewMatrix(camera, scene.systemScale), view.projection);
+    view.viewProjection = product(view.view, view.projection);
     return view;
 }
 
@@ -587,7 +578,7 @@ void submitSceneMeshes(SceneView& view, SceneGraph& graph, BodyStore& bodies, Sc
                     continue;
                 }
                 if ((view.camera.cameraFlags & CameraFlag::Fog) && !(root->flags & InstanceFlag::IgnoreFog)) {
-                    Word distance = floatDistance(root->worldPosition - view.camera.position);
+                    Word distance = renderDistance(root->worldPosition - view.camera.position);
                     Word radius = graph.totalSize(*root);
                     bool inFog = add(distance, radius) >= view.camera.fogStart;
                     if (inFog && sub(distance, radius) > fogEnd(view)) {
@@ -724,6 +715,11 @@ void renderScenes(SceneGraph& graph, BodyStore& bodies, SceneRenderDevice& devic
         auto& scene = view.scene;
         if (view.width <= 0 || view.height <= 0) {
             return;
+        }
+        // Compute camera constants once after the final cube face or regular view is selected.
+        view.clipPlanes = extractClipPlanes(view.viewProjection);
+        if (!invertMatrix(view.view, view.viewInverse)) {
+            view.viewInverse = FloatMatrix::identity();
         }
         rotateScene(view);
         if (view.environmentFace < 0) {

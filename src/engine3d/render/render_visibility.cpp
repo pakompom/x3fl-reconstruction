@@ -1,7 +1,6 @@
 #include "render_visibility.hpp"
 
 #include "engine3d/assets/body_store.hpp"
-#include "game/profile.hpp"
 #include "system/settings_flags.hpp"
 
 #include <cmath>
@@ -10,9 +9,12 @@ namespace x3::engine3d {
 
 namespace RenderFlag = system::RenderFlag;
 
-namespace {
+Word renderDistance(Vec3 delta) {
+    const double x = delta.x, y = delta.y, z = delta.z;
+    return truncateToWord(std::sqrt(x * x + y * y + z * z));
+}
 
-std::array<FrustumPlane, 6> clipPlanes(const FloatMatrix& matrix) {
+std::array<FrustumPlane, 6> extractClipPlanes(const FloatMatrix& matrix) {
     std::array<FrustumPlane, 6> planes;
     const auto& m = matrix.row;
     for (int i = 0; i < 6; ++i) {
@@ -20,20 +22,11 @@ std::array<FrustumPlane, 6> clipPlanes(const FloatMatrix& matrix) {
         float sign = i & 1 ? 1.f : -1.f;
         Float3 n{m[0][3] + sign * m[0][axis], m[1][3] + sign * m[1][axis], m[2][3] + sign * m[2][axis]};
         float w = m[3][3] + sign * m[3][axis];
-        if (gameEdition() == GameEdition::FL) {
-            const float inverse = 1.f / std::sqrt(dot(n, n));
-            planes[i] = {n * inverse, w * inverse};
-        } else {
-            // TC 0x004c7d80 and AP 0x004c7c80 keep the reciprocal in x87.
-            const double inverse = 1.0 / std::sqrt(double(n.z) * n.z + double(n.y) * n.y + double(n.x) * n.x);
-            planes[i] = {{float(n.x * inverse), float(n.y * inverse), float(n.z * inverse)},
-                         float(w * inverse)};
-        }
+        const double inverse = 1.0 / std::sqrt(double(n.z) * n.z + double(n.y) * n.y + double(n.x) * n.x);
+        planes[i] = {{float(n.x * inverse), float(n.y * inverse), float(n.z * inverse)}, float(w * inverse)};
     }
     return planes;
 }
-
-} // namespace
 
 // S3D_IntersectThreeFrustumPlanes. Windows 0x004eb7c0 | Linux 0x0817b590 only calculates the planes.
 bool intersectPlanes(const FrustumPlane& a, const FrustumPlane& b, const FrustumPlane& c, Float3& point) {
@@ -50,7 +43,7 @@ bool intersectPlanes(const FrustumPlane& a, const FrustumPlane& b, const Frustum
 // S3D_ExtractViewFrustum. Linux 0x0817b590 (planes inline) | Windows 0x004eba10
 ViewFrustum extractViewFrustum(const FloatMatrix& viewProjection) {
     ViewFrustum out;
-    out.planes = clipPlanes(viewProjection);
+    out.planes = extractClipPlanes(viewProjection);
     for (std::size_t i = 0; i < out.planes.size(); ++i) {
         auto n = out.planes[i].normal;
         out.signMask[i] = (n.x < 0) | ((n.y < 0) << 1) | ((n.z < 0) << 2);
@@ -78,30 +71,23 @@ bool intersectsFrustum(const SceneInstance& node, const SceneView& view, BodySto
     if (!body || body->meshes.empty()) {
         return false;
     }
-    // TC 0x004c6ba0 and AP 0x004c6aa0 use x87 until each integer conversion.
-    // FL rounds the products to single precision before truncation.
-    const bool single = gameEdition() == GameEdition::FL;
+    // Keep the integer extents and radius used by CheckVisibility. Round the
+    // scene-unit radius to float first so 2200 * 0.01f stays 22 after truncation.
     const Vec3 extent = scale(body->meshes.front().maxExtent, node.size);
-    auto scaledExtent = [single](Word value, Word factor) {
-        return truncateToWord(single ? float(value) * (float(factor) * kFixedToFloat)
-                                     : double(value) * (double(factor) * kFixedToFloat));
+    auto scaledExtent = [](Word value, Word factor) {
+        return truncateToWord(double(value) * factor * kFixedToFloat);
     };
     const Word wholeRadius =
-        length({scaledExtent(extent.x, node.scale.x), scaledExtent(extent.y, node.scale.y),
-                scaledExtent(extent.z, node.scale.z)});
-    auto sceneUnits = [single, scale = view.scene.systemScale](Word value) {
-        return single ? float(value) * scale : double(value) * scale;
-    };
-    const float radius = float(truncateToWord(sceneUnits(wholeRadius ? wholeRadius : node.scaledSize)));
-    const Float3 center{float(sceneUnits(node.worldPosition.x)), float(sceneUnits(node.worldPosition.y)),
-                        float(sceneUnits(node.worldPosition.z))};
-    const auto planes = clipPlanes(view.viewProjection);
-    for (const auto& plane : planes) {
-        // S3D_FrustumIntersectsSphere (TC 0x004c8370, AP 0x004c8270) sums Z, X, Y.
+        renderDistance({scaledExtent(extent.x, node.scale.x), scaledExtent(extent.y, node.scale.y),
+                        scaledExtent(extent.z, node.scale.z)});
+    const double unit = view.scene.systemScale;
+    const Word radius = truncateToWord(float((wholeRadius ? wholeRadius : node.scaledSize) * unit));
+    const double x = node.worldPosition.x * unit;
+    const double y = node.worldPosition.y * unit;
+    const double z = node.worldPosition.z * unit;
+    for (const auto& plane : view.clipPlanes) {
         const auto n = plane.normal;
-        const double distance = single ? dot(n, center) + plane.offset + radius
-                                       : double(n.z) * center.z + double(n.x) * center.x +
-                                             double(n.y) * center.y + plane.offset + radius;
+        const double distance = n.z * z + n.x * x + n.y * y + plane.offset + radius;
         if (!(distance >= 0)) {
             return false;
         }
@@ -115,7 +101,7 @@ bool updateInstanceProjectedSize(SceneInstance& node, const SceneInstance& camer
     if (node.bodyId < 0) {
         return true;
     }
-    Word depth = distance(node.worldPosition, camera.position);
+    Word depth = renderDistance(node.worldPosition - camera.position);
     if (depth <= 268435454) {
         depth = mulDiv(depth, camera.focus, 16384);
     }

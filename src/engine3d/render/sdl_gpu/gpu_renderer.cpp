@@ -1,7 +1,7 @@
 #include "gpu_renderer.hpp"
 
+#include "engine3d/render/render_visibility.hpp"
 #include "engine3d/render/scene_buffers.hpp"
-#include "game/profile.hpp"
 #include "gpu_resources.hpp"
 #include "video/display.hpp"
 
@@ -586,7 +586,7 @@ void GPURenderer::draw(const SceneView& view, const DrawPart& draw) {
     const auto lights = selectLights(draw, view);
     ShaderUniforms u{};
     u.clip = pixelCenterTransform(m.clip, view);
-    u.tint = materialQualityColor(gameEdition() == GameEdition::FL ? draw.node.qualityModifier : 0);
+    u.tint = materialQualityColor(draw.node.qualityModifier);
     u.world = m.world;
     u.worldInverseTranspose = m.worldInverseTranspose;
     u.viewInverse = m.viewInverse;
@@ -599,7 +599,7 @@ void GPURenderer::draw(const SceneView& view, const DrawPart& draw) {
     if (const auto* second = lights.primary[1]) {
         const bool directional = second->flags & InstanceFlag::DirectionalLight;
         if (directional ||
-            sub(sub(distance(draw.node.worldPosition, second->worldPosition), second->lightRange),
+            sub(sub(renderDistance(draw.node.worldPosition - second->worldPosition), second->lightRange),
                 draw.node.size) <= 0) {
             const auto& light = *second->deviceLight;
             auto& target = u.lights[singleDirectionCount++];

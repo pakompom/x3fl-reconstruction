@@ -1,5 +1,6 @@
 #include "d3d_renderer.hpp"
 
+#include "engine3d/render/render_visibility.hpp"
 #include "engine3d/render/scene_buffers.hpp"
 #include "system/game_string.hpp"
 #include "system/hash_table.hpp"
@@ -1725,8 +1726,9 @@ void fillLighting(Effect& fx, const SceneInstance& node, const DrawLighting& lig
             continue;
         }
         const bool directional = (source->flags & InstanceFlag::DirectionalLight) != 0;
-        if (!directional && sub(sub(distance(node.worldPosition, source->worldPosition), source->lightRange),
-                                node.size) > 0) {
+        if (!directional &&
+            sub(sub(renderDistance(node.worldPosition - source->worldPosition), source->lightRange),
+                node.size) > 0) {
             continue;
         }
         auto& light = *source->deviceLight;
@@ -2040,8 +2042,7 @@ void D3DRenderer::drawBatch(const SceneView& view, const BodyBatch& batch, const
     if (auto* image = state.texture(textures_, textureOverride, view, material.texture, 0, false)) {
         fx->texture("t_DiffuseTexture", image, state.boundTextureId(material.texture, image));
     }
-    fx->matrix("g_mViewProjection",
-               product(cameraViewMatrix(view.camera, view.scene.systemScale), view.projection));
+    fx->matrix("g_mViewProjection", view.viewProjection);
     UINT count = 0;
     if (FAILED(fx->object->call(FxMethod::Begin, &count, DWORD(1)))) {
         return;

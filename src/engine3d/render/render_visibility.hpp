@@ -4,17 +4,14 @@
 
 namespace x3::engine3d {
 
-struct FrustumPlane {
-    Float3 normal;
-    float offset{};
-};
-
 struct ViewFrustum {
     std::array<FrustumPlane, 6> planes;
     std::array<unsigned, 6> signMask{};
     std::array<Float3, 8> corners;
 };
 
+Word renderDistance(Vec3 delta);
+std::array<FrustumPlane, 6> extractClipPlanes(const FloatMatrix& viewProjection);
 bool intersectPlanes(const FrustumPlane& a, const FrustumPlane& b, const FrustumPlane& c, Float3& point);
 ViewFrustum extractViewFrustum(const FloatMatrix& viewProjection);
 bool intersectsFrustum(const SceneInstance& node, const SceneView& view, BodyStore& bodies);

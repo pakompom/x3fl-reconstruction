@@ -9,7 +9,6 @@ namespace x3::engine3d {
 
 FloatMatrix cameraViewMatrix(const SceneInstance& camera, float systemScale);
 FloatMatrix instanceWorldMatrix(const SceneInstance& node, float systemScale);
-FloatMatrix sceneViewMatrix(const SceneInstance& camera, float systemScale);
 FloatMatrix cameraProjectionMatrix(const SceneInstance& camera, Word scaleX, Word scaleY);
 
 struct DrawableViewport {
@@ -59,6 +58,11 @@ struct SelectedLights {
     std::size_t count{};
 };
 
+struct FrustumPlane {
+    Float3 normal;
+    float offset{};
+};
+
 struct SceneView {
     JobScene& scene;
     SceneInstance& camera;
@@ -72,6 +76,8 @@ struct SceneView {
     FloatMatrix view;
     FloatMatrix projection;
     FloatMatrix viewProjection;
+    FloatMatrix viewInverse;
+    std::array<FrustumPlane, 6> clipPlanes;
     std::vector<SceneInstance*> lights;
     int environmentFace{-1};
     bool environmentReady{};

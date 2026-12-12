@@ -1,5 +1,6 @@
 #include "render_material.hpp"
 
+#include "render_visibility.hpp"
 #include "system/ascii.hpp"
 #include "system/native_sort.hpp"
 #include "system/settings_flags.hpp"
@@ -480,7 +481,7 @@ DrawLighting selectLights(const DrawPart& draw, const SceneView& view, std::size
         const bool directional = (source->flags & InstanceFlag::DirectionalLight) != 0;
         const bool primary = out.primaryCount < 2 && (directional || source->lightRange > 2450000);
         const Vec3 delta = source->worldPosition - node.worldPosition;
-        if (!primary && !directional && sub(sub(length(delta), node.size), source->lightRange) > 0) {
+        if (!primary && !directional && sub(sub(renderDistance(delta), node.size), source->lightRange) > 0) {
             continue;
         }
         if (!primary && out.count == 10) {
@@ -546,7 +547,7 @@ MaterialPass materialPass(const DrawPart& draw, const RenderGroup& group, const 
     } else if ((draw.body.flags & ModelBody::LocalMaterials) && std::size_t(id) < materials.size()) {
         m = &materials[id];
     }
-    const Word distance = length(node.worldPosition - view.camera.position);
+    const Word distance = renderDistance(node.worldPosition - view.camera.position);
     if ((view.camera.cameraFlags & CameraFlag::Fog) && !(node.flags & InstanceFlag::IgnoreFog)) {
         Word end = view.camera.fogEnd;
         if (view.options.viewDistance >= 2) {

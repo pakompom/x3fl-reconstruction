@@ -1,4 +1,3 @@
-#include "game/profile.hpp"
 #include "renderer.hpp"
 
 #include <cmath>
@@ -58,41 +57,15 @@ FloatMatrix cameraProjectionMatrix(const SceneInstance& camera, Word scaleX, Wor
         scaleY = camera.aspectY;
     }
     FloatMatrix out;
-    if (gameEdition() == GameEdition::FL) {
-        const float halfAngle = float(camera.focus) * kFixedToFloat * std::numbers::pi_v<float>;
-        const float cot = std::cos(halfAngle) / std::sin(halfAngle);
-        out.row[0][0] = (65536.f / float(scaleX)) * cot;
-        out.row[1][1] = (65536.f / float(scaleY)) * cot;
-    } else {
-        // TC 0x004be680 and AP 0x004be460 divide in x87 before storing the matrix.
-        const double halfAngle = double(camera.focus) * kFixedToFloat * std::numbers::pi_v<float>;
-        const double cot = std::cos(halfAngle) / std::sin(halfAngle);
-        out.row[0][0] = float(cot / (double(scaleX) * kFixedToFloat));
-        out.row[1][1] = float(cot / (double(scaleY) * kFixedToFloat));
-    }
+    // Keep the focus angle and aspect correction in double precision until the matrix store.
+    const double halfAngle = double(camera.focus) * kFixedToFloat * std::numbers::pi_v<float>;
+    const double cot = std::cos(halfAngle) / std::sin(halfAngle);
+    out.row[0][0] = float(cot / (double(scaleX) * kFixedToFloat));
+    out.row[1][1] = float(cot / (double(scaleY) * kFixedToFloat));
     out.row[2][2] = 1.000003f;
     out.row[3][2] = -6.0000181f;
     out.row[2][3] = 1;
     return out;
-}
-
-// S3D_BeginSceneView. Linux 0x08172690 | Windows 0x004df2e0
-FloatMatrix sceneViewMatrix(const SceneInstance& camera, float systemScale) {
-    // TC 0x004be740 and AP 0x004be520 keep the sector coordinates in x87.
-    if (gameEdition() != GameEdition::FL) {
-        return cameraViewMatrix(camera, systemScale);
-    }
-    FloatMatrix view = FloatMatrix::identity();
-    const auto position = xyz(camera.position);
-    for (int axis = 0; axis < 3; ++axis) {
-        float distance = 0;
-        for (int i = 0; i < 3; ++i) {
-            view.row[i][axis] = float(camera.rotation.rows[axis][i]) * kFixedToFloat;
-            distance += float(position[i]) * view.row[i][axis];
-        }
-        view.row[3][axis] = -distance * systemScale;
-    }
-    return view;
 }
 
 namespace {
@@ -161,7 +134,10 @@ FloatMatrix instanceTransformMatrix(const SceneView& view, const DrawPart& draw)
     if (draw.node.flags2 & InstanceFlag2::ScreenSpace) {
         return product(world, screenProjection(view, draw.node));
     }
-    return product(product(world, cameraViewMatrix(view.camera, view.scene.systemScale)), view.projection);
+    // Cube faces use a rotation-only shader view, but world-space vertices need the camera offset.
+    const auto camera =
+        view.environmentFace < 0 ? view.view : cameraViewMatrix(view.camera, view.scene.systemScale);
+    return product(product(world, camera), view.projection);
 }
 
 // S3D_PrepareScaledDrawInstance, S3D_DrawInstanceMeshPart. Linux 0x08171e20, 0x081775f0 | Windows 0x004deac0, 0x004e7430
@@ -203,7 +179,7 @@ MeshTransform prepareMeshTransform(const SceneView& view, const DrawPart& draw,
     };
     out.worldInverseTranspose = transpose(inverseOrIdentity(basis));
     out.view = screen ? FloatMatrix::identity() : view.view;
-    out.viewInverse = inverseOrIdentity(out.view);
+    out.viewInverse = screen ? out.view : view.viewInverse;
     out.projection = view.projection;
     if (view.camera.cameraFlags & CameraFlag::FocusNearPlane) {
         if (view.camera.focus <= 8518) {

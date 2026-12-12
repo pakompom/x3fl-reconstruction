@@ -351,6 +351,12 @@ void shaderState(MaterialPass& pass, const SceneInstance& node, bool bloom) {
 
     case EffectKind::Asteroid:
         pass.program = ShaderProgram::Asteroid;
+        // Windows AP S3D_RenderMaterialPasses (0x004c37d3).
+        // Opaque asteroids have no light map. Clear the bloom mask even over a bright background.
+        if (bloom && !pass.blend && !pass.alphaTest) {
+            pass.writeAlpha = true;
+            scalar(pass, "g_AlphaValue") = 0;
+        }
         break;
     case EffectKind::Paranid:
         pass.program = ShaderProgram::Paranid;

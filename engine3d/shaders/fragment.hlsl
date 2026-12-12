@@ -200,6 +200,10 @@ float4 main(Interpolants i
     result = float4(result.rgb * 2.0 + result.a * 0.9, 0);
 #elif defined(Texenv)
     result.a *= alpha.x;
+#elif defined(AdditiveEffect)
+    // ONE/ONE ignores source alpha. Fade RGB as in Windows effects.fb and
+    // keep the SDL renderer's bloom mask in step with the emitted light.
+    result *= alpha.x;
 #elif defined(AdEffects)
     result.a = 0.4;
 #elif defined(RenderPrimitive)

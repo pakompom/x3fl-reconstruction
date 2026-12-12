@@ -746,6 +746,13 @@ MaterialPass materialPass(const DrawPart& draw, const RenderGroup& group, const 
         pass.blend = true;
         pass.depthWrite = false;
     }
+#ifndef X3FL_D3D9
+    if (pass.effect == EffectKind::Effects && pass.blend && pass.source == BlendFactor::One &&
+        pass.destination == BlendFactor::One && animated && (node.flags & InstanceFlag::UseCameraRotation) &&
+        !(node.flags2 & (InstanceFlag2::ScreenSpace | InstanceFlag2::Bullet)) && !view.lensflare) {
+        pass.program = ShaderProgram::AdditiveEffect;
+    }
+#endif
     if (draw.fogPass || (node.flags2 & InstanceFlag2::FogPass)) {
         pass.program = ShaderProgram::ZOnly;
         pass.writeAlpha = false;

@@ -34,6 +34,7 @@ PROGRAMS = [
     ("BloomFilter", "01", "0", 0),
     ("BloomCombine", "01", "0", 0),
     ("Texenv", "01", "0", 0),
+    ("AdditiveEffect", "01", "0", 0),
     ("AdEffects", "01", "0", 0),
     ("RenderPrimitive", "01", "0", 0),
     ("Tag", "0", "", 0),

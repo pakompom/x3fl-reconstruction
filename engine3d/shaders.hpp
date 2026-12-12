@@ -23,6 +23,7 @@ enum class ShaderProgram : std::uint8_t {
     BloomFilter,
     BloomCombine,
     Texenv,
+    AdditiveEffect,
     AdEffects,
     RenderPrimitive,
     Tag,

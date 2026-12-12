@@ -359,6 +359,8 @@ void Pipelines::prepareScene(SDL_GPUSampleCount samples, bool glow) {
         const unsigned features = cull ? 0 : ShaderFeature::TwoSided;
         warm({ShaderProgram::Texenv, features, Layout::Mesh, Depth::Read, cull, true, BlendFactor::One,
               BlendFactor::InvSrcColor});
+        warm({ShaderProgram::AdditiveEffect, features, Layout::Mesh, Depth::Read, cull, true,
+              BlendFactor::One, BlendFactor::One});
     }
     warm({ShaderProgram::BaseNormalShip, ShaderFeature::TwoSided, Layout::Tangents, Depth::Read, false, true,
           BlendFactor::One, BlendFactor::InvSrcColor, rgb});

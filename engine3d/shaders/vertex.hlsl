@@ -108,7 +108,7 @@ Interpolants main(Vertex v) {
 #endif
 #elif defined(NebulaFog)
     o.uv = v.uv;
-#elif defined(Texenv) || defined(AdEffects)
+#elif defined(Texenv) || defined(AdEffects) || defined(AdditiveEffect)
     o.position.x += 0.000976562;
     o.uv = mul(float4(v.uv.xy, 0, 1), uvTransform);
 #endif

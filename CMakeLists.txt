@@ -6,200 +6,216 @@ find_package(libdeflate CONFIG QUIET)
 find_package(LibXml2 REQUIRED)
 
 add_library(x3fl STATIC
-    audio/commands.cpp
-    audio/music.cpp
-    audio/samples.cpp
-    audio/scene_sound.cpp
-    audio/sound_system.cpp
-    client/client_state.cpp
-    client/exit.cpp
-    client/galaxy_import.cpp
-    client/flight_input.cpp
-    client/player_input.cpp
-    client/game.cpp
-    client/game_loop.cpp
-    client/input.cpp
-    client/key_names.cpp
-    client/loading_screen.cpp
-    client/native_commands.cpp
-    client/scene_commands.cpp
-    client/screenshot.cpp
-    client/startup.cpp
-    effects/definitions.cpp
-    effects/effect_system.cpp
-    effects/elements.cpp
-    effects/particles.cpp
-    effects/particle_buffer.cpp
-    effects/object_effects.cpp
-    effects/vertices.cpp
-    engine3d/body_textures.cpp
-    engine3d/body_store.cpp
-    engine3d/collision.cpp
-    engine3d/collision_tree.cpp
-    engine3d/components.cpp
-    engine3d/cut_motion.cpp
-    engine3d/cut_reader.cpp
-    engine3d/device_lights.cpp
-    engine3d/load_workspace.cpp
-    engine3d/fixed_math.cpp
-    engine3d/float_matrix.cpp
-    engine3d/icons.cpp
-    engine3d/lensflares.cpp
-    engine3d/model_collision.cpp
-    engine3d/model_geometry.cpp
-    engine3d/model_material.cpp
-    engine3d/model_writer.cpp
-    engine3d/model_reader.cpp
-    engine3d/model_text.cpp
-    engine3d/render_definitions.cpp
-    engine3d/projection.cpp
-    engine3d/render_matrices.cpp
-    engine3d/render_visibility.cpp
-    engine3d/render_material.cpp
-    engine3d/render_mesh.cpp
-    engine3d/resource_catalog.cpp
-    engine3d/scene_buffers.cpp
-    engine3d/scene_graph.cpp
-    engine3d/scene_jobs.cpp
-    engine3d/scene_renderer.cpp
-    engine3d/shader_parameter.cpp
-    engine3d/shadows.cpp
-    engine3d/skins.cpp
-    engine3d/table_scenes.cpp
-    engine3d/xbox_resources.cpp
-    engine3d/tracked_files.cpp
-    engine3d/takes.cpp
-    engine3d/texture_animations.cpp
-    game/data.cpp
-    movie/commands.cpp
-    movie/media_file.cpp
-    movie/movie_system.cpp
-    movie/voices.cpp
-    presentation/hud_pointers.cpp
-    presentation/flight_hud.cpp
-    presentation/cockpit_commands.cpp
-    presentation/cockpit_display.cpp
-    presentation/cockpit_motion.cpp
-    presentation/cockpit_view.cpp
-    presentation/cockpits.cpp
-    presentation/galaxy_map.cpp
-    presentation/icon_types.cpp
-    presentation/instrument_bodies.cpp
-    presentation/instrument_scene.cpp
-    presentation/radar.cpp
-    presentation/target_overlay.cpp
-    presentation/targeting.cpp
-    recording/capture.cpp
-    recording/recorder.cpp
-    recording/replay.cpp
-    recording/texture_commands.cpp
-    save/game_assets.cpp
-    save/game_save.cpp
-    save/instruments.cpp
-    save/live_scene.cpp
-    save/live_sector.cpp
-    save/live_slots.cpp
-    save/scene_state.cpp
-    save/sections.cpp
-    save/sector_state.cpp
-    save/story_state.cpp
-    save/stream.cpp
-    sector/actor_commands.cpp
-    sector/beam.cpp
-    sector/collision.cpp
-    sector/combat.cpp
-    sector/course_commands.cpp
-    sector/cut_queries.cpp
-    sector/cutscene_takes.cpp
-    sector/combat_courses.cpp
-    sector/ship_engines.cpp
-    sector/ship_courses.cpp
-    sector/dock_guides.cpp
-    sector/dock_courses.cpp
-    sector/detail.cpp
-    sector/docking.cpp
-    sector/in_game_scenes.cpp
-    sector/factory_complex.cpp
-    sector/flight.cpp
-    sector/galaxy.cpp
-    sector/laser_fire.cpp
-    sector/missile_guidance.cpp
-    sector/native_commands.cpp
-    sector/navigation.cpp
-    sector/object_init.cpp
-    sector/object_scene.cpp
-    sector/pair_scan.cpp
-    sector/placement.cpp
-    sector/sector_update.cpp
-    sector/sector_world.cpp
-    sector/tractor.cpp
-    sector/turret_aim.cpp
-    sector/turrets.cpp
-    sector/video.cpp
-    sector/weapons.cpp
-    sector/world_commands.cpp
-    steam/api_context.cpp
-    steam/game_stats.cpp
-    story/asset_commands.cpp
-    story/bytecode.cpp
-    story/collection_commands.cpp
-    story/diagnostics.cpp
-    story/expression.cpp
-    story/file_commands.cpp
-    story/game_natives.cpp
-    story/job_commands.cpp
-    story/math_commands.cpp
-    story/native_groups.cpp
-    story/program.cpp
-    story/regexp.cpp
-    story/runtime.cpp
-    story/saved_runtime.cpp
-    story/signatures.cpp
-    story/string_commands.cpp
-    story/value.cpp
-    story/xml_commands.cpp
-    system/hardware.cpp
-    system/native_memory.cpp
-    system/game_clock.cpp
-    system/platform_config.cpp
-    system/random.cpp
-    system/settings.cpp
-    system/timers.cpp
-    text/xml.cpp
-    text/text_database.cpp
-    types/ego_writer.cpp
-    types/ego_reader.cpp
-    types/load_tables.cpp
-    types/names.cpp
-    types/native_commands.cpp
-    types/object_types.cpp
-    types/type_queries.cpp
-    vfs/asset_input.cpp
-    vfs/asset_store.cpp
-    video/bmp.cpp
-    video/ebm.cpp
-    video/ebm_display.cpp
-    video/dds.cpp
-    video/dirty_rectangles.cpp
-    video/display.cpp
-    video/fonts.cpp
-    video/jpeg.cpp
-    video/pixel_format.cpp
-    video/pixel_transfer.cpp
-    video/raster.cpp
-    video/raster_shapes.cpp
-    video/scancodes.cpp
-    video/texture_blit.cpp
-    video/texture_canvas.cpp
-    video/texture_cache.cpp
-    video/texture_loader.cpp
-    video/tga.cpp
+    src/audio/music.cpp
+    src/audio/samples.cpp
+    src/audio/scene_sound.cpp
+    src/audio/sound_commands.cpp
+    src/audio/sound_system.cpp
+
+    src/client/client_commands.cpp
+    src/client/client_state.cpp
+    src/client/exit.cpp
+    src/client/galaxy_import.cpp
+    src/client/game.cpp
+    src/client/game_loop.cpp
+    src/client/loading_screen.cpp
+    src/client/scene_commands.cpp
+    src/client/screenshot.cpp
+    src/client/startup.cpp
+    src/client/input/control_matrix.cpp
+    src/client/input/flight_input.cpp
+    src/client/input/key_names.cpp
+    src/client/input/player_input.cpp
+
+    src/effects/definitions.cpp
+    src/effects/effect_system.cpp
+    src/effects/elements.cpp
+    src/effects/object_effects.cpp
+    src/effects/particle_buffer.cpp
+    src/effects/particles.cpp
+    src/effects/vertices.cpp
+
+    src/engine3d/fixed_math.cpp
+    src/engine3d/float_matrix.cpp
+    src/engine3d/projection.cpp
+    src/engine3d/assets/body_store.cpp
+    src/engine3d/assets/component_scan.cpp
+    src/engine3d/assets/cut_motion.cpp
+    src/engine3d/assets/cut_reader.cpp
+    src/engine3d/assets/load_workspace.cpp
+    src/engine3d/assets/model_geometry.cpp
+    src/engine3d/assets/model_material.cpp
+    src/engine3d/assets/model_reader.cpp
+    src/engine3d/assets/model_text.cpp
+    src/engine3d/assets/model_writer.cpp
+    src/engine3d/assets/render_definitions.cpp
+    src/engine3d/assets/resource_catalog.cpp
+    src/engine3d/assets/shader_parameter.cpp
+    src/engine3d/assets/skins.cpp
+    src/engine3d/assets/table_scenes.cpp
+    src/engine3d/assets/tracked_files.cpp
+    src/engine3d/assets/xbox_texture_export.cpp
+    src/engine3d/collision/collision.cpp
+    src/engine3d/collision/collision_tree.cpp
+    src/engine3d/collision/model_collision.cpp
+    src/engine3d/render/render_material.cpp
+    src/engine3d/render/render_matrices.cpp
+    src/engine3d/render/render_mesh.cpp
+    src/engine3d/render/render_visibility.cpp
+    src/engine3d/render/scene_buffers.cpp
+    src/engine3d/render/scene_renderer.cpp
+    src/engine3d/render/shadows.cpp
+    src/engine3d/scene/animation_takes.cpp
+    src/engine3d/scene/body_textures.cpp
+    src/engine3d/scene/device_lights.cpp
+    src/engine3d/scene/icons.cpp
+    src/engine3d/scene/lensflares.cpp
+    src/engine3d/scene/scene_graph.cpp
+    src/engine3d/scene/scene_jobs.cpp
+    src/engine3d/scene/texture_animations.cpp
+
+    src/game/data.cpp
+
+    src/movie/media_file.cpp
+    src/movie/movie_commands.cpp
+    src/movie/movie_system.cpp
+    src/movie/voices.cpp
+
+    src/presentation/galaxy_map.cpp
+    src/presentation/cockpit/cockpit_commands.cpp
+    src/presentation/cockpit/cockpit_display.cpp
+    src/presentation/cockpit/cockpit_motion.cpp
+    src/presentation/cockpit/cockpit_view.cpp
+    src/presentation/cockpit/cockpits.cpp
+    src/presentation/cockpit/instrument_bodies.cpp
+    src/presentation/cockpit/instrument_scene.cpp
+    src/presentation/hud/flight_hud.cpp
+    src/presentation/hud/hud_pointers.cpp
+    src/presentation/hud/icon_types.cpp
+    src/presentation/hud/radar.cpp
+    src/presentation/hud/target_overlay.cpp
+    src/presentation/hud/targeting.cpp
+
+    src/recording/capture.cpp
+    src/recording/recorder.cpp
+    src/recording/replay.cpp
+    src/recording/texture_commands.cpp
+
+    src/save/game_save.cpp
+    src/save/instruments.cpp
+    src/save/scene_state.cpp
+    src/save/sections.cpp
+    src/save/sector_state.cpp
+    src/save/story_state.cpp
+    src/save/stream.cpp
+    src/save/live/game_assets.cpp
+    src/save/live/live_scene.cpp
+    src/save/live/live_sector.cpp
+    src/save/live/live_slots.cpp
+
+    src/sector/factory_complex.cpp
+    src/sector/galaxy_routes.cpp
+    src/sector/object_detail.cpp
+    src/sector/object_init.cpp
+    src/sector/object_scene.cpp
+    src/sector/placement.cpp
+    src/sector/sector_update.cpp
+    src/sector/sector_world.cpp
+    src/sector/video_screens.cpp
+    src/sector/combat/beam.cpp
+    src/sector/combat/collision_pairs.cpp
+    src/sector/combat/collision_response.cpp
+    src/sector/combat/combat.cpp
+    src/sector/combat/laser_fire.cpp
+    src/sector/combat/missile_guidance.cpp
+    src/sector/combat/tractor.cpp
+    src/sector/combat/turret_aim.cpp
+    src/sector/combat/turrets.cpp
+    src/sector/combat/weapons.cpp
+    src/sector/commands/actor_commands.cpp
+    src/sector/commands/course_commands.cpp
+    src/sector/commands/sector_commands.cpp
+    src/sector/commands/world_commands.cpp
+    src/sector/cutscenes/cut_queries.cpp
+    src/sector/cutscenes/cutscene_takes.cpp
+    src/sector/cutscenes/in_game_scenes.cpp
+    src/sector/flight/combat_courses.cpp
+    src/sector/flight/dock_courses.cpp
+    src/sector/flight/dock_guides.cpp
+    src/sector/flight/docking.cpp
+    src/sector/flight/flight.cpp
+    src/sector/flight/navigation.cpp
+    src/sector/flight/ship_courses.cpp
+    src/sector/flight/ship_engines.cpp
+
+    src/steam/api_context.cpp
+    src/steam/game_stats.cpp
+
+    src/story/bytecode.cpp
+    src/story/diagnostics.cpp
+    src/story/expression.cpp
+    src/story/program.cpp
+    src/story/runtime.cpp
+    src/story/saved_runtime.cpp
+    src/story/signatures.cpp
+    src/story/value.cpp
+    src/story/commands/asset_commands.cpp
+    src/story/commands/collection_commands.cpp
+    src/story/commands/file_commands.cpp
+    src/story/commands/job_commands.cpp
+    src/story/commands/math_commands.cpp
+    src/story/commands/regexp.cpp
+    src/story/commands/string_commands.cpp
+    src/story/commands/xml_commands.cpp
+    src/story/native/game_natives.cpp
+    src/story/native/native_groups.cpp
+
+    src/system/game_clock.cpp
+    src/system/hardware.cpp
+    src/system/native_memory.cpp
+    src/system/platform_config.cpp
+    src/system/random.cpp
+    src/system/settings.cpp
+    src/system/timers.cpp
+
+    src/text/text_database.cpp
+    src/text/xml.cpp
+
+    src/types/ego_reader.cpp
+    src/types/ego_writer.cpp
+    src/types/load_tables.cpp
+    src/types/name_tables.cpp
+    src/types/object_types.cpp
+    src/types/type_commands.cpp
+    src/types/type_queries.cpp
+
+    src/vfs/asset_input.cpp
+    src/vfs/asset_store.cpp
+
+    src/video/dirty_rectangles.cpp
+    src/video/display.cpp
+    src/video/ebm.cpp
+    src/video/ebm_display.cpp
+    src/video/fonts.cpp
+    src/video/pixel_format.cpp
+    src/video/pixel_transfer.cpp
+    src/video/raster.cpp
+    src/video/raster_shapes.cpp
+    src/video/scancodes.cpp
+    src/video/texture_blit.cpp
+    src/video/texture_cache.cpp
+    src/video/texture_canvas.cpp
+    src/video/texture_loader.cpp
+    src/video/codecs/bmp.cpp
+    src/video/codecs/dds.cpp
+    src/video/codecs/jpeg.cpp
+    src/video/codecs/tga.cpp
 )
 target_compile_features(x3fl PUBLIC cxx_std_20)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_compile_definitions(x3fl PUBLIC _FILE_OFFSET_BITS=64)
 endif()
-target_include_directories(x3fl PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_include_directories(x3fl PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(x3fl PRIVATE ZLIB::ZLIB LibXml2::LibXml2 ${CMAKE_DL_LIBS})
 if(TARGET libdeflate::libdeflate_static OR TARGET libdeflate::libdeflate_shared)
     if(TARGET libdeflate::libdeflate_static)
@@ -211,12 +227,16 @@ if(TARGET libdeflate::libdeflate_static OR TARGET libdeflate::libdeflate_shared)
 endif()
 if(WIN32)
     option(X3FL_D3D9 "Use the legacy Direct3D 9 renderer and Win32 launcher" OFF)
-    target_sources(x3fl PRIVATE audio/directsound_output.cpp movie/windows_frame.cpp
-                                movie/directshow_audio.cpp movie/directshow_movie.cpp)
+    target_sources(x3fl PRIVATE
+        src/audio/directsound_output.cpp
+        src/movie/directshow_audio.cpp
+        src/movie/directshow_movie.cpp
+        src/movie/windows_frame.cpp
+    )
     target_link_libraries(x3fl PRIVATE advapi32 shell32 windowscodecs ole32 dsound dxguid
                                        amstrmid strmiids dmoguids oleaut32 wbemuuid)
 else()
-    target_sources(x3fl PRIVATE audio/openal_output.cpp movie/ffmpeg_movie.cpp)
+    target_sources(x3fl PRIVATE src/audio/openal_output.cpp src/movie/ffmpeg_movie.cpp)
     find_package(OpenSSL REQUIRED COMPONENTS Crypto)
     target_link_libraries(x3fl PRIVATE OpenSSL::Crypto)
     find_path(LIBYAML_INCLUDE_DIR yaml.h REQUIRED)
@@ -245,14 +265,25 @@ endif()
 
 if(WIN32 AND X3FL_D3D9)
     target_compile_definitions(x3fl PUBLIC X3FL_D3D9)
-    target_sources(x3fl PRIVATE engine3d/d3d_renderer.cpp engine3d/d3d_state_manager.cpp
-                                video/win_display.cpp video/win_adapter_catalog.cpp video/win_head_tracking.cpp
-                                video/win_joystick.cpp video/win_video_mode.cpp video/win_texture_image.cpp)
+    target_sources(x3fl PRIVATE
+        src/engine3d/render/d3d9/d3d_renderer.cpp
+        src/engine3d/render/d3d9/d3d_state_manager.cpp
+        src/video/win32/win_adapter_catalog.cpp
+        src/video/win32/win_display.cpp
+        src/video/win32/win_head_tracking.cpp
+        src/video/win32/win_joystick.cpp
+        src/video/win32/win_texture_image.cpp
+        src/video/win32/win_video_mode.cpp
+    )
     target_link_libraries(x3fl PRIVATE d3d9 dinput8)
 else()
     find_package(SDL3 3.2 CONFIG REQUIRED)
-    target_sources(x3fl PRIVATE engine3d/gpu_renderer.cpp engine3d/gpu_resources.cpp
-                                video/sdl_display.cpp video/sdl_input.cpp)
+    target_sources(x3fl PRIVATE
+        src/engine3d/render/sdl_gpu/gpu_renderer.cpp
+        src/engine3d/render/sdl_gpu/gpu_resources.cpp
+        src/video/sdl/sdl_display.cpp
+        src/video/sdl/sdl_input.cpp
+    )
     target_link_libraries(x3fl PRIVATE SDL3::SDL3)
     include(cmake/Shaders.cmake)
 endif()
@@ -282,22 +313,24 @@ set(X3FL_AOT_COMPILER "" CACHE FILEPATH "Host x3fl_storyc executable for cross c
 
 # Keep the host tool buildable on its own, without an asset installation or a link to the game.
 add_executable(x3fl_storyc EXCLUDE_FROM_ALL
-    story/aot/compiler.cpp
-    story/aot/sharing.cpp
-    story/aot/digest.cpp
-    story/aot/expressions.cpp
-    story/aot/loops.cpp
-    story/aot/input.cpp
-    story/bytecode.cpp
-    story/native_groups.cpp
-    story/program.cpp
-    system/game_clock.cpp
-    system/native_memory.cpp
-    vfs/asset_input.cpp
-    vfs/asset_store.cpp
+    src/story/bytecode.cpp
+    src/story/program.cpp
+    src/story/aot/compiler.cpp
+    src/story/aot/digest.cpp
+    src/story/aot/expressions.cpp
+    src/story/aot/input.cpp
+    src/story/aot/loops.cpp
+    src/story/aot/sharing.cpp
+    src/story/native/native_groups.cpp
+
+    src/system/game_clock.cpp
+    src/system/native_memory.cpp
+
+    src/vfs/asset_input.cpp
+    src/vfs/asset_store.cpp
 )
 target_compile_features(x3fl_storyc PRIVATE cxx_std_20)
-target_include_directories(x3fl_storyc PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+target_include_directories(x3fl_storyc PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(x3fl_storyc PRIVATE ZLIB::ZLIB)
 if(WIN32)
     target_link_libraries(x3fl_storyc PRIVATE advapi32)
@@ -342,7 +375,7 @@ if(X3FL_AOT_ASSETS)
         COMMENT "Compiling Story programs"
         VERBATIM
     )
-    target_sources(x3fl PRIVATE story/aot/digest.cpp ${story_sources})
+    target_sources(x3fl PRIVATE src/story/aot/digest.cpp ${story_sources})
     if(MSVC)
         set(story_size_option "/O1")
     elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
@@ -358,21 +391,21 @@ if(X3FL_AOT_ASSETS)
     endforeach()
     target_compile_definitions(x3fl PRIVATE X3FL_STORY_AOT)
 
-    add_executable(x3fl_story_bench EXCLUDE_FROM_ALL story/aot/bench.cpp story/aot/input.cpp)
+    add_executable(x3fl_story_bench EXCLUDE_FROM_ALL src/story/aot/bench.cpp src/story/aot/input.cpp)
     target_link_libraries(x3fl_story_bench PRIVATE x3fl)
 endif()
 
-add_executable(x3fl_game client/main.cpp)
+add_executable(x3fl_game src/client/main.cpp)
 if(WIN32)
-    target_sources(x3fl_game PRIVATE client/win_main.cpp)
+    target_sources(x3fl_game PRIVATE src/client/win_main.cpp)
     if(X3FL_D3D9)
         enable_language(RC)
         target_sources(x3fl_game PRIVATE
-            client/launcher/launcher.cpp
-            client/launcher/controller.cpp
-            client/launcher/files.cpp
-            client/launcher/graphics.cpp
-            client/launcher/launcher.rc
+            src/client/launcher/launcher.cpp
+            src/client/launcher/controller.cpp
+            src/client/launcher/files.cpp
+            src/client/launcher/graphics.cpp
+            src/client/launcher/launcher.rc
         )
     endif()
     set_target_properties(x3fl_game PROPERTIES WIN32_EXECUTABLE ON)

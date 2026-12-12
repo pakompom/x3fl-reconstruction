@@ -12,7 +12,7 @@ else()
     endif()
 endif()
 
-set(shader_dir "${CMAKE_CURRENT_SOURCE_DIR}/engine3d/shaders")
+set(shader_dir "${CMAKE_CURRENT_SOURCE_DIR}/src/engine3d/shaders")
 set(shader_source "${CMAKE_CURRENT_BINARY_DIR}/gpu_shaders.cpp")
 add_custom_command(
     OUTPUT "${shader_source}"

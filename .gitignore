@@ -63,7 +63,7 @@ steam_appid.txt
 *.pbd
 *.pbb
 
-# Player data and diagnostics. The save/ directory contains engine source.
+# Player data and diagnostics
 *.sav
 /config.yaml
 /LastProfile

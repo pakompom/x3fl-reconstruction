@@ -68,6 +68,10 @@ inline constexpr std::uint32_t CameraLink = 1u << 12;
 inline constexpr std::uint32_t IgnoreLastKey = 1u << 13;
 inline constexpr std::uint32_t Rebased = 1u << 14;
 inline constexpr std::uint32_t Reverse = 1u << 15;
+
+constexpr bool running(std::uint32_t flags) {
+    return (flags & (Active | Stopped)) == Active;
+}
 } // namespace JobFlag
 
 namespace CameraFlag {

@@ -262,7 +262,7 @@ public:
             volume = sample->volume;
         }
         int level = engine3d::wrap(std::int64_t(fx) * volume) / 320;
-        int millibels = level ? engine3d::wrap(5000LL * level) / 256 - 5000 : DSBVOLUME_MIN;
+        int millibels = level ? volumeToMillibels(level) : DSBVOLUME_MIN;
         if (slot.buffer) {
             DWORD status{};
             slot.buffer->GetStatus(&status);
@@ -342,7 +342,7 @@ public:
             return false;
         }
         int level = engine3d::wrap(std::int64_t(static_cast<std::int16_t>(c.volume)) * fx) / 256;
-        if (slots_[n].buffer->SetVolume(engine3d::wrap(5000LL * level) / 256 - 5000) != DS_OK) {
+        if (slots_[n].buffer->SetVolume(volumeToMillibels(level)) != DS_OK) {
             return false;
         }
         src->SetMode(DS3DMODE_NORMAL, DS3D_IMMEDIATE);
@@ -384,7 +384,7 @@ public:
             return false;
         }
         int level = engine3d::wrap(std::int64_t(volume) * fx) / 256;
-        if (slots_[n].buffer->SetVolume(engine3d::wrap(5000LL * level) / 256 - 5000) != DS_OK) {
+        if (slots_[n].buffer->SetVolume(volumeToMillibels(level)) != DS_OK) {
             return false;
         }
         auto* src = spatial(n);

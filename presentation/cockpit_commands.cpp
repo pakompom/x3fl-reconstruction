@@ -83,7 +83,7 @@ story::NativeResult Cockpits::dispatch(std::uint16_t command, std::span<Value> a
         if (game.raster.TC_GetTextureEBM(integerArg(), true)) {
             instruments.drawSymbol(integerArg(), static_cast<MainType>(integerArg(1)), integerArg(2),
                                    std::int16_t(integerArg(3)), 0, std::int16_t(integerArg(4)),
-                                   integerArg(5) | (integerArg(6) ? 0x800 : 0));
+                                   integerArg(5) | (integerArg(6) ? IconFlag::BlinkOff : 0));
         }
         break;
 

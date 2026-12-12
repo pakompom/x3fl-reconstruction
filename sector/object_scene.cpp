@@ -19,11 +19,11 @@ void applySpecialBodyFlags(GameData& game, SceneInstance& instance) {
     if (listed(0, instance.bodyId)) {
         instance.flags |= engine3d::InstanceFlag::UseCameraRotation;
     } else if (listed(1, instance.bodyId)) {
-        instance.flags = (instance.flags & ~engine3d::InstanceFlag::HideLastLod) | 0x10000000;
+        instance.flags = (instance.flags & ~InstanceFlag::HideLastLod) | InstanceFlag::UseCameraRoll;
     } else if (listed(2, instance.bodyId)) {
-        instance.flags = (instance.flags & ~engine3d::InstanceFlag::HideLastLod) | 0x200;
+        instance.flags = (instance.flags & ~InstanceFlag::HideLastLod) | InstanceFlag::FaceCameraAroundUpAxis;
     } else if (listed(4, instance.bodyId)) {
-        instance.flags = (instance.flags & ~engine3d::InstanceFlag::HideLastLod) | 0x20;
+        instance.flags = (instance.flags & ~InstanceFlag::HideLastLod) | InstanceFlag::FaceCamera;
     }
     if (listed(6, instance.bodyId)) {
         instance.flags2 |= 0x4000001;
@@ -202,7 +202,7 @@ struct CutBuilder {
         bool animated = dummy && kind == 0 && (dummy->flags & 0xffff);
         if (definitions && animated && (!state || nested)) {
             instance->cutFlags |= kDummyFlags[kind];
-            instance->flags = (instance->flags & ~engine3d::InstanceFlag::HideLastLod) | 0x100000;
+            instance->flags = (instance->flags & ~InstanceFlag::HideLastLod) | InstanceFlag::Invisible;
             definitions->animatedDummies.push_back(
                 static_cast<std::size_t>(dummy - game.objects.dummies[kind].data()));
             definitions->combinedFlags |= dummy->flags;
@@ -247,7 +247,7 @@ struct CutBuilder {
             resolveParentPaths(*instance, *nested);
         } else if (!state && (animated || (dummy && kind == 4))) {
             instance->cutFlags |= kDummyFlags[kind];
-            instance->flags = (instance->flags & ~engine3d::InstanceFlag::HideLastLod) | 0x100000;
+            instance->flags = (instance->flags & ~InstanceFlag::HideLastLod) | InstanceFlag::Invisible;
             skipMesh = true;
             if (animated) {
                 if (nextPort < ports.size()) {
@@ -281,7 +281,8 @@ struct CutBuilder {
         } else if (dummy && kind == 1) {
             instance->detailLevel = 8;
         }
-        if ((instance->flags & 0x10004000) || (instance->flags2 & 1) || skipMesh) {
+        if ((instance->flags & (InstanceFlag::UseCameraRoll | InstanceFlag::UseCameraRotation)) ||
+            (instance->flags2 & 1) || skipMesh) {
             instance->flags |= engine3d::InstanceFlag::DisableMeshCollision;
         } else if (auto* model = game.bodies.load(instance->bodyId)) {
             game.graph.makeCollisionBox(
@@ -324,7 +325,7 @@ struct CutBuilder {
                         instance->startClock =
                             sub(instance->startClock, game.random.X_LongRandom(duration - 1));
                     }
-                    instance->jobFlags |= 0x800;
+                    instance->jobFlags |= JobFlag::Loop;
                 }
             }
         }
@@ -589,7 +590,7 @@ void SectorWorld::createBulletLight(SectorObject& object) {
     auto* instance = object.light = data.graph.createLight();
     instance->lightColor = {static_cast<std::int16_t>(color[0]), static_cast<std::int16_t>(color[1]),
                             static_cast<std::int16_t>(color[2])};
-    instance->flags |= 0x20400000;
+    instance->flags |= InstanceFlag::LensflareSource | InstanceFlag::PointLight;
     instance->lightAttenuation = {kFixedOne, 10 * kFixedOne, 0};
     instance->lightRange = 1000000;
     instance->lensflareType = 8;

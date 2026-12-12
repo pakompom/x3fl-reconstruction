@@ -1,6 +1,7 @@
 #include "instrument_bodies.hpp"
 
 #include "../engine3d/fixed_math.hpp"
+#include "../engine3d/scene_flags.hpp"
 
 #include <algorithm>
 
@@ -131,7 +132,7 @@ void InstrumentBodies::stopPath(InstrumentBody& body) {
 
 // Linux 0x081417e0 | Windows in IC_UpdateMessageInstruments 0x00428d90
 bool InstrumentBodies::finished(const InstrumentBody& body) const {
-    return !body.instance.id || (scene_.jobFlags(body.instance) & 0x201) != 1;
+    return !body.instance.id || !engine3d::JobFlag::running(scene_.jobFlags(body.instance));
 }
 
 // Linux 0x08138cf0 | Windows 0x00420ec0 (IC_ConstructCockpit, instrument members)

@@ -1,5 +1,6 @@
 #include "definitions.hpp"
 
+#include "../engine3d/scene_flags.hpp"
 #include "../game/profile.hpp"
 #include "../sector/object.hpp"
 #include "../vfs/asset_store.hpp"
@@ -47,7 +48,8 @@ constexpr NameValue kElementFlags[] = {{"EEDF_NONE", 0},
                                        {"EEDF_WRECK", ElementFlag::Wreck},
                                        {"EEDF_DEBRISMAP", ElementFlag::DebrisMap},
                                        {"EEDF_PUSH", ElementFlag::Push}};
-constexpr NameValue kInstanceFlags[] = {{"I3DF_2D", 0x4000}, {"I3DF_HASLENSFLARE", 0x20000000}};
+constexpr NameValue kInstanceFlags[] = {{"I3DF_2D", engine3d::InstanceFlag::UseCameraRotation},
+                                        {"I3DF_HASLENSFLARE", engine3d::InstanceFlag::LensflareSource}};
 }
 
 bool Definitions::load(const vfs::AssetStore& assets, engine3d::ResourceCatalog& models, int language,
@@ -165,15 +167,16 @@ const ElementDefinition* Definition::element(std::uint32_t mask) const {
 
 // Linux 0x08152b40 | Windows 0x004138e0
 Word explosionEffectId(const types::ObjectDatabase& database, types::TypeId type, Word flags) {
+    constexpr Word kDefaultExplosionEffect = 48;
     auto* entry = database.find(type.main, type.sub);
     if (!entry) {
-        return 48;
+        return kDefaultExplosionEffect;
     }
     Word id = std::visit(
         [&](const auto& value) -> Word {
             using T = std::decay_t<decltype(value)>;
             if constexpr (std::is_same_v<T, types::Bullet>) {
-                return (value.flags & types::Bullet::Flak) ? value.impactEffect : 48;
+                return (value.flags & types::Bullet::Flak) ? value.impactEffect : kDefaultExplosionEffect;
             } else if constexpr (std::is_same_v<T, types::Missile>) {
                 // ORIGINAL_BEHAVIOR: Any set flag enables the missile's explosion effect.
                 // Only the separate body explosion lookup tests LaunchedMissile.
@@ -189,7 +192,7 @@ Word explosionEffectId(const types::ObjectDatabase& database, types::TypeId type
     if (type.main == types::MainType::Bullet) {
         return id;
     }
-    return id ? id : 48;
+    return id ? id : kDefaultExplosionEffect;
 }
 
 // Linux 0x08152c40 | Windows 0x004139e0

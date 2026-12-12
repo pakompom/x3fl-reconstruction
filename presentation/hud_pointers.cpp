@@ -1,3 +1,5 @@
+#include "../engine3d/scene_flags.hpp"
+#include "../types/icon_ids.hpp"
 #include "cockpits_internal.hpp"
 
 #include <algorithm>
@@ -73,7 +75,8 @@ void Cockpits::Impl::updatePointerPair(Cockpit& cockpit, sector::SectorObject* t
         }
         bodies.showPositionedIcon(
             body, models.gui, 0, icon, cockpit.scene,
-            {mulDiv(pixelScaleX, px, kWidth), sub(0, mulDiv(pixelScaleY, py, kWidth)), 0}, 0x200);
+            {mulDiv(pixelScaleX, px, kWidth), sub(0, mulDiv(pixelScaleY, py, kWidth)), 0},
+            engine3d::InstanceFlag2::ScreenSpace);
     };
     arrow(outer, 2, 2500, height / 2);
     arrow(inner, 3, 1250, height / 4);
@@ -81,14 +84,17 @@ void Cockpits::Impl::updatePointerPair(Cockpit& cockpit, sector::SectorObject* t
 
 // IC_UpdateHUD, Farnham's Legacy low-frequency locator pointer. Linux 0x08146480 | Windows 0x0042c330
 void Cockpits::Impl::updateLocator(Cockpit& cockpit) {
+    enum LocatorSlot { Pointer = 36, Logo, LeftBar, RightBar, Circle };
+
+    auto& overlay = cockpit.targetOverlay.bodies;
     sector::SectorObject* target = nullptr;
     if ((cockpit.viewMode & 1) && hasMethod(150, "GetCurrentLFLTargetID")) {
         target = game.world.find(queryInteger(150, "GetCurrentLFLTargetID"));
     }
     if (!target || !target->originalInstance) {
         cockpit.locatorActive = false;
-        for (int i = 36; i <= 40; ++i) {
-            bodies.hide(cockpit.targetOverlay.bodies[i]);
+        for (int i = Pointer; i <= Circle; ++i) {
+            bodies.hide(overlay[i]);
         }
         return;
     }
@@ -142,21 +148,26 @@ void Cockpits::Impl::updateLocator(Cockpit& cockpit) {
     cockpit.locatorVelocity = std::max(sub(0, maxSpeed), std::min(next, maxSpeed));
     cockpit.locatorTime = game.time.realTimeMs;
     cockpit.locatorActive = true;
-    auto show = [&](int slot, int icon, int x, int y) {
-        bodies.showPositionedIcon(cockpit.targetOverlay.bodies[slot], models.gui, 0, icon, cockpit.scene,
-                                  {x, y, 0}, 0x200);
+    auto show = [&](LocatorSlot slot, types::IconId icon, int x, int y) {
+        bodies.showPositionedIcon(overlay[slot], models.gui, 0, icon, cockpit.scene, {x, y, 0},
+                                  engine3d::InstanceFlag2::ScreenSpace);
     };
-    int distanceIcon = distance > wrap(500LL * far) ? 575 : distance > wrap(500LL * near) ? 577 : 579;
-    show(37, 572, 0, 120);
-    show(38, distanceIcon, -60, 86);
-    show(39, distanceIcon + 1, 60, 86);
+    constexpr types::IconId kBars[][2] = {{types::ICON_ACT_LFL_BAR1_LEFT, types::ICON_ACT_LFL_BAR1_RIGHT},
+                                          {types::ICON_ACT_LFL_BAR2_LEFT, types::ICON_ACT_LFL_BAR2_RIGHT},
+                                          {types::ICON_ACT_LFL_BAR3_LEFT, types::ICON_ACT_LFL_BAR3_RIGHT}};
+    const int range = distance > wrap(500LL * far) ? 0 : distance > wrap(500LL * near) ? 1 : 2;
+    const auto& [left, right] = kBars[range];
+    show(Logo, types::ICON_ACT_LFL_LOGO, 0, 120);
+    show(LeftBar, left, -60, 86);
+    show(RightBar, right, 60, 86);
     if (offset <= threshold) {
-        bodies.hide(cockpit.targetOverlay.bodies[36]);
-        show(40, 574, 0, 10);
+        bodies.hide(overlay[Pointer]);
+        show(Circle, types::ICON_ACT_LFL_CIRCLE, 0, 10);
     } else {
-        bodies.hide(cockpit.targetOverlay.bodies[40]);
-        scene.setRotation(bodies.ensure(cockpit.targetOverlay.bodies[36]), {0, 0, -std::int16_t(ang)});
-        show(36, 573, fixedMul(95, engine3d::sine(ang)), fixedMul(95, -engine3d::cosine(ang)));
+        bodies.hide(overlay[Circle]);
+        scene.setRotation(bodies.ensure(overlay[Pointer]), {0, 0, -std::int16_t(ang)});
+        show(Pointer, types::ICON_ACT_LFL_TARGET_PTR, fixedMul(95, engine3d::sine(ang)),
+             fixedMul(95, -engine3d::cosine(ang)));
     }
 }
 } // namespace x3fl::presentation

@@ -1,5 +1,6 @@
 #include "object_types.hpp"
 
+#include "../system/ascii.hpp"
 #include "type_queries.hpp"
 
 #include <algorithm>
@@ -80,13 +81,6 @@ Word decimalPrefix(std::string_view s) {
     Word value{};
     auto result = std::from_chars(s.data(), s.data() + s.size(), value, 10);
     return result.ec == std::errc::result_out_of_range ? std::numeric_limits<Word>::max() : value;
-}
-
-bool sameName(std::string_view a, std::string_view b) {
-    return std::ranges::equal(a, b, [](unsigned char l, unsigned char r) {
-        auto fold = [](unsigned c) { return c >= 'A' && c <= 'Z' ? c + 32 : c; };
-        return fold(l) == fold(r);
-    });
 }
 
 Triple integers(EgoReader& in) {
@@ -555,7 +549,7 @@ Word ObjectDatabase::subtype(MainType type, std::string_view name, const Report&
 Word ObjectDatabase::groupTypeCode(std::string_view name, const Report& report) {
     for (unsigned t = unsigned(MainType::Dock); t <= unsigned(MainType::Missile); ++t) {
         for (const auto& item : groupNames(MainType(t))) {
-            if (sameName(name, item.name)) {
+            if (system::equalIgnoreCase(name, item.name)) {
                 return Word(t << 16) | item.value;
             }
         }

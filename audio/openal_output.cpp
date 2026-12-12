@@ -10,10 +10,6 @@ namespace x3fl::audio {
 namespace {
 using engine3d::Vec3;
 
-float gain(int millibels) {
-    return millibels < -9999 ? 0.0f : std::pow(10.0f, static_cast<float>(millibels) / 2000.0f);
-}
-
 // Linux 0x08180f80 | Windows uses IDirectSoundBuffer::SetPan in 0x004f6af0
 void setPan(ALuint source, int pan) {
     double angle = pan * 0.0001570796326794897;
@@ -125,9 +121,9 @@ public:
         int level = engine3d::wrap(std::int64_t(effectsVolume) * volume) / 320;
         // ORIGINAL_BEHAVIOR: [port] A zero mixed level still gives a 2D source
         // -5000 millibels on Linux. DirectSound sets it to -10000.
-        int db = engine3d::wrap(5000LL * level) / 256 - 5000;
+        int millibels = volumeToMillibels(level);
         alGetError();
-        alSourcef(src, AL_GAIN, gain(std::min(0, db)));
+        alSourcef(src, AL_GAIN, millibelsToGain(std::min(0, millibels)));
         slot.pending3D = (sample->pcmFlags & PcmFlag::Control3D) != 0;
         if (slot.pending3D) {
             return true;
@@ -188,7 +184,7 @@ public:
     // Linux 0x08181ec0 | Windows inlined in 0x004b85c0
     void setMasterVolume(std::int16_t volume) override {
         if (context_) {
-            alListenerf(AL_GAIN, gain(static_cast<std::int16_t>(6 * volume - 1536)));
+            alListenerf(AL_GAIN, millibelsToGain(static_cast<std::int16_t>(6 * volume - 1536)));
         }
     }
 
@@ -247,12 +243,12 @@ public:
             return false;
         }
         int level = engine3d::wrap(std::int64_t(volume) * fxVolume) / 256;
-        int db = engine3d::wrap(5000LL * level) / 256 - 5000;
-        float inside = gain(db);
+        int millibels = volumeToMillibels(level);
+        float inside = millibelsToGain(millibels);
         alSourcef(source(n), AL_GAIN, inside);
         // ORIGINAL_DEVIATION: Linux submits NaN for the cone gain when both gains are zero.
         // Use zero instead of dividing zero by zero.
-        alSourcef(source(n), AL_CONE_OUTER_GAIN, inside ? gain(db - 500) / inside : 0);
+        alSourcef(source(n), AL_CONE_OUTER_GAIN, inside ? millibelsToGain(millibels - 500) / inside : 0);
         return true;
     }
 

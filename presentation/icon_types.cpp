@@ -103,10 +103,10 @@ bool IconTypes::read(types::EgoReader& file, const types::ObjectDatabase& databa
 // Linux in ID_GetObjectIcon 0x08136a50 | Windows in 0x0041f440
 Word IconVariants::select(unsigned flags) const {
     // ORIGINAL_BEHAVIOR: The enemy request suppresses the owned variant even when the enemy slot is empty.
-    if (flags & 2) {
+    if (flags & IconFlag::Enemy) {
         return enemy ? enemy : normal;
     }
-    if ((flags & 8) && owned) {
+    if ((flags & IconFlag::Owned) && owned) {
         return owned;
     }
     return normal;
@@ -142,8 +142,9 @@ Word IconTypes::objectIcon(const types::ObjectDatabase& database, MainType type,
     }
     const auto& style = styles[main];
     if (style.special.normal &&
-        ((type == MainType::Ship && (flags & 0x10000)) || (type == MainType::Missile && (flags & 0x80)) ||
-         ((type == MainType::Dock || type == MainType::Factory) && (flags & 0x40000)))) {
+        ((type == MainType::Ship && (flags & IconFlag::CivilianShip)) ||
+         (type == MainType::Missile && (flags & IconFlag::LaunchedMissile)) ||
+         ((type == MainType::Dock || type == MainType::Factory) && (flags & IconFlag::SpecialStation)))) {
         return style.special.select(flags);
     }
     // ORIGINAL_BEHAVIOR: A station's type-table icon outranks subtype, group, and general defaults.
@@ -171,9 +172,10 @@ Word IconTypes::objectIcon(const types::ObjectDatabase& database, MainType type,
 // Linux 0x08136c50 | Windows inlined in IC_BuildTargetOverlayScene 0x00429a40
 Word IconTypes::sectorObjectIcon(const types::ObjectDatabase& database, MainType type, Word subtype,
                                  unsigned objectFlags, bool enemy, bool owned, bool special) const {
-    unsigned flags = (enemy ? 2u : 0u) | (owned ? 8u : 0u) | (special ? 0x10000u : 0u);
+    unsigned flags = (enemy ? IconFlag::Enemy : 0u) | (owned ? IconFlag::Owned : 0u) |
+                     (special ? IconFlag::CivilianShip : 0u);
     if (type == MainType::Missile && (objectFlags & sector::SectorObject::LaunchedMissile)) {
-        flags |= 0x80;
+        flags |= IconFlag::LaunchedMissile;
     }
     return objectIcon(database, type, subtype, flags);
 }

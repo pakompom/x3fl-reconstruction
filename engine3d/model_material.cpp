@@ -1,3 +1,4 @@
+#include "../system/ascii.hpp"
 #include "model.hpp"
 
 #include <algorithm>
@@ -63,18 +64,12 @@ constexpr types::NameValue kParameterTypes[]{
     {"SPTYPE_LONG", 0},    {"SPTYPE_BOOL", 1},    {"SPTYPE_FLOAT", 2},
     {"SPTYPE_FLOAT2", 3},  {"SPTYPE_FLOAT3", 4},  {"SPTYPE_FLOAT4", 5},
     {"SPTYPE_MATRIX3", 6}, {"SPTYPE_MATRIX4", 7}, {"SPTYPE_STRING", 8}};
-
-bool sameParameter(std::string_view a, std::string_view b) {
-    auto fold = [](char c) { return c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : int(c); };
-    return std::ranges::equal(a, b, [&](char x, char y) { return fold(x) == fold(y); });
-}
-
 }
 
 // Linux 0x0816dbe0 | Windows 0x004daf80
 ShaderParamId classifyEffectParameter(std::string_view name) {
     for (const auto& e : kParameterNames) {
-        if (sameParameter(e.name, name)) {
+        if (system::equalIgnoreCase(e.name, name)) {
             return e.id;
         }
     }
@@ -115,8 +110,7 @@ bool readShaderMaterial(types::EgoReader& in, ShaderMaterial& shader, RenderDefi
     shader.effect = in.string();
     // ORIGINAL_DEVIATION: The retail suffix check can read before a name shorter than three bytes.
     // Check the length first.
-    if (shader.effect.size() >= 3 &&
-        sameParameter(std::string_view(shader.effect).substr(shader.effect.size() - 3), ".fx")) {
+    if (system::endsIgnoreCase(shader.effect, ".fx")) {
         shader.effect.resize(shader.effect.size() - 3);
     }
     auto count = in.shortFlags();

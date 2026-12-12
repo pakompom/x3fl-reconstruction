@@ -1,6 +1,7 @@
 #include "startup.hpp"
 
 #include "../game/profile.hpp"
+#include "../system/ascii.hpp"
 
 #include <algorithm>
 #include <cstdlib>
@@ -13,16 +14,6 @@ namespace RenderFlag = system::RenderFlag;
 namespace VideoFlag = system::VideoFlag;
 
 namespace {
-std::string folded(std::string_view text) {
-    std::string result(text);
-    for (char& c : result) {
-        if (c >= 'A' && c <= 'Z') {
-            c += 'a' - 'A';
-        }
-    }
-    return result;
-}
-
 std::string operand(Arguments args, std::size_t i) {
     if (++i >= args.size()) {
         throw std::invalid_argument("missing argument after " + std::string(args[i - 1]));
@@ -41,7 +32,7 @@ std::filesystem::path selectInstallation(Arguments args) {
     auto root = std::filesystem::current_path();
     std::string requested;
     for (std::size_t i = 0; i < args.size(); ++i) {
-        auto key = folded(args[i]);
+        auto key = system::lowercaseAscii(args[i]);
         if (key == "-game") {
             requested = operand(args, i);
         } else if (key == "-w") {
@@ -76,7 +67,7 @@ void X_InitGeneralArguments(Arguments args, system::SystemState& s, LaunchOption
                             const std::function<void(std::string_view)>& changeDirectory,
                             const std::function<void(std::string_view)>& openDebugOutput) {
     for (std::size_t i = 0; i < args.size(); ++i) {
-        auto key = folded(args[i]);
+        auto key = system::lowercaseAscii(args[i]);
         auto number = [&] { return decimal(operand(args, i)); };
         if (key == "-s") {
             s.soundFlags = (s.soundFlags & ~audio::DeviceFlag::EffectsEnabled) | audio::DeviceFlag::NoEffects;
@@ -161,7 +152,7 @@ void CL_ParseGameArguments(Arguments args, LaunchOptions& o, system::SystemState
     s.ioRequirements |= system::InputFlag::RequestForceFeedback;
     s.renderFlags |= RenderFlag::DepthBuffer;
     for (std::size_t i = 0; i < args.size(); ++i) {
-        auto key = folded(args[i]);
+        auto key = system::lowercaseAscii(args[i]);
         if (key.empty() || (key.front() != '/' && key.front() != '-')) {
             continue;
         }

@@ -11,10 +11,15 @@
 #include <OpenAL/alc.h>
 #endif
 
+#include <cmath>
 #include <cstdio>
 #include <memory>
 
 namespace x3fl::audio {
+
+inline float millibelsToGain(int millibels) {
+    return millibels <= -10000 ? 0.0f : std::pow(10.0f, millibels / 2000.0f);
+}
 
 // Int_OpenAL_Init. Linux 0x08160780 | Windows audio and movies share IDirectSound8.
 class OpenALContext {

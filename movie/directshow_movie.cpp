@@ -442,7 +442,7 @@ public:
         if (flags_ & MovieFlag::NoAudio) {
             return false;
         }
-        LONG level = volume ? engine3d::wrap(5000LL * volume) / 256 - 5000 : -10000;
+        LONG level = volume ? audio::volumeToMillibels(volume) : -10000;
         return bufferedAudioEnabled() ? buffered_.volume(level)
                                       : basicAudio_ && SUCCEEDED(basicAudio_->put_Volume(level));
     }

@@ -150,7 +150,7 @@ bool CutsceneTakes::loadCut(Take& take, int cutId, SceneInstance& camera) {
         if (body == -1) {
             node = game.graph.createInstance();
             if (node) {
-                node->jobFlags |= 0x1000;
+                node->jobFlags |= JobFlag::CameraLink;
                 node->setLinkedCamera(&camera);
                 node->name.overwrite({});
                 if (space->primaryScene) {
@@ -359,11 +359,11 @@ bool CutsceneTakes::startFromIndex(Take& take, int marker, int flags, const Vec3
     bool active = false;
     const auto count = std::min(cut->paths.size(), render->instances.size());
     auto configure = [&](SceneInstance& node) {
-        node.jobFlags |= 0x2000;
+        node.jobFlags |= JobFlag::IgnoreLastKey;
         if (flags) {
-            node.jobFlags |= 0x800;
+            node.jobFlags |= JobFlag::Loop;
         } else {
-            node.jobFlags &= ~0x800u;
+            node.jobFlags &= ~JobFlag::Loop;
         }
     };
     for (std::size_t i = 0; i < count; ++i) {
@@ -384,7 +384,7 @@ bool CutsceneTakes::startFromIndex(Take& take, int marker, int flags, const Vec3
         } else {
             node->frameEvent = space->eventObjectId;
         }
-        if (!(node->jobFlags & 0x200)) {
+        if (!(node->jobFlags & JobFlag::Stopped)) {
             active = true;
         }
     }

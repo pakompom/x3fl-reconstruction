@@ -22,7 +22,7 @@ std::int16_t resolveTexture(const FaceGroup& group, const ModelBody& body, const
         return 0;
     }
     const auto& mat = body.materials[group.material];
-    if (!(mat.flags & 0x2000000)) {
+    if (!(mat.flags & MPF_USEFXSHADER)) {
         return mat.texture;
     }
     auto* diffuse = mat.shader ? mat.shader->parameter(ShaderParamId::DiffuseTexture) : nullptr;
@@ -74,7 +74,8 @@ void append(MaterialBatch& material, std::size_t capacity, const SceneInstance& 
 #endif
     }
     const Basis* uv = nullptr;
-    if ((material.materialFlags & 0x8000000) || (node.flags2 & InstanceFlag2::HasTextureTransform)) {
+    if ((material.materialFlags & ModelMaterial::AnimatedTextureTransform) ||
+        (node.flags2 & InstanceFlag2::HasTextureTransform)) {
         auto anim = std::ranges::find(node.textures, -Word(material.texture), &InstanceTexture::definition);
         if (anim != node.textures.end()) {
             uv = &anim->uv;

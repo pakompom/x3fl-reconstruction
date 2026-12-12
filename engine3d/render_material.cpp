@@ -1,5 +1,6 @@
 #include "render_material.hpp"
 
+#include "../system/ascii.hpp"
 #include "../system/native_sort.hpp"
 #include "../system/settings_flags.hpp"
 
@@ -12,6 +13,28 @@ namespace RenderFlag = system::RenderFlag;
 namespace RenderFlag2 = system::RenderFlag2;
 
 namespace {
+using system::equalIgnoreCase;
+
+// The effect table supplies capabilities. Material parameters set the corresponding enable bits.
+enum ShaderFlag : unsigned {
+    SupportsBump = 0x2,
+    SupportsLightMap = 0x8,
+    SupportsDetail = 0x20,
+    SupportsCull = 0x40,
+    SupportsAlphaTest = 0x80,
+    CullEnabled = 0x100,
+    AlphaTestEnabled = 0x200,
+    WrapEnabled = 0x400,
+    SupportsBlend = 0x800,
+    SupportsDepthTest = 0x1000,
+    BlendEnabled = 0x2000,
+    DepthTestEnabled = 0x8000,
+    DepthWriteEnabled = 0x10000,
+    FilterMag = 0x20000,
+    FilterMin = 0x40000,
+    MaskedColorWrite = 0x80000,
+    ForceMaterialDefaults = 0x100000,
+};
 
 struct Effect {
     std::string_view name;
@@ -49,11 +72,6 @@ constexpr Effect kEffects[]{{"gui2d", EffectKind::Gui, 0x8c1},
                             {"XT_standard_lighting", EffectKind::XtStandard, 0x18ff, 4, 6, 1, .5f, 3},
                             {"XT_terraformer", EffectKind::XtTerraformer, 0x18ff, 4, 6, 1, .5f, 3},
                             {"XT_standard_lighting_damage", EffectKind::XtDamage, 0x18ff, 4, 6, 1, .5f, 3}};
-
-bool equalIgnoreCase(std::string_view a, std::string_view b) {
-    auto fold = [](char c) { return c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : int(c); };
-    return std::ranges::equal(a, b, [&](char x, char y) { return fold(x) == fold(y); });
-}
 
 void setFlag(unsigned& mask, unsigned bit, bool set) {
     if (set) {
@@ -118,7 +136,7 @@ void bindShaderParameters(BoundShaderMaterial& pass, const ShaderMaterial& shade
         pass.program = ShaderProgram::Tag;
         return;
     }
-    pass.flags = effect->flags | 0x88000;
+    pass.flags = effect->flags | ShaderFlag::DepthTestEnabled | ShaderFlag::MaskedColorWrite;
     pass.effect = effect->kind;
     auto defaults = [&] {
         if (effect->specular) {
@@ -170,36 +188,36 @@ void bindShaderParameters(BoundShaderMaterial& pass, const ShaderMaterial& shade
         }
         switch (param.nameId) {
         case ShaderParamId::DiffuseMinFilter:
-            setFlag(pass.flags, 0x40000, v != 1);
+            setFlag(pass.flags, ShaderFlag::FilterMin, v != 1);
             break;
         case ShaderParamId::DiffuseFilter:
-            setFlag(pass.flags, 0x20000, v != 1);
+            setFlag(pass.flags, ShaderFlag::FilterMag, v != 1);
             break;
         case ShaderParamId::CullMode:
-            setFlag(pass.flags, 0x100, v != 1);
+            setFlag(pass.flags, ShaderFlag::CullEnabled, v != 1);
             break;
         case ShaderParamId::AlphaTestEnable:
-            setFlag(pass.flags, 0x200, v != 0);
+            setFlag(pass.flags, ShaderFlag::AlphaTestEnabled, v != 0);
             break;
         case ShaderParamId::AlphaBlendEnable:
             if (v) {
-                pass.flags |= 0x2000;
+                pass.flags |= ShaderFlag::BlendEnabled;
             }
             break;
         case ShaderParamId::Wrap:
-            setFlag(pass.flags, 0x400, v != 0);
+            setFlag(pass.flags, ShaderFlag::WrapEnabled, v != 0);
             break;
         default:
             break;
         }
         if (equalIgnoreCase(param.name, "g_ZEnable")) {
-            setFlag(pass.flags, 0x8000, v != 0);
+            setFlag(pass.flags, ShaderFlag::DepthTestEnabled, v != 0);
         }
         if (equalIgnoreCase(param.name, "g_ZWriteEnable") && v) {
-            pass.flags |= 0x10000;
+            pass.flags |= ShaderFlag::DepthWriteEnabled;
         }
         if (equalIgnoreCase(param.name, "g_ColorWriteEnable")) {
-            setFlag(pass.flags, 0x80000, v != 15);
+            setFlag(pass.flags, ShaderFlag::MaskedColorWrite, v != 15);
         }
         bool src = equalIgnoreCase(param.name, "g_SrcBlend");
         bool dst = equalIgnoreCase(param.name, "g_DestBlend");
@@ -212,7 +230,7 @@ void bindShaderParameters(BoundShaderMaterial& pass, const ShaderMaterial& shade
             }
         }
     }
-    if (pass.flags & 0x100000) {
+    if (pass.flags & ShaderFlag::ForceMaterialDefaults) {
         defaults();
     }
 }
@@ -247,16 +265,18 @@ void resolveEffect(MaterialPass& pass, const ShaderMaterial& shader, const Scene
 }
 
 void shaderState(MaterialPass& pass, const SceneInstance& node, bool bloom) {
-    pass.cull = (pass.flags & 0x140) == 0x140;
-    pass.nearestMin = !(pass.flags & 0x40000);
-    pass.nearestMag = !(pass.flags & 0x20000);
-    pass.wrap = pass.flags & 0x400;
-    pass.alphaTest = (pass.flags & 0x280) == 0x280;
+    auto has = [&](unsigned mask) { return (pass.flags & mask) == mask; };
+    pass.cull = has(ShaderFlag::SupportsCull | ShaderFlag::CullEnabled);
+    pass.nearestMin = !has(ShaderFlag::FilterMin);
+    pass.nearestMag = !has(ShaderFlag::FilterMag);
+    pass.wrap = has(ShaderFlag::WrapEnabled);
+    pass.alphaTest = has(ShaderFlag::SupportsAlphaTest | ShaderFlag::AlphaTestEnabled);
     pass.alphaReference = .2f;
-    pass.depthTest = pass.depthTest && (pass.flags & 0x9000) == 0x9000;
-    pass.depthWrite = pass.depthTest && (pass.flags & 0x10000);
-    pass.blend = (pass.flags & 0x2800) == 0x2800 || node.alphaOverride || pass.fogged;
-    if (!pass.alphaTest && pass.blend && !(pass.flags & 0x2000)) {
+    pass.depthTest = pass.depthTest && has(ShaderFlag::SupportsDepthTest | ShaderFlag::DepthTestEnabled);
+    pass.depthWrite = pass.depthTest && has(ShaderFlag::DepthWriteEnabled);
+    pass.blend =
+        has(ShaderFlag::SupportsBlend | ShaderFlag::BlendEnabled) || node.alphaOverride || pass.fogged;
+    if (!pass.alphaTest && pass.blend && !has(ShaderFlag::BlendEnabled)) {
         blend(pass, BlendFactor::SrcAlpha, BlendFactor::One);
     }
     if (!pass.cull) {
@@ -265,11 +285,11 @@ void shaderState(MaterialPass& pass, const SceneInstance& node, bool bloom) {
     if (scalar(pass, "g_bColor_Mixing") != 0) {
         pass.features |= ShaderFeature::XtFresnel;
     }
-    const bool glow = (!(pass.flags & 0x80000) || (bloom && pass.texture[3] > 0 && (pass.flags & 8))) &&
-                      !pass.blend && !pass.alphaTest;
+    const bool lightMapGlow = bloom && pass.texture[3] > 0 && has(ShaderFlag::SupportsLightMap);
+    const bool glow = (!has(ShaderFlag::MaskedColorWrite) || lightMapGlow) && !pass.blend && !pass.alphaTest;
     pass.writeAlpha = glow;
     scalar(pass, "g_EnableGlow") = float(glow);
-    if (pass.fogged && !node.alphaOverride && !(pass.flags & 0x2000)) {
+    if (pass.fogged && !node.alphaOverride && !has(ShaderFlag::BlendEnabled)) {
         blend(pass, BlendFactor::SrcAlpha, BlendFactor::InvSrcAlpha);
     }
     if (pass.alphaTest) {
@@ -307,7 +327,7 @@ void shaderState(MaterialPass& pass, const SceneInstance& node, bool bloom) {
     case EffectKind::Nebula:
         pass.program = ShaderProgram::Texenv;
         pass.writeAlpha = false;
-        pass.blend = pass.flags & 0x2000;
+        pass.blend = has(ShaderFlag::BlendEnabled);
         if (!pass.blend && node.alphaOverride) {
             blend(pass, BlendFactor::One, BlendFactor::InvSrcColor);
         }
@@ -726,15 +746,14 @@ MaterialPass materialPass(const DrawPart& draw, const RenderGroup& group, const 
             diffuse = replacement;
         }
     }
-    if (m && m->shader && pass.texture[1] > 0 && (pass.flags & 2) && group.usesTangents &&
-        !(node.flags2 & InstanceFlag2::DisableBumpMapping)) {
+    if (m && m->shader && pass.texture[1] > 0 && (pass.flags & ShaderFlag::SupportsBump) &&
+        group.usesTangents && !(node.flags2 & InstanceFlag2::DisableBumpMapping)) {
         pass.features |= ShaderFeature::Bump;
     }
-    const bool hasDetail = pass.texture[5] > 0
+    bool hasDetail = pass.texture[5] > 0;
 #ifndef X3FL_D3D9
-                           && (pass.flags & 0x20)
+    hasDetail = hasDetail && (pass.flags & ShaderFlag::SupportsDetail);
 #endif
-        ;
     if (hasDetail) {
         const float halfAngle = (float(view.camera.focus / 2) / 65536.f) * 6.2831855f;
         const float weight =

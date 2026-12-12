@@ -1,5 +1,7 @@
 #include "scene_jobs.hpp"
 
+#include "../system/ascii.hpp"
+
 #include <algorithm>
 #include <cstdlib>
 #include <string>
@@ -7,14 +9,7 @@
 namespace x3fl::engine3d {
 namespace {
 
-bool startsIgnoreCase(std::string_view s, std::string_view prefix) {
-    if (s.size() < prefix.size()) {
-        return false;
-    }
-    auto fold = [](char c) { return c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : int(c); };
-    return std::equal(prefix.begin(), prefix.end(), s.begin(),
-                      [&](char x, char y) { return fold(x) == fold(y); });
-}
+using system::startsIgnoreCase;
 
 std::string_view trimLeft(std::string_view text) {
     auto first = text.find_first_not_of(" \t");
@@ -340,7 +335,7 @@ void SceneJobs::stop(SceneInstance& node) {
 // Linux 0x0808c450, 0x08097810 | Windows 0x004aaf50 (remaining-time calculation)
 Word SceneJobs::remaining(const SceneInstance& node) const {
     auto path = node.path();
-    if (!path || !node.cut->id || (node.jobFlags & (JobFlag::Active | JobFlag::Stopped)) != JobFlag::Active) {
+    if (!path || !node.cut->id || !JobFlag::running(node.jobFlags)) {
         return 0;
     }
     Word elapsed = sub(node.updateClock, node.startClock);
@@ -367,8 +362,7 @@ void SceneJobs::executeTrackCommand(SceneInstance& node, const MotionPath& path,
         if (node.parent || node.scene) {
             const auto& group = node.parent ? node.parent->children : node.scene->instances;
             auto match = [&](const MotionPath& candidate) {
-                return !candidate.name.empty() && candidate.name.size() == name.size() &&
-                       startsIgnoreCase(candidate.name, name);
+                return !candidate.name.empty() && system::equalIgnoreCase(candidate.name, name);
             };
             for (auto* root : group) {
                 if (auto found = findInTree(*root, match)) {
@@ -462,7 +456,7 @@ void SceneJobs::processFrame(SceneInstance& node) {
             }
         }
         node.jobFlags &= ~JobFlag::Rebased;
-        if ((node.jobFlags & (JobFlag::Active | JobFlag::Stopped)) == JobFlag::Active) {
+        if (JobFlag::running(node.jobFlags)) {
             evaluate(node, now);
         }
     }
@@ -474,7 +468,7 @@ void SceneJobs::processFrame(SceneInstance& node) {
 // Linux 0x08097880 | Windows 0x004af980
 void SceneJobs::stopTake(AnimationTake& take) {
     for (auto* node : take.instances) {
-        if (node && (node->jobFlags & (JobFlag::Active | JobFlag::Stopped)) == JobFlag::Active) {
+        if (node && JobFlag::running(node->jobFlags)) {
             stop(*node);
         }
     }
@@ -522,7 +516,7 @@ void SceneJobs::update(Word gameClock) {
                 node->position = transformByColumns(node->position, take->rotation) + take->position;
                 multiply(node->rotation, take->rotation, node->rotation);
                 node->velocity = transformByColumns(node->velocity, take->rotation) + take->velocity;
-                active |= (node->jobFlags & (JobFlag::Active | JobFlag::Stopped)) == JobFlag::Active;
+                active |= JobFlag::running(node->jobFlags);
             }
         }
         if (take->state == 2 && !take->cut->unloaded && !take->instances.empty() && !active) {

@@ -1,5 +1,6 @@
 #include "../engine3d/cut_scene.hpp"
 #include "../game/profile.hpp"
+#include "../system/ascii.hpp"
 #include "../vfs/asset_store.hpp"
 #include "dock_flags.hpp"
 #include "ego_writer.hpp"
@@ -111,12 +112,6 @@ Triple threeFixed(EgoReader& reader) {
     return {reader.fixed(), reader.fixed(), reader.fixed()};
 }
 
-bool eventIs(std::string_view event, std::string_view name) {
-    return std::ranges::equal(event, name, [](unsigned char a, unsigned char b) {
-        return (a >= 'A' && a <= 'Z' ? a + 'a' - 'A' : a) == b;
-    });
-}
-
 // Linux 0x080e9780 | Windows 0x0043e710 (animated dock dummy, start/end event scan)
 void readAnimationRanges(Dummy& d, const engine3d::Cut* scene) {
     bool hadEvents = false;
@@ -135,10 +130,10 @@ void readAnimationRanges(Dummy& d, const engine3d::Cut* scene) {
                 range = {0, 0};
                 bool found = false;
                 for (const auto& event : path.events) {
-                    if (eventIs(event.command, start)) {
+                    if (system::equalIgnoreCase(event.command, start)) {
                         range.first = event.time;
                         found = true;
-                    } else if (eventIs(event.command, end)) {
+                    } else if (system::equalIgnoreCase(event.command, end)) {
                         range.second = std::max(1, event.time);
                         found = true;
                     }

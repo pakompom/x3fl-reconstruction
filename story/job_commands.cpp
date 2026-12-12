@@ -169,12 +169,12 @@ std::optional<NativeResult> dispatchJobCommand(engine3d::SceneGraph& graph, engi
                                            ranged ? wordArgument(4) : 0)) {
             break;
         }
-        if (node->jobFlags & 0x200) {
+        if (node->jobFlags & engine3d::JobFlag::Stopped) {
             result = Word{11};
         } else if (sceneCommand == J3D_JobPlayAsync || sceneCommand == J3D_JobPlayAsyncS) {
             result = Word{1};
         } else {
-            node->jobFlags |= 0x40;
+            node->jobFlags |= engine3d::JobFlag::ReplyPending;
             node->replyEngine = NativeGroup::SE;
             node->replyCookie = caller;
             action = NativeAction::Wait;

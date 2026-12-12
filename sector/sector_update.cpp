@@ -515,7 +515,7 @@ void SectorWorld::updateAttachments(SectorObject& space) {
             }
             if ((object->flags2 & 4) && object->instance &&
                 std::none_of(object->instance->children.begin(), object->instance->children.end(),
-                             [](auto* child) { return (child->jobFlags & 0x201) == 1; })) {
+                             [](auto* child) { return JobFlag::running(child->jobFlags); })) {
                 stopTask(*object, 1);
                 markForRemoval(*object);
             }

@@ -27,7 +27,7 @@ void SceneGraph::rebaseJobTimes() {
 Word SceneJobs::remaining(const AnimationTake& take) const {
     Word latest = 0;
     for (auto* node : take.instances) {
-        if (node && (node->jobFlags & 0x201) == 1) {
+        if (node && JobFlag::running(node->jobFlags)) {
             latest = std::max(latest, remaining(*node));
         }
     }
@@ -181,7 +181,7 @@ bool SceneGraph::startTake(AnimationTake& take, const Cut& cut, JobScene& scene,
     for (std::size_t i = 0; i < std::min(take.instances.size(), cut.paths.size()); ++i) {
         if (auto* node = take.instances[i]) {
             jobs.start(*node, cut, static_cast<Word>(i));
-            active |= (node->jobFlags & 0x201) == 1;
+            active |= JobFlag::running(node->jobFlags);
         }
     }
     if (active) {

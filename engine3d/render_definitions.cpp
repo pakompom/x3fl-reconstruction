@@ -1,5 +1,7 @@
 #include "render_definitions.hpp"
 
+#include "../system/ascii.hpp"
+
 #include <algorithm>
 #include <charconv>
 
@@ -49,11 +51,6 @@ constexpr NameValue kShine[]{{"LSHINY", 255}, {"MSHINY", 127}, {"HSHINY", 0}};
 constexpr NameValue kParticleFlags[]{{"NULL", 0}};
 constexpr NameValue kEmitterFlags[]{
     {"PEDF_2D", ParticleEmitter::PEDF_2D}, {"PEDF_TRAIL", ParticleEmitter::PEDF_TRAIL}, {"NULL", 0}};
-
-bool sameTexture(std::string_view a, std::string_view b) {
-    auto fold = [](char c) { return (c >= 'A' && c <= 'Z') ? c + ('a' - 'A') : int(c); };
-    return std::ranges::equal(a, b, [&](char left, char right) { return fold(left) == fold(right); });
-}
 }
 
 // TC_AllocateTextureCache / TC_LoadMaterialDefinitions. Linux 0x080cd960 / 0x080cd440 | Windows 0x00512f60 / 0x00512960
@@ -143,7 +140,7 @@ Word RenderDefinitions::textureId(std::string_view name, bool loadOriginal) {
         return static_cast<std::uint16_t>(number);
     }
     const auto found =
-        std::ranges::find_if(textures, [&](const auto& t) { return sameTexture(t.name, name); });
+        std::ranges::find_if(textures, [&](const auto& t) { return system::equalIgnoreCase(t.name, name); });
     if (found != textures.end()) {
         return static_cast<Word>(found - textures.begin());
     }
@@ -170,7 +167,7 @@ Word RenderDefinitions::B3D_GetTextureID(std::string_view name, bool loadOrigina
         }
     }
     for (std::size_t i = 0; i < kAtlasNames.size(); ++i) {
-        if (sameTexture(name, kAtlasNames[i])) {
+        if (system::equalIgnoreCase(name, kAtlasNames[i])) {
             return std::uint16_t((*interfaceTextureIds_)[i]);
         }
     }

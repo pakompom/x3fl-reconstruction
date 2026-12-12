@@ -1,4 +1,5 @@
 #include "../recording/recorder.hpp"
+#include "../system/ascii.hpp"
 #include "raster.hpp"
 #include "texture_canvas.hpp"
 
@@ -98,8 +99,7 @@ void TextureCanvas::B3D_TexBltTiles(int src, int dst, int sx, int sy, int tw, in
 // B3D_SysCall, TexBltImage. Linux 0x080923e0 | Windows 0x004b0100 (command 111)
 void TextureCanvas::B3D_TexBltImage(int dst, std::string_view name, int sx, int sy, int dx, int dy, int w,
                                     int h, int depth) {
-    auto fold = [](char c) { return c >= 'A' && c <= 'Z' ? c + ('a' - 'A') : int(c); };
-    if (!imageName_ || !std::ranges::equal(*imageName_, name, {}, fold, fold)) {
+    if (!imageName_ || !system::equalIgnoreCase(*imageName_, name)) {
         blitImage_.reset();
         std::uint32_t flags = 0x80002c | (depth <= 16 ? 0x100000 : 0x80000);
         flags |= depth <= 23 ? 0x100 : depth <= 31 ? 0x200 : 0x2000;

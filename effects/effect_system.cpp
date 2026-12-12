@@ -282,7 +282,7 @@ void EffectSystem::relativeExplosion(JobScene& scene, Word body, Vec3 pos, Word 
     node->flags |= engine3d::InstanceFlag::UseCameraRotation;
     data_.graph.setBody(*node, body);
     if (auto* loaded = data_.bodies.load(node->bodyId)) {
-        loaded->flags |= 0x20;
+        loaded->flags |= ModelBody::RetainRenderGeometry;
     }
     node->size = size / 4;
     node->name.overwrite({});
@@ -312,7 +312,7 @@ void EffectSystem::updateRelative() {
                     if (body && !body->meshes.empty()) {
                         int base = wrap(std::int64_t(instance.size) * body->meshes.front().baseSize / 4000);
                         data_.graph.setSize(*child, wrap(std::int64_t(sub(r.expiry, now_)) * base / 9000));
-                        if ((child->jobFlags & 0x201) == 1) {
+                        if (JobFlag::running(child->jobFlags)) {
                             running = true;
                             continue;
                         }
@@ -335,7 +335,7 @@ void EffectSystem::updateRelative() {
         case 3:
             if (r.flags & 4) {
                 for (auto* child : instance.children) {
-                    if ((child->jobFlags & 0x201) != 1 && child->cut) {
+                    if (!JobFlag::running(child->jobFlags) && child->cut) {
                         data_.graph.jobs.start(*child, *child->cut, child->pathIndex);
                     }
                 }

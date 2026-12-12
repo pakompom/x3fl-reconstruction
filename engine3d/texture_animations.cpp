@@ -9,21 +9,27 @@
 namespace x3fl::engine3d {
 namespace {
 
-constexpr types::NameValue kKinds[] = {{"TAT_LOOP", 1},
-                                       {"TAT_PINGPONG", 2},
-                                       {"TAT_ONESHOT", 3},
-                                       {"TAT_MOVIE", 4},
-                                       {"TAT_TAGLOOP", 5},
-                                       {"TAT_TAGPINGPONG", 6},
-                                       {"TAT_TAGONESHOT", 7},
-                                       {"TAT_TAGCOLLECTION", 8},
-                                       {"TAT_TAGONESHOT_REINIT", 9},
-                                       {"TAT_SINGLESTEP", 10},
-                                       {"TAT_TAGSINGLESTEP", 11},
-                                       {"TAT_TAGARRAYSINGLESTEP", 12},
-                                       {"NULL", 0}};
-constexpr types::NameValue kDefinitionFlags[] = {{"TADF_COORDS", 2}, {"NULL", 0}};
-constexpr types::NameValue kFrameFlags[] = {{"TATF_REINITLOOP", 1}, {"TATF_COORDS", 2}, {"NULL", 0}};
+constexpr types::NameValue kKinds[] = {
+    {"TAT_LOOP", Word(TextureAnimationKind::Loop)},
+    {"TAT_PINGPONG", Word(TextureAnimationKind::PingPong)},
+    {"TAT_ONESHOT", Word(TextureAnimationKind::OneShot)},
+    {"TAT_MOVIE", Word(TextureAnimationKind::Movie)},
+    {"TAT_TAGLOOP", Word(TextureAnimationKind::TaggedLoop)},
+    {"TAT_TAGPINGPONG", Word(TextureAnimationKind::TaggedPingPong)},
+    {"TAT_TAGONESHOT", Word(TextureAnimationKind::TaggedOneShot)},
+    {"TAT_TAGCOLLECTION", Word(TextureAnimationKind::Collection)},
+    {"TAT_TAGONESHOT_REINIT", Word(TextureAnimationKind::TaggedRestart)},
+    {"TAT_SINGLESTEP", Word(TextureAnimationKind::SingleStep)},
+    {"TAT_TAGSINGLESTEP", Word(TextureAnimationKind::TaggedSingleStep)},
+    {"TAT_TAGARRAYSINGLESTEP", Word(TextureAnimationKind::ArraySingleStep)},
+    {"NULL", 0}};
+
+constexpr Word TADF_COORDS = 2;
+constexpr Word TATF_REINITLOOP = 1;
+constexpr Word TATF_COORDS = 2;
+constexpr types::NameValue kDefinitionFlags[] = {{"TADF_COORDS", TADF_COORDS}, {"NULL", 0}};
+constexpr types::NameValue kFrameFlags[] = {
+    {"TATF_REINITLOOP", TATF_REINITLOOP}, {"TATF_COORDS", TATF_COORDS}, {"NULL", 0}};
 
 void translate(Basis& matrix, Vec3 uv) {
     setIdentity(matrix);
@@ -75,7 +81,7 @@ bool TextureAnimations::read(types::EgoReader& file, RenderDefinitions& renderin
         definition.flags = file.shortFlags(kDefinitionFlags);
         definition.first = texture();
         definition.last = texture();
-        if (definition.flags & 2) {
+        if (definition.flags & TADF_COORDS) {
             definition.startUv = uv();
             definition.endUv = uv();
         }
@@ -93,32 +99,32 @@ bool TextureAnimations::read(types::EgoReader& file, RenderDefinitions& renderin
         std::vector<std::int16_t> packed;
         for (Word f = 0; f < frames && !file.failed(); ++f) {
             if (definition.kind == TextureAnimationKind::Collection) {
-                auto& animation = definition.tiles.emplace_back();
-                animation.texture = texture();
-                animation.x = file.integer();
-                animation.y = file.integer();
-                animation.textureX = file.integer();
-                animation.textureY = file.integer();
-                animation.width = file.integer();
-                animation.height = file.integer();
-                packed.insert(packed.end(), {animation.texture, animation.x, animation.y, animation.textureX,
-                                             animation.textureY, animation.width, animation.height});
+                auto& tile = definition.tiles.emplace_back();
+                tile.texture = texture();
+                tile.x = file.integer();
+                tile.y = file.integer();
+                tile.textureX = file.integer();
+                tile.textureY = file.integer();
+                tile.width = file.integer();
+                tile.height = file.integer();
+                packed.insert(packed.end(), {tile.texture, tile.x, tile.y, tile.textureX, tile.textureY,
+                                             tile.width, tile.height});
             } else if (definition.kind == TextureAnimationKind::TaggedSingleStep) {
                 Word id = texture();
                 definition.steps.push_back(id);
                 packed.push_back(static_cast<std::int16_t>(id));
                 packed.push_back(id < 0 ? -1 : 0);
             } else {
-                auto& animation = definition.frames.emplace_back();
-                animation.flags = file.shortFlags(kFrameFlags);
-                animation.texture = texture();
-                animation.delay = file.integer();
-                if (animation.flags & TextureAnimationFlag::Reverse) {
-                    animation.offset = uv();
+                auto& frame = definition.frames.emplace_back();
+                frame.flags = file.shortFlags(kFrameFlags);
+                frame.texture = texture();
+                frame.delay = file.integer();
+                if (frame.flags & TATF_COORDS) {
+                    frame.offset = uv();
                 }
                 definition.duration =
-                    definition.duration == -1 ? animation.delay : add(definition.duration, animation.delay);
-                definition.savedFrameIds.push_back(static_cast<std::uint16_t>(animation.texture));
+                    definition.duration == -1 ? frame.delay : add(definition.duration, frame.delay);
+                definition.savedFrameIds.push_back(static_cast<std::uint16_t>(frame.texture));
             }
         }
         loadFrameView(definition, packed);
@@ -223,7 +229,7 @@ bool TextureAnimations::requestFrameStop(InstanceTexture& animation) const {
         return false;
     }
     for (std::size_t i = animation.frameIndex; i < definition->frames.size(); ++i) {
-        if (definition->frames[i].flags & 1) {
+        if (definition->frames[i].flags & TATF_REINITLOOP) {
             animation.flags |= TextureAnimationFlag::RestartAtTag;
             return true;
         }
@@ -373,12 +379,12 @@ bool TextureAnimations::update(InstanceTexture& animation, Word clock) const {
         }
         // ORIGINAL_BEHAVIOR: even a long frame stall advances only one restartable frame per call.
         Word next = animation.frameIndex + 1;
-        if ((animation.flags & TextureAnimationFlag::RestartAtTag) && (frame.flags & 1)) {
+        if ((animation.flags & TextureAnimationFlag::RestartAtTag) && (frame.flags & TATF_REINITLOOP)) {
             animation.flags &= ~TextureAnimationFlag::RestartAtTag;
             next = 0;
         } else if (std::size_t(next) >= definition->frames.size()) {
             return true;
-        } else if (frame.flags & 1) {
+        } else if (frame.flags & TATF_REINITLOOP) {
             animation.flags |= TextureAnimationFlag::StoppedAtTag;
             animation.frameStopTime = clock;
         }
@@ -422,7 +428,7 @@ bool TextureAnimations::update(InstanceTexture& animation, Word clock) const {
         // ORIGINAL_BUG: backwards playback also adds one to the signed texture delta.
         animation.frameIndex = mulDiv(last - first + 1, elapsed, definition->duration);
         animation.activeTexture = static_cast<std::int16_t>(first + animation.frameIndex);
-        if (definition->flags & 2) {
+        if (definition->flags & TADF_COORDS) {
             Vec3 difference =
                 reverse ? definition->startUv - definition->endUv : definition->endUv - definition->startUv;
             // ORIGINAL_BUG: the range UV interpolation writes the delta without the starting offset.

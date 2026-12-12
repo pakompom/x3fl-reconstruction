@@ -1,4 +1,5 @@
 #include "bitmap.hpp"
+
 #include <algorithm>
 #include <bit>
 

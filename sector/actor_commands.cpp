@@ -201,10 +201,11 @@ void changeCutJobs(SceneJobs& jobs, SceneInstance& instance, int cut, bool resta
         return;
     }
     if (restart) {
-        if ((instance.jobFlags & 0x201) == 0x201 && instance.pathIndex >= 0) {
+        if ((instance.jobFlags & JobFlag::Active) && (instance.jobFlags & JobFlag::Stopped) &&
+            instance.pathIndex >= 0) {
             jobs.start(instance, *instance.cut, instance.pathIndex);
         }
-    } else if ((instance.jobFlags & 1) &&
+    } else if ((instance.jobFlags & JobFlag::Active) &&
                !(instance.flags & engine3d::InstanceFlag::FaceCameraAroundUpAxis)) {
         jobs.stop(instance);
     }

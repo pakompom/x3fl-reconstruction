@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../system/ascii.hpp"
+
 #include <cstdint>
 #include <filesystem>
 #include <stdexcept>
@@ -56,25 +58,20 @@ inline bool gameInstalled(const std::filesystem::path& root, const GameProfile& 
 }
 
 inline void selectGame(const std::filesystem::path& root, std::string_view requested = {}) {
-    std::string name(requested);
-    for (auto& c : name) {
-        if (c >= 'a' && c <= 'z') {
-            c -= 'a' - 'A';
-        }
-    }
     for (const auto& game : kGames) {
-        if (!name.empty() && name != game.code() && name != game.name) {
+        if (!requested.empty() && !system::equalIgnoreCase(requested, game.code()) &&
+            !system::equalIgnoreCase(requested, game.name)) {
             continue;
         }
         if (gameInstalled(root, game)) {
             detail::selectedGame = &game;
             return;
         }
-        if (!name.empty()) {
+        if (!requested.empty()) {
             throw std::invalid_argument(std::string(game.name) + " catalogs missing in " + root.string());
         }
     }
-    if (name.empty()) {
+    if (requested.empty()) {
         throw std::invalid_argument("No X3 installation found in " + root.string());
     }
     throw std::invalid_argument("Expected -game tc, -game ap or -game fl");

@@ -88,18 +88,20 @@ void Cockpits::Impl::drawSymbol(int texture, MainType type, int subtype, int x, 
                                         cy - entry->height / 2, entry->width, entry->height, -1, 1, true);
         }
     };
-    if ((flags & 0x1000) && x >= 0 && x < size->width) {
+    const bool enemy = flags & IconFlag::Enemy;
+    const bool owned = flags & IconFlag::Owned;
+    if ((flags & IconFlag::RadarStem) && x >= 0 && x < size->width) {
         int first = baseY < y + 6 ? baseY : y + 6;
         int end = baseY < y + 6 ? y - 4 : baseY + 1;
         first = std::max(0, first);
         end = std::min(end, size->height);
         if (first < end) {
-            auto* stem = icon((flags & 2)   ? types::ICON_RADAR_LINE_RED_CENTER
-                              : (flags & 8) ? types::ICON_RADAR_LINE_GREEN_CENTER
-                                            : types::ICON_RADAR_LINE_BLUE_CENTER);
-            auto* tip = icon((flags & 2)   ? types::ICON_RADAR_BASE_RED
-                             : (flags & 8) ? types::ICON_RADAR_BASE_GREEN
-                                           : types::ICON_RADAR_BASE_BLUE);
+            auto* stem = icon(enemy   ? types::ICON_RADAR_LINE_RED_CENTER
+                              : owned ? types::ICON_RADAR_LINE_GREEN_CENTER
+                                      : types::ICON_RADAR_LINE_BLUE_CENTER);
+            auto* tip = icon(enemy   ? types::ICON_RADAR_BASE_RED
+                             : owned ? types::ICON_RADAR_BASE_GREEN
+                                     : types::ICON_RADAR_BASE_BLUE);
             if (!stem || !tip || stem->height <= 0) {
                 return;
             }
@@ -110,12 +112,13 @@ void Cockpits::Impl::drawSymbol(int texture, MainType type, int subtype, int x, 
             center(tip, baseY);
         }
     }
-    if (!(flags & 0x40000) && (type == MainType::Dock || type == MainType::Factory)) {
-        if ((flags & 0x908) == 0x108 || (flags & 2)) {
+    if (!(flags & IconFlag::SpecialStation) && (type == MainType::Dock || type == MainType::Factory)) {
+        const bool flash = owned && !(flags & IconFlag::BlinkOff);
+        if (enemy || (flash && (flags & IconFlag::FlashRed))) {
             center(icon(types::ICON_TRECT_ST_RED2), y);
-        } else if ((flags & 0xa08) == 0x208) {
+        } else if (flash && (flags & IconFlag::FlashBlue)) {
             center(icon(types::ICON_TRECT_ST_BLUE2), y);
-        } else if (flags & 8) {
+        } else if (owned) {
             center(icon(types::ICON_TRECT_ST_GREEN2), y);
         }
     }
@@ -125,12 +128,12 @@ void Cockpits::Impl::drawSymbol(int texture, MainType type, int subtype, int x, 
 // ID_DrawSectorObjectSymbol. Linux 0x081356b0 | Windows 0x0041e640
 void Cockpits::Impl::drawObjectSymbol(const SectorObject& object, int texture, int x, int baseY, int y,
                                       bool enemy, bool tracked, bool radar) {
-    unsigned flags = (enemy ? 2u : 0) | (tracked ? 1u : 0);
+    unsigned flags = (enemy ? IconFlag::Enemy : 0) | (tracked ? IconFlag::Tracked : 0);
     if (object.flags & 0x8000) {
-        flags |= 0x200;
+        flags |= IconFlag::FlashBlue;
     }
     if (object.flags & 0x4000000) {
-        flags |= 0x100;
+        flags |= IconFlag::FlashRed;
     }
     if (object.flags & 8) {
         flags |= 4;
@@ -139,28 +142,28 @@ void Cockpits::Impl::drawObjectSymbol(const SectorObject& object, int texture, i
         flags |= 0x4000;
     }
     if (object.flags2 & SectorObject::CivilianShip) {
-        flags |= 0x10000;
+        flags |= IconFlag::CivilianShip;
     }
     if (object.flags2 & 0x2000) {
         flags |= 0x8000;
     }
     if (object.group == 10) {
-        flags |= 8;
+        flags |= IconFlag::Owned;
         auto* active = find(owner.manager.activeCockpitId);
         if (!(object.flags & SectorObject::PlayerObject) && active && active->reference.id == object.id) {
-            flags |= 0x2000;
+            flags |= IconFlag::CockpitReference;
         }
     }
     if (game.time.realTimeMs % 2000 >= 1001) {
-        flags |= 0x800;
+        flags |= IconFlag::BlinkOff;
     }
     if (radar) {
-        flags |= 0x41000;
+        flags |= IconFlag::RadarStem | IconFlag::SpecialStation;
     }
     if ((object.type == MainType::Missile ||
          (object.type == MainType::Ship && sector::isMineShipSubtype(object.subtype))) &&
         (object.flags & 0x1000000)) {
-        flags |= 0x80;
+        flags |= IconFlag::LaunchedMissile;
     }
     drawSymbol(texture, object.type, object.subtype, std::int16_t(x), std::int16_t(baseY), std::int16_t(y),
                flags);

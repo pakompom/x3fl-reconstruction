@@ -1,6 +1,7 @@
 #include "resource_catalog.hpp"
 
 #include "../save/stream.hpp"
+#include "../system/ascii.hpp"
 #include "../types/ego_reader.hpp"
 
 #include <algorithm>
@@ -36,16 +37,6 @@ std::optional<Word> literalId(std::string_view name) {
         n = n * 10u + static_cast<unsigned>(c - '0');
     }
     return static_cast<Word>(negative ? 0u - n : n);
-}
-
-std::string foldedName(std::string_view name) {
-    std::string key(name);
-    for (char& c : key) {
-        if (c >= 'A' && c <= 'Z') {
-            c += 'a' - 'A';
-        }
-    }
-    return key;
 }
 
 // Both catalogs hold an extra thousand records, and grow when the dynamic
@@ -87,10 +78,11 @@ template <class Entries> Word intern(Entries& entries, std::size_t base, auto& i
     for (; index.indexed < entries.size(); ++index.indexed) {
         const auto& filename = entries[index.indexed].filename;
         if (!filename.empty()) {
-            index.byName.try_emplace(foldedName(filename.view()), static_cast<Word>(index.indexed));
+            index.byName.try_emplace(system::lowercaseAscii(filename.view()),
+                                     static_cast<Word>(index.indexed));
         }
     }
-    if (auto it = index.byName.find(foldedName(name)); it != index.byName.end()) {
+    if (auto it = index.byName.find(system::lowercaseAscii(name)); it != index.byName.end()) {
         return it->second;
     }
     reserveRecords(entries, base, entries.size() - base + 1);

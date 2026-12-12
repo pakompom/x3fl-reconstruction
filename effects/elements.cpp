@@ -26,7 +26,7 @@ void orient(SceneInstance& instance, const Effect& e, const ElementDefinition& d
 }
 
 void hideWreck(SceneInstance& instance) {
-    instance.flags |= 0x8100000;
+    instance.flags |= InstanceFlag::Invisible | InstanceFlag::DisableMeshCollision;
     for (auto* child : instance.children) {
         hideWreck(*child);
     }
@@ -50,7 +50,7 @@ void EffectSystem::configureCut(Effect& e, Element& el, const ElementDefinition&
         auto* instance = data_.graph.createInstance();
         data_.graph.setBody(*instance, path.bodyOrCutId);
         if (auto* body = data_.bodies.load(instance->bodyId)) {
-            body->flags |= 0x20;
+            body->flags |= ModelBody::RetainRenderGeometry;
         }
         data_.graph.attach(*instance, parent);
         instance->name.overwrite({});
@@ -223,7 +223,7 @@ bool EffectSystem::update(Effect& e) {
                 if (d.resource > 0) {
                     data_.graph.setBody(*n, d.resource);
                     if (auto* body = data_.bodies.load(n->bodyId)) {
-                        body->flags |= 0x20;
+                        body->flags |= ModelBody::RetainRenderGeometry;
                     }
                     data_.graph.setSize(*n, (d.flags & ElementFlag::RelativeSize)
                                                 ? owner.radius
@@ -320,7 +320,7 @@ bool EffectSystem::update(Effect& e) {
                 bool running = false;
                 auto children = n->children;
                 for (auto* child : children) {
-                    if ((child->jobFlags & 0x201) == 1) {
+                    if (JobFlag::running(child->jobFlags)) {
                         running = true;
                     } else if (!(d.flags & ElementFlag::CutKeepBody)) {
                         data_.graph.destroy(*child);

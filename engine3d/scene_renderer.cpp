@@ -1,3 +1,4 @@
+#include "../system/ascii.hpp"
 #include "../system/native_sort.hpp"
 #include "../system/settings_flags.hpp"
 #include "render_material.hpp"
@@ -24,14 +25,9 @@ Word floatDistance(Vec3 v) {
     return length(v);
 }
 
-bool sameName(std::string_view a, std::string_view b) {
-    auto lower = [](char c) { return c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : int(c); };
-    return std::ranges::equal(a, b, [&](char x, char y) { return lower(x) == lower(y); });
-}
-
 // Linux 0x08082c80 | Windows 0x004a2ab0
 SceneInstance* findBone(SceneInstance& node, std::string_view name) {
-    if (auto* path = node.path(); path && !path->name.empty() && sameName(path->name, name)) {
+    if (auto* path = node.path(); path && !path->name.empty() && system::equalIgnoreCase(path->name, name)) {
         return &node;
     }
     for (auto* child : node.children) {

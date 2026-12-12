@@ -1,15 +1,8 @@
+#include "../system/ascii.hpp"
 #include "bitmap.hpp"
 
-#include <algorithm>
-
 namespace x3fl::video {
-namespace {
-bool suffix(std::string_view text, std::string_view ending) {
-    return text.size() >= ending.size() &&
-           std::equal(ending.begin(), ending.end(), text.end() - ending.size(),
-                      [](char a, char b) { return a == (b >= 'A' && b <= 'Z' ? b - 'A' + 'a' : b); });
-}
-}
+using system::endsIgnoreCase;
 
 // Stock material maps opened at the end of S_Create3DDevice. Linux 0x08199890 | Windows 0x004f2370
 void TextureLoader::loadDefaultTextures() {
@@ -33,13 +26,15 @@ BitmapRef TextureLoader::X_LoadTextureWithFallback(std::string_view file, std::u
     auto jpeg = [&](auto stem) -> BitmapRef {
         if (auto bytes = assets_.readPreferred(stem, "jpg", language_)) {
 #ifdef X3FL_D3D9
-            if (imageDevice)
+            if (imageDevice) {
                 return readDeviceImage(*bytes, flags, levels, false);
+            }
 #endif
             auto image = S_ReadJPEG(*bytes, flags, levels);
 #ifdef X3FL_D3D9
-            if (image)
+            if (image) {
                 image->deviceFormat = rgbFormat;
+            }
 #endif
             return image;
         }
@@ -48,13 +43,15 @@ BitmapRef TextureLoader::X_LoadTextureWithFallback(std::string_view file, std::u
     auto tga = [&](auto stem) -> BitmapRef {
         if (auto bytes = assets_.readPreferred(stem, "tga", language_)) {
 #ifdef X3FL_D3D9
-            if (imageDevice)
+            if (imageDevice) {
                 return readDeviceImage(*bytes, flags, levels, true);
+            }
 #endif
             auto image = S_ReadTGA(*bytes, flags, levels);
 #ifdef X3FL_D3D9
-            if (image)
+            if (image) {
                 image->deviceFormat = image->opaqueTexture ? rgbFormat : rgbaFormat;
+            }
 #endif
             return image;
         }
@@ -63,15 +60,17 @@ BitmapRef TextureLoader::X_LoadTextureWithFallback(std::string_view file, std::u
     auto dds = [&](auto stem) -> BitmapRef {
         if (auto bytes = assets_.readPreferred(stem, "pck dds", language_)) {
 #ifdef X3FL_D3D9
-            if (imageDevice)
+            if (imageDevice) {
                 return readDeviceDDS(*bytes, flags, levels);
+            }
 #endif
             return S_ReadDDS(*bytes, flags, levels, quality);
         }
         return {};
     };
-    if (suffix(file, ".jpg") || suffix(file, ".tga")) {
-        auto image = suffix(file, ".jpg") ? jpeg(file) : tga(file);
+    const bool isJpeg = endsIgnoreCase(file, ".jpg");
+    if (isJpeg || endsIgnoreCase(file, ".tga")) {
+        auto image = isJpeg ? jpeg(file) : tga(file);
         if (image || suppressFallback) {
             return image;
         }
@@ -100,15 +99,15 @@ BitmapRef TextureLoader::X_LoadTextureWithFallback(std::string_view file, std::u
         return {};
     }
     BitmapRef dummy = black;
-    if (suffix(file, "diff")) {
+    if (endsIgnoreCase(file, "diff")) {
         dummy = gray;
-    } else if (suffix(file, "bump")) {
+    } else if (endsIgnoreCase(file, "bump")) {
         dummy = shaderNormals ? normal : lowNormal;
-    } else if (suffix(file, "spec")) {
+    } else if (endsIgnoreCase(file, "spec")) {
         dummy = white;
-    } else if (suffix(file, "occl")) {
+    } else if (endsIgnoreCase(file, "occl")) {
         dummy = occlusion;
-    } else if (suffix(file, "envmap") || suffix(file, "envi")) {
+    } else if (endsIgnoreCase(file, "envmap") || endsIgnoreCase(file, "envi")) {
         dummy = environment;
     }
     if (report && file.find("Markus.EGOSOFT") == file.npos) {

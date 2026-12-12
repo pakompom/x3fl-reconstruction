@@ -2,6 +2,7 @@
 
 #include "../engine3d/fixed_math.hpp"
 #include "../game/profile.hpp"
+#include "../system/ascii.hpp"
 #include "client_state.hpp"
 
 #include <algorithm>
@@ -94,13 +95,7 @@ void LoadingScreen::P_InitLoadingScreen() {
         if (name.size() <= 4) {
             continue;
         }
-        auto ext = name.substr(name.size() - 4);
-        for (char& c : ext) {
-            if (c >= 'A' && c <= 'Z') {
-                c += 'a' - 'A';
-            }
-        }
-        if (ext == ".jpg") {
+        if (system::endsIgnoreCase(name, ".jpg")) {
             names_.add(int(names_.count() + 1), gamePath("loadscr/") + name);
         }
     }

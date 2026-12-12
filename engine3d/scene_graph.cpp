@@ -235,7 +235,7 @@ bool SceneGraph::setBody(SceneInstance& node, Word id) {
     }
     bodyAnimations(node, *body, bodies_.rendering(), textureAnimations, jobs.clock);
     for (std::size_t i = 0; i < body->meshes.size(); ++i) {
-        if (body->meshes[i].flags & 0x10) {
+        if (body->meshes[i].flags & ModelMesh::CollideWithTransparentFaces) {
             makeCollisionBox(node, static_cast<Word>(i));
         }
     }
@@ -485,7 +485,7 @@ void SceneGraph::destroy(SceneInstance& node) {
     if (!byId_.contains(node.id)) {
         return;
     }
-    if ((node.jobFlags & 0x40) && jobs.engineReply) {
+    if ((node.jobFlags & JobFlag::ReplyPending) && jobs.engineReply) {
         jobs.engineReply(node.replyEngine, node.replyCookie, 2);
     }
     while (!node.children.empty()) {

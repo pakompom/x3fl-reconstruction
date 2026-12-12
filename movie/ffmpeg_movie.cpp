@@ -17,7 +17,6 @@ extern "C" {
 #include <algorithm>
 #include <atomic>
 #include <chrono>
-#include <cmath>
 #include <cstring>
 #include <deque>
 #include <thread>
@@ -562,8 +561,8 @@ public:
             return false;
         }
         if (source_ && (flags_ & MovieFlag::AudioOnly)) {
-            int level = engine3d::wrap(5000LL * volume) / 256 - 5000;
-            alSourcef(source_, AL_GAIN, (volume && level >= -9999) ? std::pow(10.0f, level / 2000.0f) : 0.0f);
+            int millibels = audio::volumeToMillibels(volume);
+            alSourcef(source_, AL_GAIN, volume ? audio::millibelsToGain(millibels) : 0.0f);
         }
         return true;
     }

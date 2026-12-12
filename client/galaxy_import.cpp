@@ -8,7 +8,6 @@
 
 namespace x3fl::client {
 namespace {
-using story::Array;
 using story::ArrayRef;
 using story::Value;
 using text::xml::intProperty;
@@ -120,10 +119,11 @@ int P_AssignGalaxy(Value& result, xmlNode* node, int formatVersion, const types:
 
     auto get = [&](const char* key, int fallback = 0) { return intProperty(node, key, fallback); };
     auto has = [&](const char* key) -> int { return xmlHasProp(node, BAD_CAST key) != nullptr; };
+    using enum MainType;
     int type = get("t", -99);
     int sub = 0;
     if (auto s = property(node, "s")) {
-        if (type == 23 || type == 24 || type == 26) {
+        if (type == int(Dummy) || type == int(Command) || type == int(DataType)) {
             sub = text::xml::decimal(s->c_str());
         } else {
             sub = std::max(0, objects.subtype(static_cast<MainType>(type), *s, report));
@@ -152,13 +152,23 @@ int P_AssignGalaxy(Value& result, xmlNode* node, int formatVersion, const types:
         result = row;
     };
     switch (type) {
-    case 1: { // sector
-        auto sector = array({type, get("x"), get("y"), get("r"), get("id"), get("size", 10000000), get("m"),
-                             get("p", -1), get("qtrade", 100), get("qfight", 100), get("qbuild", 100),
-                             get("qthink", 100)},
-                            count + (tc || ap ? 1 : 6));
-        start = 12;
-        if (!tc && !ap) {
+    case int(Space): { // sector
+        const bool fl = gameEdition() == GameEdition::FL;
+        const std::initializer_list<Value> header{type,
+                                                  get("x"),
+                                                  get("y"),
+                                                  get("r"),
+                                                  get("id"),
+                                                  get("size", 10000000),
+                                                  get("m"),
+                                                  get("p", -1),
+                                                  get("qtrade", 100),
+                                                  get("qfight", 100),
+                                                  get("qbuild", 100),
+                                                  get("qthink", 100)};
+        auto sector = array(header, count + (fl ? 6 : 1));
+        start = header.size();
+        if (fl) {
             for (int value : {get("c"), get("planets", -1), get("moons", -1), get("nameid"), get("descid")}) {
                 sector->elements[start++] = value;
             }
@@ -167,10 +177,10 @@ int P_AssignGalaxy(Value& result, xmlNode* node, int formatVersion, const types:
         result = sector;
         break;
     }
-    case 2:
+    case int(Background):
         result = array({type, sub, get("neb"), get("stars")});
         break;
-    case 3:
+    case int(Sun):
         if (tc && formatVersion < 4) {
             auto color = static_cast<std::uint32_t>(get("color"));
             result = array({type, get("x"), get("y"), get("z"), int((color >> 16) & 255), int(color >> 24),
@@ -179,7 +189,7 @@ int P_AssignGalaxy(Value& result, xmlNode* node, int formatVersion, const types:
             result = array({type, get("x"), get("y"), get("z"), sub, get("color"), get("f")});
         }
         break;
-    case 4:
+    case int(Planet):
         if (tc && formatVersion < 4) {
             result = array({type, get("x"), get("y"), get("z"), sub, get("fn"), get("f")});
         } else {
@@ -187,43 +197,44 @@ int P_AssignGalaxy(Value& result, xmlNode* node, int formatVersion, const types:
         }
         break;
 
-    case 5:
-    case 6: // stations
+    case int(Dock):
+    case int(Factory):
         record({type, get("x"), get("y"), get("z"), sub, get("r")}, true, true, 2 * count);
         break;
 
-    case 7:
+    case int(Ship):
         record({type, get("x"), get("y"), get("z"), sub, get("r"), get("id"), get("n", -1)}, false, true,
                2 * count);
         break;
 
-    case 8:
-    case 9:
-    case 10:
-    case 11:
-    case 12:
-    case 13:
-    case 14:
-    case 15:
-    case 16:
+    case int(Laser):
+    case int(Shield):
+    case int(Missile):
+    case int(Energy):
+    case int(Natural):
+    case int(Bio):
+    case int(Food):
+    case int(Minerals):
+    case int(Tech):
         if (has("x")) {
             record({type, get("x"), get("y"), get("z"), sub, get("id"), std::max(1, get("n", -1))}, false,
                    true);
         } else {
-            result = array({type, sub, type == 8 ? get(tc ? "index" : "i", -1) : std::max(1, get("n", -1))});
+            result = array(
+                {type, sub, type == int(Laser) ? get(tc ? "index" : "i", -1) : std::max(1, get("n", -1))});
         }
         break;
 
-    case 17:
-    case 28:
+    case int(Asteroid):
+    case int(Debris):
         record({type, get("x"), get("y"), get("z"), sub, get("atype"), get("aamount")}, true, false);
         break;
-    case 18:
+    case int(WarpGate):
         record({type, get("x"), get("y"), get("z"), sub, get("r"), get("gid", -1), get("gx", -1),
                 get("gy", -1), get("gtid", -1)},
                true, false);
         break;
-    case 20:
+    case int(Special):
         if (tc && formatVersion < 5) {
             result = array({type, get("x"), get("y"), get("z"), sub, get("a"), get("b"), get("g"), get("id"),
                             get("n", -1), get("f")});
@@ -234,7 +245,7 @@ int P_AssignGalaxy(Value& result, xmlNode* node, int formatVersion, const types:
         }
         break;
 
-    case 21: {
+    case int(Nebula): {
         int inner = get("size", 10000000);
         int outer = get("outer", -1);
         if (inner < 0 || outer < inner) {
@@ -251,7 +262,7 @@ int P_AssignGalaxy(Value& result, xmlNode* node, int formatVersion, const types:
         break;
     }
 
-    case 23: // container dummy
+    case int(Dummy): // container dummy
         result = count ? Value(array({}, count)) : Value(0);
         if (sub <= 0 || sub >= static_cast<int>(kDummyTypes.size())) {
             return type;
@@ -259,15 +270,16 @@ int P_AssignGalaxy(Value& result, xmlNode* node, int formatVersion, const types:
         type = kDummyTypes[sub];
         break;
 
-    case 24:
-    case 26: {
+    case int(Command):
+    case int(DataType): {
         auto expression = property(node, "e");
-        result = array({type, sub, expression ? Value(*expression) : Value(type == 26 ? get("v") : 0)});
+        result =
+            array({type, sub, expression ? Value(*expression) : Value(type == int(DataType) ? get("v") : 0)});
         break;
     }
     }
-    const bool pairs = type >= 5 && type <= 7;
-    if (type == 1 || pairs || (type >= -10 && type <= -1)) {
+    const bool pairs = type >= int(Dock) && type <= int(Ship);
+    if (type == int(Space) || pairs || (type >= -10 && type <= -1)) {
         auto out = result.getIf<ArrayRef>();
         // An unsupported negative object type can still recurse with the incoming result.
         auto put = [&](const Value& v) {

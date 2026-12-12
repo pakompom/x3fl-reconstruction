@@ -5,6 +5,11 @@
 
 namespace x3fl::audio {
 
+// Sound effects and movies share a 50 dB range. Each backend handles muting separately.
+constexpr int volumeToMillibels(int level) {
+    return engine3d::wrappingProduct(5000, level) / 256 - 5000;
+}
+
 struct SoundCone {
     std::uint32_t outerAngle{};
     std::uint32_t innerAngle{};

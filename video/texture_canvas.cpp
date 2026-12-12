@@ -7,8 +7,11 @@
 #include <algorithm>
 
 namespace x3fl::video {
+
+using engine3d::MPF_FONTSCALE;
+
 int TextureCanvas::scale(int id) const {
-    return unsigned(id) < definitions_.materials.size() && (definitions_.materials[id].flags & 0x10000)
+    return unsigned(id) < definitions_.materials.size() && (definitions_.materials[id].flags & MPF_FONTSCALE)
                ? std::max(1, settings_.interfaceScale)
                : 1;
 }
@@ -158,8 +161,8 @@ int TextureCanvas::B3D_TexTextBlock(int id, std::string_view text, int font, int
         if (!size) {
             return 0;
         }
-        const bool scaled =
-            unsigned(id) < definitions_.materials.size() && (definitions_.materials[id].flags & 0x10000);
+        const bool scaled = unsigned(id) < definitions_.materials.size() &&
+                            (definitions_.materials[id].flags & MPF_FONTSCALE);
         if (id < 0 || scaled) {
             right += size->width;
         } else {

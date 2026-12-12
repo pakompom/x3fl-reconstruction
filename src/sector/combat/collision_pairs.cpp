@@ -371,14 +371,19 @@ void SectorWorld::checkCollisions(SectorObject& space) {
         if (typeBit(a - 3, 0x1050001)) {
             continue;
         }
+        // Asteroids ignore one another and neither docking nor avoidance runs without a ship.
+        // Debris can change type while still linked in its original group, so test it per pair.
+        const auto type = MainType(a);
+        const bool skipOwnGroup =
+            type == MainType::Bullet || type == MainType::Special || type == MainType::Asteroid;
         auto& firstGroup = space.children[a];
         visitChildren(firstGroup, 0, [&](SectorObject& first, std::size_t i) {
             if (!eligible(&first)) {
                 return true;
             }
             int firstId = first.id;
-            for (int b = a; b < 32; ++b) {
-                if (space.children[b].empty() || typeBit(b, 0x8280008) || (a == b && (a == 20 || !a))) {
+            for (int b = skipOwnGroup ? a + 1 : a; b < 32; ++b) {
+                if (space.children[b].empty() || typeBit(b, 0x8280008)) {
                     continue;
                 }
                 if ((a == 4 || b == 4) && typeBit(a + b - 4, 0x100411)) {

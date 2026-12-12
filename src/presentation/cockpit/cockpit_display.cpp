@@ -230,15 +230,9 @@ void Cockpits::Impl::updateDust(engine3d::SceneInstance& camera, sector::SectorO
     }
     camera.velocity = source.velocity;
     camera.cameraFlags |= engine3d::CameraFlag::AnimateStarfieldStreaks;
-    auto speed = length(camera.velocity);
-    if (speed <= 100) {
-        camera.dustScale = {kFixedOne, kFixedOne, kFixedOne};
-    } else if (speed > 99999) {
-        camera.dustScale = {13107, 13107, 1310720};
-    } else {
-        Word xy = 39321 + mulDiv(-52429, speed - 50050, 99900);
-        camera.dustScale = {xy, xy, 688128 + mulDiv(1245184, speed - 50050, 99900)};
-    }
+    const Word speed = length(camera.velocity);
+    const Word xy = mapClampedRange(100, 100000, kFixedOne, 13107, speed);
+    camera.dustScale = {xy, xy, mapClampedRange(100, 100000, kFixedOne, 20 * kFixedOne, speed)};
     auto v = camera.velocity;
     if (engine3d::maxAbs64(v) < 100) {
         setIdentity(camera.dustRotation);

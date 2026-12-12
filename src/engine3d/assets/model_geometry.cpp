@@ -6,7 +6,8 @@
 namespace x3::engine3d {
 namespace {
 // Linux 0x081850b0 | Windows 0x00482740 (X_SquareRootQ16)
-Word fixedRoot(std::uint32_t value, std::uint32_t accumulator) {
+Word fixedRoot(std::uint32_t value) {
+    std::uint32_t accumulator = 0;
     auto digit = [&](std::uint32_t bit) {
         if (value >= bit && value - bit >= accumulator) {
             value -= bit + accumulator;
@@ -57,15 +58,7 @@ Vec3 normalizeFixedComponents(Vec3 v) {
     while (maxAbs(v) < 0x180000) {
         v = {wrap(4LL * v.x), wrap(4LL * v.y), wrap(4LL * v.z)};
     }
-    auto z2 = fixedMul(v.z, v.z);
-    auto sum = static_cast<std::uint32_t>(add(add(fixedMul(v.x, v.x), fixedMul(v.y, v.y)), z2));
-#ifdef _WIN32
-    Word divisor = fixedRoot(sum, 0);
-#else
-    // ORIGINAL_BUG: [port] The Linux assembly reads EAX before initializing its root accumulator.
-    // At this inlined call site EAX contains the squared Z component; Windows starts from zero.
-    Word divisor = fixedRoot(sum, static_cast<std::uint32_t>(z2));
-#endif
+    Word divisor = fixedRoot(static_cast<std::uint32_t>(dot(v, v)));
     return {fixedDiv(v.x, divisor), fixedDiv(v.y, divisor), fixedDiv(v.z, divisor)};
 }
 

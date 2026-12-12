@@ -28,15 +28,24 @@ Float3 toFloat(PackedVector a) {
     return {a[0] / 16384.0f, a[1] / 16384.0f, a[2] / 16384.0f};
 }
 
-// Linux 0x08170eb0 | Windows 0x004dd560 uses D3DX compact vertex conversion
+// S_3D_ConvertToSmallMesh. Windows 0x004dd560 uses D3DX compact vertex conversion.
 std::uint16_t packHalfFloat(float value) {
-    auto bits = std::bit_cast<std::uint32_t>(value);
-    auto exponent = static_cast<int>((bits >> 23) & 255);
-    // ORIGINAL_BEHAVIOR: [port] Linux truncates the mantissa even below the half-normal range and wraps
-    // large biased exponents modulo 32. Windows uses D3DX compact vertex conversion instead.
-    return static_cast<std::uint16_t>(((bits >> 16) & 0x8000) |
-                                      ((exponent > 112 ? (exponent - 112) & 31 : 0) << 10) |
-                                      ((bits >> 13) & 1023));
+    const auto bits = std::bit_cast<std::uint32_t>(value);
+    const auto sign = (bits >> 16) & 0x8000u;
+    auto magnitude = bits & 0x7fffffffu;
+    // D3DXFloat32To16Array rebiases normal values, shifts the implicit bit into
+    // subnormals, then rounds ties to even. Its largest encoded magnitude is 0x7fff.
+    if (magnitude > 0x47ffefffu) {
+        return static_cast<std::uint16_t>(sign | 0x7fffu);
+    }
+    if (magnitude < 0x38800000u) {
+        const auto shift = 113u - (magnitude >> 23);
+        magnitude = shift > 31 ? 0 : ((magnitude & 0x7fffffu) | 0x800000u) >> shift;
+    } else {
+        magnitude -= 0x38000000u;
+    }
+    const auto rounded = magnitude + 0xfffu + ((magnitude >> 13) & 1u);
+    return static_cast<std::uint16_t>(sign | (rounded >> 13));
 }
 
 namespace {
@@ -68,17 +77,10 @@ void generateTangents(const ModelMesh& mesh, const FaceGroup& group, std::span<c
             if (mapped < 0 || static_cast<std::size_t>(mapped) >= vertexCount) {
                 continue;
             }
-#ifdef _WIN32
+            // ORIGINAL_BUG: [port] Linux assumes two UV floats here and overwrites normals.
+            // Windows places both tangent streams after all four UV floats and the normal.
             const std::size_t tangent = 10 * vertexCount + 3 * mapped;
             const std::size_t bitangent = 13 * vertexCount + 3 * mapped;
-#else
-            // ORIGINAL_BUG: [port] The Linux fallback still locates the tangent streams using the old
-            // two-float UV stride. Writes overlap the normal array when secondary UVs are present
-            // in the four-float GPU input layout. Both scratch layouts reserve four UV floats;
-            // Windows uses that four-float stride when locating the tangent streams.
-            const std::size_t tangent = 8 * vertexCount + 3 * mapped;
-            const std::size_t bitangent = 11 * vertexCount + 3 * mapped;
-#endif
             if (get(stream, tangent) != Float3{} && get(stream, bitangent) != Float3{}) {
                 continue;
             }
@@ -143,26 +145,15 @@ RenderGroup prepareGroup(ModelMesh& mesh, MeshPart& part, FaceGroup& group, bool
         const auto& v = mesh.vertices[i];
         put(source, 3 * to, toFloat(v.position));
         auto j = 3 * count + 4 * to;
-        auto u = v.uv.u / 65536.0f;
-        auto w = v.uv.v / 65536.0f;
-        source[j] = u;
-        source[j + 1] = w;
+        // ORIGINAL_BEHAVIOR: Windows records out-of-range UVs in a temporary flag
+        // without changing the mesh part's explicit wrap setting.
+        source[j] = v.uv.u / 65536.0f;
+        source[j + 1] = v.uv.v / 65536.0f;
         if ((mesh.flags & ModelMesh::HasSecondaryUV) && i < mesh.secondaryUV.size()) {
             source[j + 2] = mesh.secondaryUV[i].u / 65536.0f;
             source[j + 3] = mesh.secondaryUV[i].v / 65536.0f;
         }
-        auto n = toFloat(v.normal);
-#ifndef _WIN32
-        // ORIGINAL_BEHAVIOR: [port] Windows checks [0,1] but discards the result, preserving
-        // the part's explicit wrap setting. It also keeps zero normals.
-        if (u > 1.11 || w > 1.11 || u < -.11 || w < -.11) {
-            part.flags |= MeshPart::WrapTexture;
-        }
-        if (n == Float3{}) {
-            n.z = 1.f;
-        }
-#endif
-        put(source, 7 * count + 3 * to, normalized(n));
+        put(source, 7 * count + 3 * to, normalized(toFloat(v.normal)));
         if (!bump) {
             continue;
         }
@@ -181,12 +172,9 @@ RenderGroup prepareGroup(ModelMesh& mesh, MeshPart& part, FaceGroup& group, bool
             }
         }
     }
-    if (bump && (flags & 0x800)
-#ifdef _WIN32
-        && !group.tangents.empty()
-#endif
-    )
+    if (bump && (flags & 0x800) && !group.tangents.empty()) {
         generateTangents(mesh, group, remap, source, count);
+    }
 
     out.vertexData.resize(out.stride() * count);
     auto* vertex = out.vertexData.data();

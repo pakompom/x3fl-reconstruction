@@ -57,18 +57,11 @@ FloatMatrix cameraProjectionMatrix(const SceneInstance& camera, Word scaleX, Wor
     }
     float focus = float(camera.focus) * kFixedToFloat;
     FloatMatrix out;
-#ifdef _WIN32
     // ORIGINAL_BEHAVIOR: [port] Windows rounds the reciprocal aspect before scaling the cotangent.
     float halfAngle = (focus + focus) * 3.1415927f * 0.5f;
     float cot = std::cos(halfAngle) / std::sin(halfAngle);
     out.row[0][0] = (65536.f / float(scaleX)) * cot;
     out.row[1][1] = (65536.f / float(scaleY)) * cot;
-#else
-    double halfAngle = double((focus + focus) * 3.1415927f) * 0.5;
-    float cot = float(std::cos(halfAngle)) / float(std::sin(halfAngle));
-    out.row[0][0] = cot / (float(scaleX) * kFixedToFloat);
-    out.row[1][1] = cot / (float(scaleY) * kFixedToFloat);
-#endif
     out.row[2][2] = 1.000003f;
     out.row[3][2] = -6.0000181f;
     out.row[2][3] = 1;
@@ -200,7 +193,7 @@ MeshTransform prepareMeshTransform(const SceneView& view, const DrawPart& draw,
     out.view = screen ? FloatMatrix::identity() : view.view;
     out.viewInverse = inverseOrIdentity(out.view);
     out.projection = view.projection;
-    if (view.camera.cameraFlags & 0x800000) {
+    if (view.camera.cameraFlags & CameraFlag::FocusNearPlane) {
         if (view.camera.focus <= 8518) {
             const float near = (100.f - (float(view.camera.focus) * kFixedToFloat) * 400.f) + 6.f;
             out.projection.row[2][2] = 2000000 / (2000000 - near);

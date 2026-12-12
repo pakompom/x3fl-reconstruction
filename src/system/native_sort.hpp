@@ -6,7 +6,6 @@
 #include <vector>
 
 namespace x3::system {
-namespace detail {
 
 // shortsort and qsort in the CRT linked into X3FL.exe. Windows 0x0052c6d0, 0x0052c7b0
 template <class T, class Compare> void microsoftSort(std::span<T> items, const Compare& compare) {
@@ -70,6 +69,8 @@ template <class T, class Compare> void microsoftSort(std::span<T> items, const C
     }
 }
 
+namespace detail {
+
 // Glibc qsort merge order called from SV_ArrayQSortByName/Number. Linux 0x080b2d30, 0x080b3090
 template <class T, class Compare>
 void glibcMerge(std::span<T> items, std::span<T> work, const Compare& compare) {
@@ -100,7 +101,7 @@ void glibcMerge(std::span<T> items, std::span<T> work, const Compare& compare) {
 template <class T, class Compare>
 void nativeSort(std::span<T> items, const Compare& compare, std::span<T> work = {}) {
 #ifdef _WIN32
-    detail::microsoftSort(items, compare);
+    microsoftSort(items, compare);
 #else
     std::vector<T> storage;
     if (work.size() < items.size()) {

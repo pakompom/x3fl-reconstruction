@@ -54,6 +54,7 @@ inline constexpr std::uint32_t CameraRelativePosition = 1u << 22;
 inline constexpr std::uint32_t UseSceneBuffer = 1u << 23;
 inline constexpr std::uint32_t HasTextureTransform = 1u << 24;
 inline constexpr std::uint32_t IgnoreColorModifier = 1u << 26;
+inline constexpr std::uint32_t ForceAlphaBlend = 1u << 27;
 inline constexpr std::uint32_t UseAtlasRect = 1u << 28;
 inline constexpr std::uint32_t Bullet = 1u << 29;
 } // namespace InstanceFlag2
@@ -91,6 +92,8 @@ inline constexpr std::uint32_t WrapStarfield = 1u << 15;
 inline constexpr std::uint32_t Fog = 1u << 16;
 inline constexpr std::uint32_t DrawFogPass = 1u << 18;
 inline constexpr std::uint32_t RenderEnvironmentMap = 1u << 19;
+inline constexpr std::uint32_t MaskGlow = 1u << 21;
+inline constexpr std::uint32_t FocusNearPlane = 1u << 23;
 inline constexpr std::uint32_t LowDetail = 1u << 24;
 } // namespace CameraFlag
 

@@ -170,6 +170,10 @@ bool SectorWorld::updateDetailLevel(SectorObject& object, bool force, bool high)
         data.graph.destroy(*object.instance);
         object.instance = object.originalInstance = replacement;
         object.bodyId = replacement->bodyId;
+        // Only the pose carries over. Motion integration syncs these fields later in the same frame.
+        object.instanceSize = replacement->size;
+        object.instanceScale = replacement->scale;
+        object.alphaOverride = replacement->alphaOverride;
         if (scene) {
             data.graph.attach(*replacement, *scene);
         }

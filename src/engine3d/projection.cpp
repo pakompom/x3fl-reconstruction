@@ -14,6 +14,22 @@ void updateCameraFogParameters(SceneInstance& camera, Word color, Word start, Wo
     }
 }
 
+// IC_UpdateCockpit / B3D_UpdateCameraMotionHistory. Linux 0x08139c40, 0x08085260 | Windows 0x00421f50, 0x004a5180
+void updateCameraVelocity(SceneInstance& camera, Word clock) {
+    const Word dt = sub(clock, camera.previousFrameTime);
+    if (!camera.previousFrameTime || dt <= 0 || dt >= 3000) {
+        return;
+    }
+    const Vec3 delta = camera.position - camera.previousPosition;
+    // The unsigned comparison also rejects lengths that overflow a signed word on sector jumps.
+    if (static_cast<unsigned>(length(delta)) >= 5000000) {
+        return;
+    }
+    camera.velocity = scaleRatio(delta, 1000, dt);
+    camera.forwardVelocity =
+        scaleRatio(forwardAxis(camera.rotation) - forwardAxis(camera.previousRotation), 1000, dt);
+}
+
 // B3D_UnprojectCameraPoint. Linux 0x08085890 | Windows 0x004a55f0
 Vec3 unprojectCameraPoint(const SceneInstance& camera, ProjectionViewport viewport, Word x, Word y,
                           Word depth) {

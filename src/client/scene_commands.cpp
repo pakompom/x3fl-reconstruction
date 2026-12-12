@@ -33,11 +33,7 @@ template <class T> int objectId(const T* value) {
 }
 
 float cameraScale(int percent) {
-#ifdef _WIN32
     return percent * 0.01f;
-#else
-    return percent / 100.f;
-#endif
 }
 
 void applyLightType(SceneInstance& light, const LightType& type) {
@@ -673,15 +669,12 @@ std::optional<story::NativeResult> Game::B3D_SysCall(std::uint16_t command, std:
 
     case B3D_CameraCalcFOV: {
         constexpr double kFovUnitsPerRadian = 3183.098861837907;
-        constexpr double kMaxFieldOfView = 2500.;
+        constexpr float kMaxFieldOfView = 2500.f;
         const float extent = float(argInt(1)) / kFixedOne;
         const float distance = float(argInt(2)) / kFixedOne;
         const float scale = cameraScale(argInt(3));
         const float radians = std::atan(extent / (distance * scale));
-        double fov = double(radians) * kFovUnitsPerRadian;
-#ifdef _WIN32
-        fov = float(fov);
-#endif
+        const float fov = float(double(radians) * kFovUnitsPerRadian);
         return nativeReturn(int(std::min(kMaxFieldOfView, fov)));
     }
 

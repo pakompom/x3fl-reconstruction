@@ -10,6 +10,7 @@ struct ProjectionViewport {
 };
 
 void updateCameraFogParameters(SceneInstance& camera, Word color, Word start, Word end);
+void updateCameraVelocity(SceneInstance& camera, Word clock);
 Vec3 unprojectCameraPoint(const SceneInstance& camera, ProjectionViewport viewport, Word x, Word y,
                           Word depth);
 Vec3 unprojectWorldPoint(const SceneInstance& camera, ProjectionViewport viewport, Word x, Word y,

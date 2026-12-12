@@ -266,7 +266,9 @@ int CL_RunGameWithExceptionHandler(int argc, char** argv) {
             frame.scaleY = display->scaleY;
             frame.shaderQuality = settings.shaderQuality;
             frame.interfaceScale = settings.interfaceScale;
-            frame.viewDistance = settings.viewDistance;
+            // TC uses the sector's fog range directly for visibility and shading
+            // (Windows SC3D_SubmitInstancesAndSceneBuffers and S3D_RenderMaterialPasses).
+            frame.viewDistance = gameEdition() == GameEdition::TC ? 1 : settings.viewDistance;
             frame.averageFps = game.clock.averageFps;
             frame.anisotropic = settings.anisotropic;
             frame.lodScale = settings.modelLodScale;

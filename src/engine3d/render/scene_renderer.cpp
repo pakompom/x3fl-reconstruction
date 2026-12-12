@@ -1,4 +1,5 @@
 #include "engine3d/assets/body_store.hpp"
+#include "engine3d/projection.hpp"
 #include "engine3d/scene/texture_animations.hpp"
 #include "render_material.hpp"
 #include "render_visibility.hpp"
@@ -18,10 +19,6 @@ namespace RenderFlag = system::RenderFlag;
 namespace RenderFlag2 = system::RenderFlag2;
 
 namespace {
-std::array<Word, 3> xyz(Vec3 v) {
-    return {v.x, v.y, v.z};
-}
-
 Word floatDistance(Vec3 v) {
     return length(v);
 }
@@ -88,22 +85,17 @@ void animate(SceneInstance& node) {
 // Linux 0x08085260 | Windows 0x004a5180
 void updateCameraMotion(SceneInstance& camera, Word clock) {
     if (camera.previousFrameTime) {
-        Word delta = sub(clock, camera.previousFrameTime);
-        Vec3 displacement = camera.position - camera.previousPosition;
-        if (delta > 0 && delta < 3000 && static_cast<unsigned>(length(displacement)) < 5000000) {
-            camera.velocity = scaleRatio(displacement, 1000, delta);
-            camera.forwardVelocity =
-                scaleRatio(camera.rotation.axis(2) - camera.previousRotation.axis(2), 1000, delta);
-        }
+        updateCameraVelocity(camera, clock);
         Vec3 right = transformByRows(camera.rotation.axis(0), camera.previousRotation);
         Vec3 up = transformByRows(camera.rotation.axis(1), camera.previousRotation);
         auto signedAngle = [](Word a, Word b) { return signedTurn(atan2FromTable(a, b)); };
+        // Suppress apparent roll as each axis turns out of the image plane.
         Word r = wrappingAbs(right.x) <= 654 && wrappingAbs(right.y) <= 6552
                      ? 0
-                     : fixedMul(signedAngle(right.x, right.y), kFixedOne + wrappingAbs(right.z));
+                     : fixedMul(signedAngle(right.x, right.y), sub(kFixedOne, wrappingAbs(right.z)));
         Word u = wrappingAbs(up.x) <= 654 && wrappingAbs(up.y) <= 6552
                      ? 0
-                     : fixedMul(signedAngle(up.y, sub(0, up.x)), kFixedOne + wrappingAbs(up.z));
+                     : fixedMul(signedAngle(up.y, sub(0, up.x)), sub(kFixedOne, wrappingAbs(up.z)));
         camera.accumulatedRoll = static_cast<Angle>(sub(camera.accumulatedRoll, add(r, u) / 2));
     }
     camera.previousFrameTime = clock;
@@ -539,14 +531,15 @@ FloatMatrix cubeView(SceneInstance& camera, unsigned face) {
     const Vec3 up = face == 2   ? Vec3{0, 0, -kFixedOne}
                     : face == 3 ? Vec3{0, 0, kFixedOne}
                                 : Vec3{0, kFixedOne, 0};
-    const Vec3 right = cross(up, forward);
+    // D3D_ExportViewMatrixQ16 (Windows 0x004e83b0) transposes the view matrix.
+    // Culling and preciseModelView read the camera axes as rows.
+    camera.rotation.setAxis(0, cross(up, forward));
+    camera.rotation.setAxis(1, up);
+    camera.rotation.setAxis(2, forward);
     FloatMatrix m = FloatMatrix::identity();
     for (int i = 0; i < 3; ++i) {
-        m.row[i][0] = xyz(right)[i] * kFixedToFloat;
-        m.row[i][1] = xyz(up)[i] * kFixedToFloat;
-        m.row[i][2] = xyz(forward)[i] * kFixedToFloat;
         for (int j = 0; j < 3; ++j) {
-            camera.rotation.rows[i][j] = Word(m.row[i][j] * kFixedOne);
+            m.row[i][j] = camera.rotation.rows[j][i] * kFixedToFloat;
         }
     }
     return m;
@@ -692,7 +685,7 @@ void renderScenes(SceneGraph& graph, BodyStore& bodies, SceneRenderDevice& devic
             scene->flags &= ~SceneFlag::HasParticles;
         }
     }
-    system::nativeSort(std::span(cameras), [](const auto* a, const auto* b) {
+    system::microsoftSort(std::span(cameras), [](const auto* a, const auto* b) {
         return int(a->priority > b->priority) - int(a->priority < b->priority);
     });
     auto beginView = [&](const SceneView& view) {

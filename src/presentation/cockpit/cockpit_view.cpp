@@ -62,10 +62,6 @@ engine3d::Vec3 interpolate(engine3d::Vec3 a, engine3d::Vec3 b, Word time, Word d
     auto blend = [&](Word x, Word y) { return sub(x, fixedDiv(fixedMul(sub(x, y), time), duration)); };
     return {blend(a.x, b.x), blend(a.y, b.y), blend(a.z, b.z)};
 }
-
-Word eased(Word from, Word to, Word numerator, Word denominator) {
-    return add(add(from, to) / 2, mulDiv(sub(to, from), numerator, denominator));
-}
 }
 
 // IC_UpdateViewTransform. Linux 0x0813b4b0 | Windows 0x00423160
@@ -453,10 +449,10 @@ void Cockpits::Impl::updateCockpit(Cockpit& cockpit) {
         if (cockpit.zoomFlags & 1) {
             if (cockpit.zoomFlags & 2) {
                 Word elapsed = sub(game.time.realTimeMs, cockpit.zoomStartedAt);
-                cockpit.zoomScale = std::uint32_t(elapsed) > 999 ? cockpit.zoomTo
-                                    : elapsed
-                                        ? eased(cockpit.zoomFrom, cockpit.zoomTo, 2 * elapsed - 1000, 2000)
-                                        : cockpit.zoomFrom;
+                cockpit.zoomScale =
+                    std::uint32_t(elapsed) > 999
+                        ? cockpit.zoomTo
+                        : engine3d::mapClampedRange(0, 1000, cockpit.zoomFrom, cockpit.zoomTo, elapsed);
             } else {
                 game.sound.playSound({}, 979);
                 cockpit.zoomFrom = cockpit.zoomScale;
@@ -480,7 +476,8 @@ void Cockpits::Impl::updateCockpit(Cockpit& cockpit) {
                             game.sound.playSound({}, 979);
                             cockpit.zoomFlags |= 4;
                         }
-                        cockpit.zoomScale = eased(cockpit.zoomFrom, cockpit.zoomTo, 2 * elapsed - 5000, 2000);
+                        cockpit.zoomScale =
+                            engine3d::mapClampedRange(2000, 3000, cockpit.zoomFrom, cockpit.zoomTo, elapsed);
                     }
                 }
                 cockpit.zoomFlags &= ~2u;
@@ -510,16 +507,7 @@ void Cockpits::Impl::updateCockpit(Cockpit& cockpit) {
     if (!observer || !space) {
         return;
     }
-    Word dt = sub(game.time.gameTimeMs, observer->previousFrameTime);
-    if (observer->previousFrameTime && dt > 0 && dt < 3000) {
-        engine3d::Vec3 delta = observer->position - observer->previousPosition;
-        if (engine3d::length(delta) <= 4999999) {
-            observer->velocity = engine3d::scaleRatio(delta, 1000, dt);
-            observer->forwardVelocity = engine3d::scaleRatio(
-                engine3d::forwardAxis(observer->rotation) - engine3d::forwardAxis(observer->previousRotation),
-                1000, dt);
-        }
-    }
+    engine3d::updateCameraVelocity(*observer, game.time.gameTimeMs);
     if (auto* type = game.data.objects.find(MainType::Background, space->backgroundType)) {
         const auto& bg = std::get<types::Background>(type->data);
         engine3d::updateCameraFogParameters(*observer, bg.fogNear ? 0xffffff : 0, bg.fogNear, bg.fogFar);

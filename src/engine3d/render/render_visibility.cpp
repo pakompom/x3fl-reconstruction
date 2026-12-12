@@ -20,12 +20,8 @@ std::array<FrustumPlane, 6> clipPlanes(const FloatMatrix& matrix) {
         Float3 n{m[0][3] + sign * m[0][axis], m[1][3] + sign * m[1][axis], m[2][3] + sign * m[2][axis]};
         float w = m[3][3] + sign * m[3][axis];
         float length = std::sqrt(dot(n, n));
-#ifdef _WIN32
         float inverse = 1.f / length;
         planes[i] = {n * inverse, w * inverse};
-#else
-        planes[i] = {{n.x / length, n.y / length, n.z / length}, w / length};
-#endif
     }
     return planes;
 }
@@ -61,14 +57,9 @@ ViewFrustum extractViewFrustum(const FloatMatrix& viewProjection) {
 
 // CheckVisibility. Linux 0x0817b590 | Windows 0x004e9560
 bool intersectsFrustum(const SceneInstance& node, const SceneView& view, BodyStore& bodies) {
-    constexpr unsigned kFrustumExemptLights = InstanceFlag::Light | InstanceFlag::SpotLight |
-                                              InstanceFlag::BumpMappedLight | InstanceFlag::PointLight |
-                                              InstanceFlag::DirectionalLight;
-#ifdef _WIN32
-    constexpr unsigned kFrustumExempt = kFrustumExemptLights | InstanceFlag::LensflareSource;
-#else
-    constexpr unsigned kFrustumExempt = kFrustumExemptLights;
-#endif
+    constexpr unsigned kFrustumExempt = InstanceFlag::Light | InstanceFlag::SpotLight |
+                                        InstanceFlag::BumpMappedLight | InstanceFlag::PointLight |
+                                        InstanceFlag::DirectionalLight | InstanceFlag::LensflareSource;
     if ((node.flags2 & InstanceFlag2::ScreenSpace) || (node.flags & kFrustumExempt) ||
         (view.camera.cameraFlags & CameraFlag::WrapStarfield)) {
         return true;
@@ -84,28 +75,16 @@ bool intersectsFrustum(const SceneInstance& node, const SceneView& view, BodySto
     Float3 s{float(extent.x) * (float(node.scale.x) / kFixedOne),
              float(extent.y) * (float(node.scale.y) / kFixedOne),
              float(extent.z) * (float(node.scale.z) / kFixedOne)};
-#ifdef _WIN32
     // ORIGINAL_BEHAVIOR: [port] Windows truncates each scaled extent, the radius, and its conversion
     // to scene units. Linux retains floating-point values at these stages.
     s = {float(truncateToWord(s.x)), float(truncateToWord(s.y)), float(truncateToWord(s.z))};
     const Word wholeRadius = truncateToWord(std::sqrt(dot(s, s)));
     float radius =
         float(truncateToWord(float(wholeRadius ? wholeRadius : node.scaledSize) * view.scene.systemScale));
-#else
-    float radius = std::sqrt(dot(s, s));
-    if (radius == 0) {
-        radius = float(node.scaledSize);
-    }
-    radius *= view.scene.systemScale;
-#endif
     Float3 center{float(node.worldPosition.x) * view.scene.systemScale,
                   float(node.worldPosition.y) * view.scene.systemScale,
                   float(node.worldPosition.z) * view.scene.systemScale};
-#ifdef _WIN32
-    const auto planes = extractViewFrustum(view.viewProjection).planes;
-#else
     const auto planes = clipPlanes(view.viewProjection);
-#endif
     for (const auto& plane : planes) {
         if (!(dot(plane.normal, center) + plane.offset + radius >= 0)) {
             return false;

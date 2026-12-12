@@ -93,12 +93,7 @@ void append(MaterialBatch& material, std::size_t capacity, const SceneInstance& 
             const auto& m = transform.row;
             auto component = [&](int j) { return p.x * m[0][j] + p.y * m[1][j] + p.z * m[2][j] + m[3][j]; };
             float u = v.uv.u / 65536.f;
-#ifdef _WIN32
             float t = v.uv.v / 65536.f;
-#else
-            // ORIGINAL_BUG: [port] Only the Linux batched V coordinate uses 65537 as its divisor.
-            float t = v.uv.v / 65537.f;
-#endif
             std::array<float, 2> coords{u, t};
             if (uv) {
                 for (int axis = 0; axis < 2; ++axis) {

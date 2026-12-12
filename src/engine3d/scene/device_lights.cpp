@@ -6,17 +6,13 @@ namespace x3::engine3d {
 
 // S_D3DLight. Linux 0x08171b20 | Windows 0x004de8b0
 bool createDeviceLight(SceneInstance& light) {
-#ifdef _WIN32
     if (light.deviceLight) {
         return false;
     }
-#endif
-    if (!light.deviceLight) {
-        try {
-            light.deviceLight = system::makeRecord<DeviceLight, 6, 108>();
-        } catch (const std::bad_alloc&) {
-            return false;
-        }
+    try {
+        light.deviceLight = system::makeRecord<DeviceLight, 6, 108>();
+    } catch (const std::bad_alloc&) {
+        return false;
     }
     light.deviceLight->assignedSlot = -1;
     updateLightParameters(light);
@@ -65,15 +61,8 @@ void updateLightTransform(SceneInstance& light) {
     }
     auto& out = *light.deviceLight;
     const auto position = light.worldPosition;
-#ifndef _WIN32
-    // ORIGINAL_BEHAVIOR: [port] Linux leaves a directional light's position at the origin;
-    // Windows copies its scaled world position for every light kind.
-    if (out.kind != LightKind::Directional)
-#endif
-    {
-        const float s = light.scene->systemScale;
-        out.position = {position.x * s, position.y * s, position.z * s};
-    }
+    const float s = light.scene->systemScale;
+    out.position = {position.x * s, position.y * s, position.z * s};
     if (out.kind == LightKind::Spot) {
         const auto& forward = light.worldRotation.rows[2];
         out.direction = {forward[0] / 65536.f, forward[1] / 65536.f, forward[2] / 65536.f};

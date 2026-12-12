@@ -1,6 +1,7 @@
 #include "render_visibility.hpp"
 
 #include "engine3d/assets/body_store.hpp"
+#include "game/profile.hpp"
 #include "system/settings_flags.hpp"
 
 #include <cmath>
@@ -19,9 +20,15 @@ std::array<FrustumPlane, 6> clipPlanes(const FloatMatrix& matrix) {
         float sign = i & 1 ? 1.f : -1.f;
         Float3 n{m[0][3] + sign * m[0][axis], m[1][3] + sign * m[1][axis], m[2][3] + sign * m[2][axis]};
         float w = m[3][3] + sign * m[3][axis];
-        float length = std::sqrt(dot(n, n));
-        float inverse = 1.f / length;
-        planes[i] = {n * inverse, w * inverse};
+        if (gameEdition() == GameEdition::FL) {
+            const float inverse = 1.f / std::sqrt(dot(n, n));
+            planes[i] = {n * inverse, w * inverse};
+        } else {
+            // TC 0x004c7d80 and AP 0x004c7c80 keep the reciprocal in x87.
+            const double inverse = 1.0 / std::sqrt(double(n.z) * n.z + double(n.y) * n.y + double(n.x) * n.x);
+            planes[i] = {{float(n.x * inverse), float(n.y * inverse), float(n.z * inverse)},
+                         float(w * inverse)};
+        }
     }
     return planes;
 }
@@ -71,22 +78,31 @@ bool intersectsFrustum(const SceneInstance& node, const SceneView& view, BodySto
     if (!body || body->meshes.empty()) {
         return false;
     }
-    Vec3 extent = scale(body->meshes.front().maxExtent, node.size);
-    Float3 s{float(extent.x) * (float(node.scale.x) / kFixedOne),
-             float(extent.y) * (float(node.scale.y) / kFixedOne),
-             float(extent.z) * (float(node.scale.z) / kFixedOne)};
-    // ORIGINAL_BEHAVIOR: [port] Windows truncates each scaled extent, the radius, and its conversion
-    // to scene units. Linux retains floating-point values at these stages.
-    s = {float(truncateToWord(s.x)), float(truncateToWord(s.y)), float(truncateToWord(s.z))};
-    const Word wholeRadius = truncateToWord(std::sqrt(dot(s, s)));
-    float radius =
-        float(truncateToWord(float(wholeRadius ? wholeRadius : node.scaledSize) * view.scene.systemScale));
-    Float3 center{float(node.worldPosition.x) * view.scene.systemScale,
-                  float(node.worldPosition.y) * view.scene.systemScale,
-                  float(node.worldPosition.z) * view.scene.systemScale};
+    // TC 0x004c6ba0 and AP 0x004c6aa0 use x87 until each integer conversion.
+    // FL rounds the products to single precision before truncation.
+    const bool single = gameEdition() == GameEdition::FL;
+    const Vec3 extent = scale(body->meshes.front().maxExtent, node.size);
+    auto scaledExtent = [single](Word value, Word factor) {
+        return truncateToWord(single ? float(value) * (float(factor) * kFixedToFloat)
+                                     : double(value) * (double(factor) * kFixedToFloat));
+    };
+    const Word wholeRadius =
+        length({scaledExtent(extent.x, node.scale.x), scaledExtent(extent.y, node.scale.y),
+                scaledExtent(extent.z, node.scale.z)});
+    auto sceneUnits = [single, scale = view.scene.systemScale](Word value) {
+        return single ? float(value) * scale : double(value) * scale;
+    };
+    const float radius = float(truncateToWord(sceneUnits(wholeRadius ? wholeRadius : node.scaledSize)));
+    const Float3 center{float(sceneUnits(node.worldPosition.x)), float(sceneUnits(node.worldPosition.y)),
+                        float(sceneUnits(node.worldPosition.z))};
     const auto planes = clipPlanes(view.viewProjection);
     for (const auto& plane : planes) {
-        if (!(dot(plane.normal, center) + plane.offset + radius >= 0)) {
+        // S3D_FrustumIntersectsSphere (TC 0x004c8370, AP 0x004c8270) sums Z, X, Y.
+        const auto n = plane.normal;
+        const double distance = single ? dot(n, center) + plane.offset + radius
+                                       : double(n.z) * center.z + double(n.x) * center.x +
+                                             double(n.y) * center.y + plane.offset + radius;
+        if (!(distance >= 0)) {
             return false;
         }
     }

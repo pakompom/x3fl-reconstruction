@@ -102,6 +102,8 @@ template <bool loading> struct WorldFields : detail::LiveFields<loading> {
                 live.instancePosition = instance->position;
                 live.worldPosition = instance->worldPosition;
                 motion.orientation = instance->rotation;
+                // Story can fire lasers before the first sector update refreshes this copy.
+                motion.velocity = instance->velocity;
                 live.worldRotation = instance->worldRotation;
                 live.bodyId = instance->bodyId;
                 live.instanceSize = instance->size;

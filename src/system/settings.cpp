@@ -48,6 +48,7 @@ void SystemState::S_InitDefaultPlatformSettings() {
     voiceVolume = 205;
     masterVolume = 255;
     forceFeedbackGain = 2;
+    ioRequirements = 0x70200107;
     joyDeadzone = joySensitivity = 20;
     playerLogoNumber = 0;
     playerLogo.clear();
@@ -57,7 +58,6 @@ void SystemState::S_InitDefaultPlatformSettings() {
     availableStartModes = 0;
 #ifdef _WIN32
     max3DSounds = 6;
-    ioRequirements = 0x70200107;
     joystickGuid.fill(0);
     HKEY key{};
     if (RegOpenKeyExA(HKEY_CURRENT_USER, "Software\\Microsoft\\Windows\\CurrentVersion", 0, KEY_READ, &key) ==
@@ -100,13 +100,13 @@ void SystemState::S_ResetVideoDefaults(int desktopWidth, int desktopHeight, int 
     videoFlags = 0x100;
     shaderQuality = 2;
     gamma = 127;
+    viewDistance = 1;
 #ifdef _WIN32
     width = static_cast<std::int16_t>(desktopWidth);
     height = static_cast<std::int16_t>(desktopHeight);
     textureQuality = videoMemoryMB <= 140 ? 1 : 2;
     antialias = videoMemoryMB > 140;
     anisotropic = videoMemoryMB > 260 ? 2 : 1;
-    viewDistance = 1;
 #else
     (void)desktopWidth;
     (void)desktopHeight;
@@ -130,19 +130,9 @@ void SystemState::S_ResetVideoDefaults(int desktopWidth, int desktopHeight, int 
         RenderFlag2::AnisotropicFiltering | RenderFlag2::GlowFilter | RenderFlag2::DisableFontOutline;
 }
 
-namespace {
-int axisDeadzoneValue(int value) {
-#ifdef _WIN32
-    return std::min(value, 99);
-#else
-    return value;
-#endif
-}
-}
-
-// Linux 0x0819b8a0 | Windows 0x004ec610
+// Windows TC 0x004d2850, AP 0x004d2f70, FL 0x004ec610
 void SystemState::S_SetJoystickDeadzone(int value) {
-    joyDeadzone = axisDeadzoneValue(value);
+    joyDeadzone = std::min(value, 99);
     axisDeadzone.fill(joyDeadzone);
 }
 
@@ -153,7 +143,7 @@ int SystemState::S_GetJoystickAxisDeadzone(int axis) const {
 
 void SystemState::S_SetJoystickAxisDeadzone(int axis, int value) {
     if (axis >= 256 && axis < 264) {
-        axisDeadzone[axis - 256] = axisDeadzoneValue(value);
+        axisDeadzone[axis - 256] = std::min(value, 99);
     }
 }
 

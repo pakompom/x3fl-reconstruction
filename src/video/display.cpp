@@ -110,6 +110,28 @@ void InputState::updateMouseButtons(unsigned pressed, unsigned held) {
     }
 }
 
+// Win_PollDirectInput, XInput branch. TC 0x004d5e88, AP 0x004d65a8, FL 0x004efe52.
+int InputState::scaleGamepadStick(int value, int percent) {
+    int dead = 32767 * std::clamp(percent, 0, 99) / 100;
+    if (value > dead) {
+        return int(65535LL * (value - dead) / (32767 - dead));
+    }
+    if (value < -dead) {
+        return int(65535LL * (value + dead) / (32768 - dead));
+    }
+    return 0;
+}
+
+int InputState::scaleGamepadTrigger(int value, int percent) {
+    int dead = 255 * std::clamp(percent, 0, 99) / 100;
+    return value <= dead ? 0 : 65535 * (value - dead) / (255 - dead);
+}
+
+// TC 0x004d5d68, AP 0x004d6488, FL 0x004efd55 smooth only the dedicated rudder.
+void InputState::updateRudder(int value) {
+    joystickAxes[4] = ((value & ~15) + 4 * joystickAxes[4]) / 5;
+}
+
 // X_OpenVideo / S_InitVideo. Linux 0x080d6440 / 0x0819a300 | Windows 0x00517b40 / 0x004f3f90
 void Display::openVideoSurfaces(std::uint32_t requestedFlags) {
     flags = requestedFlags;

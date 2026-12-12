@@ -1,6 +1,8 @@
+#include "game/profile.hpp"
 #include "renderer.hpp"
 
 #include <cmath>
+#include <numbers>
 
 namespace x3::engine3d {
 namespace {
@@ -55,13 +57,19 @@ FloatMatrix cameraProjectionMatrix(const SceneInstance& camera, Word scaleX, Wor
         scaleX = camera.aspectX;
         scaleY = camera.aspectY;
     }
-    float focus = float(camera.focus) * kFixedToFloat;
     FloatMatrix out;
-    // ORIGINAL_BEHAVIOR: [port] Windows rounds the reciprocal aspect before scaling the cotangent.
-    float halfAngle = (focus + focus) * 3.1415927f * 0.5f;
-    float cot = std::cos(halfAngle) / std::sin(halfAngle);
-    out.row[0][0] = (65536.f / float(scaleX)) * cot;
-    out.row[1][1] = (65536.f / float(scaleY)) * cot;
+    if (gameEdition() == GameEdition::FL) {
+        const float halfAngle = float(camera.focus) * kFixedToFloat * std::numbers::pi_v<float>;
+        const float cot = std::cos(halfAngle) / std::sin(halfAngle);
+        out.row[0][0] = (65536.f / float(scaleX)) * cot;
+        out.row[1][1] = (65536.f / float(scaleY)) * cot;
+    } else {
+        // TC 0x004be680 and AP 0x004be460 divide in x87 before storing the matrix.
+        const double halfAngle = double(camera.focus) * kFixedToFloat * std::numbers::pi_v<float>;
+        const double cot = std::cos(halfAngle) / std::sin(halfAngle);
+        out.row[0][0] = float(cot / (double(scaleX) * kFixedToFloat));
+        out.row[1][1] = float(cot / (double(scaleY) * kFixedToFloat));
+    }
     out.row[2][2] = 1.000003f;
     out.row[3][2] = -6.0000181f;
     out.row[2][3] = 1;
@@ -70,6 +78,10 @@ FloatMatrix cameraProjectionMatrix(const SceneInstance& camera, Word scaleX, Wor
 
 // S3D_BeginSceneView. Linux 0x08172690 | Windows 0x004df2e0
 FloatMatrix sceneViewMatrix(const SceneInstance& camera, float systemScale) {
+    // TC 0x004be740 and AP 0x004be520 keep the sector coordinates in x87.
+    if (gameEdition() != GameEdition::FL) {
+        return cameraViewMatrix(camera, systemScale);
+    }
     FloatMatrix view = FloatMatrix::identity();
     const auto position = xyz(camera.position);
     for (int axis = 0; axis < 3; ++axis) {

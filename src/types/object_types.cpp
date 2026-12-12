@@ -1,5 +1,6 @@
 #include "object_types.hpp"
 
+#include "game/profile.hpp"
 #include "system/ascii.hpp"
 #include "type_queries.hpp"
 
@@ -98,6 +99,11 @@ struct TableRow {
     Word version;
     Word subtype;
     MainType type;
+
+    // FL always reads the newer columns for the layouts guarded by this check.
+    bool legacyBefore(Word threshold) const {
+        return version < threshold && gameEdition() != GameEdition::FL;
+    }
 
     Word number() {
         return in.integer();
@@ -229,7 +235,9 @@ template <class T> T readStation(TableRow& row) {
     if constexpr (std::is_same_v<T, Factory>) {
         s.scaleFactor = row.fixed();
     }
-    s.iconId = row.named(iconNames());
+    // TC 0x00437f94, 0x004380ce | AP 0x00437254, 0x0043738e
+    constexpr Word defaultIcon = std::is_same_v<T, Factory> ? 198 : 196;
+    s.iconId = row.legacyBefore(41) ? defaultIcon : row.named(iconNames());
     if (row.host) {
         row.host->buildDockPorts(row.type, row.subtype, s.scene);
     }
@@ -255,8 +263,9 @@ Ship readShip(TableRow& row, const ObjectDatabase& database) {
         ship.missileClassMask = std::bit_cast<Word>((1u << shift) - 1u);
     } else {
         ship.missileClassMask = row.number();
-        // ORIGINAL_BEHAVIOR: Any launcher accepting one missile group also accepts group 15.
-        if (ship.missileClassMask) {
+        // TC 0x004382e7 keeps the table mask. AP 0x004375b6 and FL 0x00441290
+        // also enable countermeasures on ships with a missile launcher.
+        if (gameEdition() != GameEdition::TC && ship.missileClassMask) {
             ship.missileClassMask |= 0x8000;
         }
         ship.maxMissileType = static_cast<Word>(database.tables[index(MainType::Missile)].size()) - 1;
@@ -268,8 +277,10 @@ Ship readShip(TableRow& row, const ObjectDatabase& database) {
         slot = {row.number(), row.number()};
     }
     row.numbers(ship.dockBaySize, ship.maxTransportClass, ship.defaultRace, ship.maxHull,
-                ship.explosionEffect, ship.bodyExplosion, ship.particleEffect, ship.variation,
-                ship.angularAcceleration);
+                ship.explosionEffect, ship.bodyExplosion, ship.particleEffect);
+    // TC 0x004383f2 | AP 0x004376c2
+    ship.variation = row.legacyBefore(25) ? 0 : row.number();
+    ship.angularAcceleration = row.legacyBefore(27) ? 100 : row.number();
     ship.objectClass = row.named(objectClasses());
 
     if (row.version % 2 != 1) {
@@ -352,7 +363,8 @@ TypeData readPayload(TableRow& r, const ObjectDatabase& database) {
     case MainType::Ship:
         return readShip(r, database);
     case MainType::Laser:
-        return Laser{r.number(), r.number(), r.number(), r.number(), r.fixed(), r.named(iconNames())};
+        return Laser{r.number(), r.number(), r.number(),
+                     r.number(), r.fixed(),  r.legacyBefore(43) ? 1 : r.named(iconNames())};
     case MainType::Shield:
         return Shield{r.number(), r.number(), r.number(), r.fixed()};
 
@@ -360,11 +372,16 @@ TypeData readPayload(TableRow& r, const ObjectDatabase& database) {
         Missile missile;
         r.numbers(missile.speed, missile.acceleration, missile.launchSound, missile.ambientSound);
         r.numbers(missile.collisionType, missile.maxDamage, missile.blastRadius, missile.lifetime);
-        r.numbers(missile.trailEffect, missile.glowEffect, missile.explosionSound, missile.soundVolumeMin,
-                  missile.soundVolumeMax);
-        r.numbers(missile.impactEffect, missile.explosionEffect, missile.particleEffect, missile.guidance,
-                  missile.launchDelay);
-        missile.iconId = r.named(iconNames());
+        missile.trailEffect = r.number();
+        if (r.legacyBefore(49)) {
+            // TC 0x00438842 and AP 0x00437b12 overwrite this column with the later impact effect.
+            r.number();
+        }
+        r.numbers(missile.glowEffect, missile.explosionSound, missile.soundVolumeMin, missile.soundVolumeMax,
+                  missile.impactEffect, missile.explosionEffect, missile.particleEffect);
+        missile.guidance = r.legacyBefore(29) ? 0 : r.number();
+        missile.launchDelay = r.legacyBefore(31) ? 500 : r.number();
+        missile.iconId = r.legacyBefore(43) ? 45 : r.named(iconNames());
         missile.scene = r.cut();
         return missile;
     }

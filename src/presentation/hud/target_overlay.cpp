@@ -139,6 +139,10 @@ void Cockpits::Impl::trackNext(Cockpit& cockpit, int direction, int filter) {
     }
     SectorObject* chosen = nullptr;
     if (current < count) {
+        // TC 0x0042ade0 and AP 0x00429650 only filter enemies (1) and player property (2).
+        // FL 0x0042b6d0 separates incoming fire from the ordinary enemy cycle.
+        const bool fl = gameEdition() == GameEdition::FL;
+        const bool enemies = filter == 1 || (fl && (filter == 4 || filter == 5));
         auto step = direction > 0 ? 1 : -1;
         for (int pos = (current + count + step) % count; pos != current; pos = (pos + count + step) % count) {
             auto& m = overlay.markers[pos];
@@ -146,10 +150,10 @@ void Cockpits::Impl::trackNext(Cockpit& cockpit, int direction, int filter) {
             if (!m.draw || !object || (filter == 2 && object->group != 10)) {
                 continue;
             }
-            if (filter == 1 || filter == 4 || filter == 5) {
-                if (!sector::isEnemy(*player, object)) {
-                    continue;
-                }
+            if (enemies && !sector::isEnemy(*player, object)) {
+                continue;
+            }
+            if (fl && enemies) {
                 // ORIGINAL_BEHAVIOR: Only armed non-missile objects check their target before being selected by the incoming-fire filters.
                 if (object->type == MainType::Missile || !(object->flags & 0x1000000)) {
                     if (filter == 4) {

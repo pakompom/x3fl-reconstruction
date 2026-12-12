@@ -112,6 +112,20 @@ Int cubic(Int cx, Int cy, Int dx, Int dy, Int denominator, Int numerator, Int x)
     return truncateToWord(a * t * t * t + t * numerator * reciprocal + cy);
 }
 
+// X_VectorLength3Float. Windows TC 0x0049cf70, AP 0x0049c880
+Int storyDistance(Vec3 delta) {
+    if (gameEdition() == GameEdition::FL) {
+        return length(delta);
+    }
+    // SE_Distance* passes three floats on the stack before the x87 products.
+    // Sector and sphere tests keep the original integer coordinates until the sum.
+    const double x = static_cast<float>(delta.x);
+    const double y = static_cast<float>(delta.y);
+    const double z = static_cast<float>(delta.z);
+    const float sum = static_cast<float>(x * x + y * y + z * z);
+    return truncateToWord(std::sqrt(double(sum)));
+}
+
 // SE_PointInsideSphereArray. Linux 0x080bc720 | Windows 0x004cc900
 bool insideRanges(Vec3 position, const Value& ranges, Int maximum) {
     const auto* r = array(ranges);
@@ -269,15 +283,15 @@ std::optional<NativeResult> dispatchMathCommand(std::uint16_t command, std::span
     }
 
     case SE_Distance3:
-        return nativeReturn(length(xyz(0)));
+        return nativeReturn(storyDistance(xyz(0)));
     case SE_DistanceA3:
         if (auto p = vector(operand(0))) {
-            return nativeReturn(length(*p - xyz(1)));
+            return nativeReturn(storyDistance(*p - xyz(1)));
         }
         break;
     case SE_DistanceAA:
         if (auto p = vector(operand(0)), q = vector(operand(1)); p && q) {
-            return nativeReturn(length(*p - *q));
+            return nativeReturn(storyDistance(*p - *q));
         }
         break;
     case SE_IsPosInRangeA:

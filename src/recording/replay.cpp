@@ -1,8 +1,6 @@
 #include "delta.hpp"
 #include "engine3d/scene/scene_flags.hpp"
 
-#include <cmath>
-
 namespace x3::recording {
 using namespace engine3d;
 
@@ -281,10 +279,9 @@ void Recorder::State::replayGenerator(Word id, unsigned mask) {
         }
     }
     // ORIGINAL_BEHAVIOR: The stored system timestamp stays in the snapshot. The emitter uses the scheduled frame time.
-    auto velocity = snapshot.velocity;
-    auto speed = truncateToWord(std::sqrt(float(velocity.x) * velocity.x + float(velocity.y) * velocity.y +
-                                          float(velocity.z) * velocity.z));
-    particles.emit(*generator, nextFrame, snapshot.position, snapshot.orientation, velocity, speed, 0);
+    // TC 0x00478f16 and AP 0x00478596 call X_VectorLength3. FL 0x00491be7 inlines it.
+    particles.emit(*generator, nextFrame, snapshot.position, snapshot.orientation, snapshot.velocity,
+                   length(snapshot.velocity), 0);
 }
 
 // B3D_ReplayFrame. Linux 0x0806d790 | Windows 0x0048fa90

@@ -58,8 +58,8 @@ void SDLInput::initialize(SDL_Window* window, const system::SystemState& setting
     window_ = window;
     settings_ = &settings;
     auto& input = input_;
+    input.flags &= ~InputFlag::PrimaryStick;
     if (settings.joystickIndex >= 0) {
-        input.flags &= ~InputFlag::PrimaryStick;
         SDL_SetJoystickEventsEnabled(false);
         int count{};
         auto* devices = SDL_GetJoysticks(&count);
@@ -72,7 +72,7 @@ void SDLInput::initialize(SDL_Window* window, const system::SystemState& setting
             axisCount_ = SDL_GetNumJoystickAxes(joystick_);
             buttonCount_ = SDL_GetNumJoystickButtons(joystick_);
             input.flags &= 0xf7e07fffu;
-            if (SDL_GetNumJoystickHats(joystick_)) {
+            if ((input.flags & InputFlag::UsePovHat) && SDL_GetNumJoystickHats(joystick_)) {
                 input.flags |= InputFlag::ActivePov;
             }
             const auto present = [&](unsigned i) {
@@ -90,10 +90,10 @@ void SDLInput::initialize(SDL_Window* window, const system::SystemState& setting
             if (present(3)) {
                 input.joystickAxisFlags |= 0x30;
             }
-            if (present(4)) {
+            if ((input.flags & InputFlag::UseRudder) && present(4)) {
                 input.flags |= InputFlag::ActiveRudder;
             }
-            if (present(5)) {
+            if ((input.flags & InputFlag::UseThrottle) && present(5)) {
                 input.flags |= InputFlag::ActiveThrottle;
             }
             if (present(6)) {
@@ -101,6 +101,9 @@ void SDLInput::initialize(SDL_Window* window, const system::SystemState& setting
             }
             if (present(7)) {
                 input.joystickAxisFlags |= 0x300;
+            }
+            if ((input.flags & InputFlag::UseAsGamepad) && (present(6) || present(7))) {
+                input.flags |= InputFlag::ThrottleActive;
             }
         }
     }
@@ -397,7 +400,8 @@ void SDLInput::pollJoystick() {
                 input.joystickButtons |= 1u << i;
             }
         }
-        if (input.flags & InputFlag::UseAsGamepad) {
+        const bool gamepad = input.flags & InputFlag::UseAsGamepad;
+        if (gamepad) {
             constexpr unsigned kPairs[]{6, 10, 5, 9};
             for (unsigned i = 0; i < 4; ++i) {
                 if ((input.joystickButtons & kPairs[i]) == kPairs[i]) {
@@ -407,17 +411,32 @@ void SDLInput::pollJoystick() {
         }
         for (unsigned i = 0; i < 8; ++i) {
             int axis = settings_->axisMap[i];
-            input.joystickAxes[i] = 0;
-            if (axis < 0 || (i >= 6 && axis >= axisCount_)) {
+            if (axis < 0 || axis >= axisCount_ ||
+                (i == 4 && (input.flags & InputFlag::ActiveRudder) != InputFlag::ActiveRudder)) {
+                input.joystickAxes[i] = 0;
                 continue;
             }
             int raw = SDL_GetJoystickAxis(joystick_, axis);
             float scale = settings_->axisScale[i];
-            if (i < 5) {
+            if (gamepad && i < 4) {
+                int value = InputState::scaleGamepadStick(raw, settings_->axisDeadzone[i]);
+                input.joystickAxes[i] = int(std::clamp(scale * value, -65535.f, 65535.f));
+            } else if (gamepad && i >= 6) {
+                // SDL maps the trigger's full travel to a signed axis. Restore XInput's byte range.
+                int value =
+                    InputState::scaleGamepadTrigger((raw + 32768 + 128) / 257, settings_->axisDeadzone[i]);
+                input.joystickAxes[i] = int(std::clamp(scale * value, 0.f, 65535.f));
+            } else if (i == 4) {
+                input.updateRudder(S_ScaleJoystickAxisWithDeadzone(raw, scale, settings_->joyDeadzone));
+            } else if (i < 4) {
                 input.joystickAxes[i] = S_ScaleJoystickAxisWithDeadzone(raw, scale, settings_->joyDeadzone);
             } else if (i >= 6) {
                 input.joystickAxes[i] = S_ScaleJoystickThrottle(raw, scale, settings_->joyDeadzone);
-            } else if (input.flags & InputFlag::ThrottlePresent) {
+            } else {
+                input.joystickAxes[i] = 0;
+                if (!(input.flags & InputFlag::ThrottlePresent)) {
+                    continue;
+                }
                 int value = S_ScaleJoystickAxis(raw, scale) & ~255;
                 if (input.flags & InputFlag::ThrottleActive) {
                     input.previousJoystickThrottle = input.joystickAxes[i] = value;
@@ -427,9 +446,10 @@ void SDLInput::pollJoystick() {
                 }
             }
         }
-        // ORIGINAL_BEHAVIOR: SDL down is zero degrees; SDL up is half a turn.
-        constexpr int kPov[]{-1,    18000, 9000, 13500, 0,     -1, 4500, -1,
-                             27000, 22500, -1,   -1,    31500, -1, -1,   -1};
+        // DirectInput measures hundredths of a degree clockwise from up.
+        // CL_ProcessPlayerInput: TC 0x00411ed7, AP 0x004108c7, FL 0x004d09d4.
+        constexpr int kPov[]{-1,    0,     9000, 4500, 18000, -1, 13500, -1,
+                             27000, 31500, -1,   -1,   22500, -1, -1,    -1};
         input.hat = (input.flags & InputFlag::ActivePov) == InputFlag::ActivePov
                         ? kPov[SDL_GetJoystickHat(joystick_, 0) & 15]
                         : -1;

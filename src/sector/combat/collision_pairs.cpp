@@ -185,7 +185,7 @@ void SectorWorld::checkCollisions(SectorObject& space) {
         }
         // Windows TC 0x0045e815, AP 0x0045ddd5, FL 0x00467b52.
         auto delta = target.instance->position - bullet.instance->position;
-        if (combatDistanceSquared(delta) > double(radius) * radius) {
+        if (sectorDistanceSquared(delta) > double(radius) * radius) {
             return;
         }
         auto& b = std::get<types::Bullet>(data.objects.find(MainType::Bullet, bullet.subtype)->data);

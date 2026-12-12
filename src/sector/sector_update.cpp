@@ -224,7 +224,7 @@ void SectorWorld::updateCourses(SectorObject& space) {
                             decay(flightState.rotationSpeed.z, fixedMul(rate, 16384))};
                     }
                     if (flightState.courseStage) {
-                        object.flags &= ~0x400u;
+                        resetWarp(object);
                     }
                     flightState.courseStage = 0;
                     object.courseHasTimeout = false;

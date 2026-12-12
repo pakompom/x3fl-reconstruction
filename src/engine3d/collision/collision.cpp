@@ -2,11 +2,13 @@
 
 #include "engine3d/assets/body_store.hpp"
 #include "engine3d/scene/scene_graph.hpp"
+#include "game/profile.hpp"
 
 #include <algorithm>
 #include <bit>
 #include <cmath>
 #include <limits>
+#include <type_traits>
 
 namespace x3::engine3d {
 namespace {
@@ -20,22 +22,35 @@ FloatTriangle vertices(const ModelCollision& mesh, Word id) {
 }
 
 Float3 mean(const FloatTriangle& tri) {
+    if (gameEdition() != GameEdition::FL) {
+        auto average = [](float a, float b, float c) { return float((double(c) + b + a) * (1.f / 3.f)); };
+        return {average(tri[0].x, tri[1].x, tri[2].x), average(tri[0].y, tri[1].y, tri[2].y),
+                average(tri[0].z, tri[1].z, tri[2].z)};
+    }
     auto v = tri[0] + tri[1] + tri[2];
     return v * (1.f / 3.f);
 }
 
-// Linux 0x08158360 | Windows 0x0051c400
-bool overlapsOn(const Float3& axis, const FloatTriangle& a, const FloatTriangle& b) {
-    auto bounds = [&](const FloatTriangle& triangle, float p0) {
-        float p1 = dot(axis, triangle[1]);
-        float p2 = dot(axis, triangle[2]);
+// TC 0x004e23d0 and AP 0x004e2a50 keep all six projections in x87.
+// FL 0x0051c400 rounds each product and sum to single precision.
+template <typename Real> bool overlapsOn(const Float3& axis, const FloatTriangle& a, const FloatTriangle& b) {
+    auto projection = [&](Float3 p) -> Real {
+        if constexpr (std::is_same_v<Real, float>) {
+            return dot(axis, p);
+        }
+        return double(axis.y) * p.y + double(axis.z) * p.z + double(axis.x) * p.x;
+    };
+    auto bounds = [&](const FloatTriangle& triangle) {
+        const Real p0 = projection(triangle[0]);
+        const Real p1 = projection(triangle[1]);
+        const Real p2 = projection(triangle[2]);
         // MINSS and MAXSS select their second input on unordered comparisons.
-        auto low = [](float x, float y) { return x < y ? x : y; };
-        auto high = [](float x, float y) { return x > y ? x : y; };
+        auto low = [](Real x, Real y) { return x < y ? x : y; };
+        auto high = [](Real x, Real y) { return x > y ? x : y; };
         return std::pair{low(low(p1, p0), p2), high(high(p1, p0), p2)};
     };
-    auto [amin, amax] = bounds(a, dot(axis, {}));
-    auto [bmin, bmax] = bounds(b, dot(axis, b[0]));
+    auto [amin, amax] = bounds(a);
+    auto [bmin, bmax] = bounds(b);
     // ORIGINAL_BEHAVIOR: An unordered projection cannot separate the triangles.
     return !(amin > bmax || bmin > amax);
 }
@@ -46,8 +61,30 @@ Triple components(Float3 p) {
     return {p.x, p.y, p.z};
 }
 
+BoxAxes transposed(const BoxAxes& axes) {
+    const auto& [x, y, z] = axes.axis;
+    return BoxAxes{{Float3{x.x, y.x, z.x}, Float3{x.y, y.y, z.y}, Float3{x.z, y.z, z.z}}};
+}
+
+// RAPID_MultiplyTransposeMatrix3. TC 0x004df700, AP 0x004dfd80, FL 0x00517e20
 BoxAxes relative(const BoxAxes& left, const BoxAxes& right) {
     BoxAxes x;
+    if (gameEdition() != GameEdition::FL) {
+        const auto& [a, b, c] = left.axis;
+        const auto& [p, q, r] = right.axis;
+        auto xy = [](Float3 u, Float3 v) {
+            return float(double(u.x) * v.x + double(u.y) * v.y + double(u.z) * v.z);
+        };
+        auto yz = [](Float3 u, Float3 v) {
+            return float(double(u.y) * v.y + double(u.z) * v.z + double(u.x) * v.x);
+        };
+        auto zx = [](Float3 u, Float3 v) {
+            return float(double(u.z) * v.z + double(u.x) * v.x + double(u.y) * v.y);
+        };
+        x.axis = {Float3{xy(a, p), yz(b, p), zx(c, p)}, Float3{yz(a, q), zx(b, q), yz(c, q)},
+                  Float3{yz(a, r), yz(b, r), yz(c, r)}};
+        return x;
+    }
     for (int i = 0; i < 3; ++i) {
         x.axis[i] = left.inverseRotate(right.axis[i]);
     }
@@ -55,11 +92,20 @@ BoxAxes relative(const BoxAxes& left, const BoxAxes& right) {
 }
 
 BoxAxes product(const BoxAxes& left, const BoxAxes& right) {
-    BoxAxes x;
-    for (int i = 0; i < 3; ++i) {
-        x.axis[i] = left.rotate(right.axis[i]);
+    return relative(transposed(left), right);
+}
+
+// TC 0x004e1a50/0x004e1ab0 and AP 0x004e20d0/0x004e2130 apply the scale and
+// translation before rounding the box centers and relative positions to float.
+Float3 transformRows(const BoxAxes& rows, Float3 point, float scale, Float3 offset = {}) {
+    if (gameEdition() == GameEdition::FL) {
+        return rows.inverseRotate(point) * scale + offset;
     }
-    return x;
+    const auto& [a, b, c] = rows.axis;
+    const double x = point.x, y = point.y, z = point.z;
+    return {float((a.z * z + a.y * y + a.x * x) * scale + offset.x),
+            float((b.z * z + b.x * x + b.y * y) * scale + offset.y),
+            float((c.z * z + c.x * x + c.y * y) * scale + offset.z)};
 }
 
 // Linux 0x08097220 | Windows 0x004987f0
@@ -88,7 +134,20 @@ struct CollisionQuery {
         auto q = vertices(b, right);
         auto local = p;
         for (auto& point : p) {
-            point = toRight.rotate(point) * toRightScale + rightOffset;
+            if (gameEdition() == GameEdition::FL) {
+                point = toRight.rotate(point) * toRightScale + rightOffset;
+            } else {
+                // RAPID_TestTrianglePair (TC 0x004e1b10, AP 0x004e2190) stores each
+                // coordinate as a float only after scaling and translating it.
+                const auto& [x, y, z] = toRight.axis;
+                auto transform = [&](float a, float b, float c, float offset) {
+                    return float((double(a) * point.x + double(c) * point.z + double(b) * point.y) *
+                                     toRightScale +
+                                 offset);
+                };
+                point = {transform(x.x, y.x, z.x, rightOffset.x), transform(x.y, y.y, z.y, rightOffset.y),
+                         transform(x.z, y.z, z.z, rightOffset.z)};
+            }
         }
         Float3 normal;
         if (!triangleOverlap(p, q, normal)) {
@@ -97,7 +156,11 @@ struct CollisionQuery {
         if (options.keepNearestZ || options.restrictZ) {
             float z;
             if (std::abs(normal.z) > 1.e-8) {
-                z = dot(p[0], normal) / normal.z;
+                z = gameEdition() == GameEdition::FL
+                        ? dot(p[0], normal) / normal.z
+                        : float((double(p[0].x) * normal.x + double(p[0].y) * normal.y +
+                                 double(p[0].z) * normal.z) /
+                                normal.z);
                 const auto upper = std::fmax(p[2].z, std::fmax(p[1].z, p[0].z));
                 z = z <= upper ? std::fmax(std::fmin(p[2].z, std::fmin(p[1].z, p[0].z)), z) : upper;
             } else {
@@ -143,12 +206,14 @@ struct CollisionQuery {
         if (r.triangle >= 0 || (l.triangle < 0 && l.half.x > r.half.x)) {
             for (auto index : {l.negative, l.positive}) {
                 auto& sub = a.tree->boxes[index];
-                walk(index, ri, relative(sub.axes, axes), sub.axes.inverseRotate(offset - sub.center), scale);
+                walk(index, ri, relative(sub.axes, axes), transformRows(sub.axes, offset - sub.center, 1.f),
+                     scale);
             }
         } else {
             for (auto index : {r.negative, r.positive}) {
                 auto& sub = b.tree->boxes[index];
-                walk(li, index, product(axes, sub.axes), axes.rotate(sub.center) * scale + offset, scale);
+                walk(li, index, product(axes, sub.axes),
+                     transformRows(transposed(axes), sub.center, scale, offset), scale);
             }
         }
     }
@@ -160,9 +225,14 @@ Word extentBetween(const SceneInstance& a, const SceneInstance& b) {
     return std::max({absolute(v.x), absolute(v.y), absolute(v.z)});
 }
 
+// B3D_CheckCollision. TC 0x0048b130, AP 0x0048a890, FL 0x004a6770
+Word contactCoordinate(float component, Word size) {
+    return truncateToWord(gameEdition() == GameEdition::FL ? component * float(size)
+                                                           : component * double(size));
+}
+
 Vec3 contactPoint(Float3 v, Word size) {
-    return {truncateToWord(v.y * float(size)), truncateToWord(v.x * float(size)),
-            truncateToWord(v.z * float(size))};
+    return {contactCoordinate(v.y, size), contactCoordinate(v.x, size), contactCoordinate(v.z, size)};
 }
 
 void inheritContact(SceneInstance& parent, const SceneInstance& child) {
@@ -234,11 +304,18 @@ struct InstanceQuery {
                 return nullptr;
             }
             if (first && mesh->collision) {
-                float nearest = float(a.collisionCenter.z) / float(a.size);
-                CollisionOptions options{false, true, true, 8, float(ar) / float(a.size), &nearest};
+                // TC 0x0048af23 and AP 0x0048a683 divide each distance in x87.
+                // FL 0x004a64cc reuses a single-precision reciprocal.
+                const bool single = gameEdition() == GameEdition::FL;
+                float nearest = single ? float(a.collisionCenter.z) * (1.f / float(a.size))
+                                       : float(double(a.collisionCenter.z) / a.size);
+                // ORIGINAL_DEVIATION: Keep direct division for FL's range. Multiplying
+                // 41 by its rounded reciprocal would truncate a full cast to zero.
+                const float range = single ? float(ar) / float(a.size) : float(double(ar) / a.size);
+                CollisionOptions options{false, true, true, 8, range, &nearest};
                 auto pair = collide(b, *mesh->collision, a, *first, options);
                 if (pair.count) {
-                    a.collisionCenter.z = truncateToWord(float(a.size) * nearest);
+                    a.collisionCenter.z = contactCoordinate(nearest, a.size);
                     b.collisionCenter = contactPoint(pair.first, b.size);
                     result = &b;
                 }
@@ -307,40 +384,66 @@ Word separatingBoxAxis(const BoxAxes& orientation, const Float3& center, const F
     return 0;
 }
 
-// RAPID_TrianglesOverlap. Linux 0x081584b0 | Windows 0x0051c540
-bool triangleOverlap(const FloatTriangle& left, const FloatTriangle& right, Float3& normal) {
+// RAPID_TrianglesOverlap. TC 0x004e2520, AP 0x004e2ba0, FL 0x0051c540
+template <typename Real>
+static bool triangleOverlapImpl(const FloatTriangle& left, const FloatTriangle& right, Float3& normal) {
     const auto origin = left[0];
     FloatTriangle p{Float3{}, left[1] - origin, left[2] - origin};
     FloatTriangle q{right[0] - origin, right[1] - origin, right[2] - origin};
     FloatTriangle pe{p[1] - p[0], p[2] - p[1], p[0] - p[2]};
     FloatTriangle qe{q[1] - q[0], q[2] - q[1], q[0] - q[2]};
-    auto pNormal = cross(pe[0], pe[1]);
-    if (!overlapsOn(pNormal, p, q)) {
+    auto edgeCross = [](Float3 a, Float3 b) {
+        return Float3{float(Real(a.y) * b.z - Real(a.z) * b.y), float(Real(a.z) * b.x - Real(a.x) * b.z),
+                      float(Real(a.x) * b.y - Real(a.y) * b.x)};
+    };
+    Float3 pNormal;
+    if constexpr (std::is_same_v<Real, double>) {
+        // TC/AP form the second edge before the translated points leave x87.
+        // Its first use in the normal still has full precision.
+        const double x = double(left[2].x) - left[1].x;
+        const double y = double(left[2].y) - left[1].y;
+        const double z = double(left[2].z) - left[1].z;
+        pe[1] = {float(x), float(y), float(z)};
+        pNormal = {float(pe[0].y * z - pe[0].z * y), float(pe[0].z * x - pe[0].x * z),
+                   float(pe[0].x * y - pe[0].y * x)};
+        // Only the X component of the other triangle's first point remains in a register.
+        const double qx = double(right[0].x) - origin.x;
+        qe[0].x = float(q[1].x - qx);
+        qe[2].x = float(qx - q[2].x);
+    } else {
+        pNormal = edgeCross(pe[0], pe[1]);
+    }
+    if (!overlapsOn<Real>(pNormal, p, q)) {
         return false;
     }
     normal = pNormal;
-    auto qNormal = cross(qe[0], qe[1]);
-    if (!overlapsOn(qNormal, p, q)) {
+    auto qNormal = edgeCross(qe[0], qe[1]);
+    if (!overlapsOn<Real>(qNormal, p, q)) {
         return false;
     }
     for (auto l : pe) {
         for (auto r : qe) {
-            if (!overlapsOn(cross(l, r), p, q)) {
+            if (!overlapsOn<Real>(edgeCross(l, r), p, q)) {
                 return false;
             }
         }
     }
     for (auto e : pe) {
-        if (!overlapsOn(cross(e, normal), p, q)) {
+        if (!overlapsOn<Real>(edgeCross(e, normal), p, q)) {
             return false;
         }
     }
     for (auto e : qe) {
-        if (!overlapsOn(cross(e, qNormal), p, q)) {
+        if (!overlapsOn<Real>(edgeCross(e, qNormal), p, q)) {
             return false;
         }
     }
     return true;
+}
+
+bool triangleOverlap(const FloatTriangle& left, const FloatTriangle& right, Float3& normal) {
+    return gameEdition() == GameEdition::FL ? triangleOverlapImpl<float>(left, right, normal)
+                                            : triangleOverlapImpl<double>(left, right, normal);
 }
 
 // RAPID_CollideScaled. Linux 0x0815a850 | Windows 0x0051bd80
@@ -357,21 +460,21 @@ CollisionStatus CollisionState::collideScaled(const CollisionPlacement& left, co
     auto& r = b.tree->boxes[0];
     auto lr = product(left.axes, l.axes);
     auto rr = product(right.axes, r.axes);
-    auto lc = left.axes.rotate(l.center) * left.size + left.center;
-    auto rc = right.axes.rotate(r.center) * right.size + right.center;
+    auto lc = transformRows(transposed(left.axes), l.center, left.size, left.center);
+    auto rc = transformRows(transposed(right.axes), r.center, right.size, right.center);
     // ORIGINAL_BEHAVIOR: The Z range is passed as float but the RAPID wrapper stores it in an int.
     const float scaleToLeft = right.size * (1.f / left.size);
     const float scaleToRight = left.size * (1.f / right.size);
     CollisionQuery query{a,
                          b,
                          relative(right.axes, left.axes),
-                         right.axes.inverseRotate(left.center - right.center) * (1.f / right.size),
+                         transformRows(right.axes, left.center - right.center, 1.f / right.size),
                          scaleToRight,
                          options,
                          truncateToWord(options.range)};
     query.hit.first = contact.first;
     query.hit.second = contact.second;
-    query.walk(0, 0, relative(lr, rr), lr.inverseRotate(rc - lc) * (1.f / left.size), scaleToLeft);
+    query.walk(0, 0, relative(lr, rr), transformRows(lr, rc - lc, 1.f / left.size), scaleToLeft);
     contact = query.hit;
     return CollisionStatus::Success;
 }

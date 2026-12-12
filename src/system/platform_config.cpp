@@ -104,7 +104,11 @@ bool loadVideoSettings(SystemState& s) {
         valid = false;
     }
 #endif
-    valid &= key.number("VideoViewDistance", s.viewDistance);
+    // TC 0x004b7580 has no view-distance setting. Rejecting that profile also
+    // skips the game starts, input, mods and audio settings that follow.
+    if (gameEdition() != GameEdition::TC) {
+        valid &= key.number("VideoViewDistance", s.viewDistance);
+    }
     valid &= key.number("VideoTextureQuality", s.textureQuality);
     valid &= key.number("VideoShaderQuality", s.shaderQuality);
     valid &= key.number("VideoAntialiasMode", s.antialias);
@@ -202,7 +206,9 @@ bool SystemState::S_SaveRegistrySettings(const std::filesystem::path&) {
 #endif
     number("VideoWidth", width);
     number("VideoHeight", height);
-    number("VideoViewDistance", viewDistance);
+    if (gameEdition() != GameEdition::TC) {
+        number("VideoViewDistance", viewDistance);
+    }
     number("VideoTextureQuality", textureQuality);
     number("VideoShaderQuality", shaderQuality);
     number("VideoAntialiasMode", antialias);
@@ -417,6 +423,10 @@ void transfer(SystemState& s, Config& cfg, bool writing) {
     bit("Input", "Mouse Invert Tilt", s.ioRequirements, InputFlag::InvertMouseTilt);
     bit("Input", "Mouse Swap Rudder with Steering", s.ioRequirements, InputFlag::SwapMouseRudderAndSteering);
     number("Input", "Joy Index", s.joystickIndex);
+    // Like InputJoyDeadzone and InputJoySensitivity in the Windows profile.
+    // Story sets the individual gamepad axis deadzones at run time.
+    number("Input", "Joy Deadzone", s.joyDeadzone);
+    number("Input", "Joy Sensitivity", s.joySensitivity);
     bit("Input", "Joy Use as GamePad", s.ioRequirements, InputFlag::UseAsGamepad);
     bit("Input", "Display GamePad Layout", s.renderFlags2, RenderFlag2::HideGamepadLayout, true);
     constexpr const char* kAxes[]{"Joy 1X",     "Joy 1Y",       "Joy 2X",       "Joy 2Y",
@@ -497,7 +507,7 @@ void defaultDisplayAndController(SystemState& s) {
         s.ioRequirements |= InputFlag::UseAsGamepad;
         s.renderFlags2 &= ~RenderFlag2::HideGamepadLayout;
         s.axisMap = {0, 1, 3, 4, -1, -1, 2, 5};
-        s.axisScale = {1.2f, 1.2f, 1.2f, 1.2f, 1, 1, 1, 1};
+        s.axisScale.fill(1.f);
         std::iota(s.buttonMap.begin(), s.buttonMap.end(), 0);
         constexpr std::int8_t kButtons[] = {13, 14, 11, 12, 7, 6, 9, 10, 4, 5, 8, 15, 0, 1, 2, 3};
         std::copy(std::begin(kButtons), std::end(kButtons), s.buttonMap.begin());
@@ -528,6 +538,14 @@ bool SystemState::S_LoadRegistrySettings(const std::filesystem::path& dir) {
         readConfig(f, config, modNames);
         transfer(*this, config, false);
         std::fclose(f);
+        // Older SDL profiles wrote all three switches off by default and ignored them.
+        // Preserve their active controls. Profiles with deadzone settings honor all switches.
+        constexpr auto controls = InputFlag::UseRudder | InputFlag::UseThrottle | InputFlag::UsePovHat;
+        if (!(ioRequirements & controls) && std::ranges::none_of(config["Input"], [](const auto& field) {
+                return field.first == "Joy Deadzone" || field.first == "Joy Sensitivity";
+            })) {
+            ioRequirements |= controls;
+        }
     } else {
 #ifndef __ANDROID__
         defaultDisplayAndController(*this);

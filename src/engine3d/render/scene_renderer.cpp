@@ -1,6 +1,7 @@
 #include "engine3d/assets/body_store.hpp"
 #include "engine3d/projection.hpp"
 #include "engine3d/scene/texture_animations.hpp"
+#include "game/profile.hpp"
 #include "render_material.hpp"
 #include "render_visibility.hpp"
 #include "renderer.hpp"
@@ -242,7 +243,13 @@ void selectDetail(SceneInstance& node, const SceneView& view, SceneGraph& graph,
             }
         } else {
             for (Word i = last; i > 0; --i) {
-                if (lodPixels < truncateToWord(body->meshes[i].lodPixelThreshold * view.options.lodScale)) {
+                // TC 0x0047dda2 and AP 0x0047d442 truncate the x87 product directly.
+                // FL 0x00496892 rounds to float first, e.g. 20 * 1.15f becomes 23.
+                const Word threshold = body->meshes[i].lodPixelThreshold;
+                const double scaled = gameEdition() == GameEdition::FL
+                                          ? float(threshold) * view.options.lodScale
+                                          : double(threshold) * view.options.lodScale;
+                if (lodPixels < truncateToWord(scaled)) {
                     lod = i;
                     break;
                 }

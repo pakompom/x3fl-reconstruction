@@ -52,7 +52,7 @@ bool isEnemy(const SectorObject&, const SectorObject* other);
 int wareAmount(const SectorObject&);
 void setWareAmount(SectorObject&, int count);
 bool shouldPlaySectorEffects(const SectorObject&, const SectorObject* player);
-double combatDistanceSquared(engine3d::Vec3 delta);
+double sectorDistanceSquared(engine3d::Vec3 delta);
 
 // The renderer, cockpit controller and platform RNG are supplied by the calling engine.
 class SectorCombat {

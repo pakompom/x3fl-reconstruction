@@ -1,5 +1,6 @@
 #include "engine3d/render/renderer.hpp"
 #include "game/data.hpp"
+#include "game/profile.hpp"
 #include "sector/commands/command_args.hpp"
 #include "sector_world.hpp"
 
@@ -173,22 +174,27 @@ void createTube(SectorWorld& world, Station& connection, const Socket& from, con
     if (!pipe || !pipe->instance) {
         return;
     }
-    float radius = float(pipe->instance->size);
-    float span = (radius + radius) - radius * 0.06f;
-    float length = float(distance(start, end));
-    if (span <= 0 || length <= 0) {
+    const int radius = pipe->instance->size;
+    const int length = distance(start, end);
+    if (radius <= 0 || length <= 0) {
         return;
     }
-    // ORIGINAL_BEHAVIOR: The rounded reciprocal affects the section count at exact multiples.
-    float inverseSpan = 1.0f / span;
-    auto spans = [inverseSpan](float distance) { return distance * inverseSpan; };
-    float inverseLength = 1.0f / length;
-    auto direction = [inverseLength](int component) { return float(component) * inverseLength; };
-    int count = truncateToWord(std::ceil(spans(length)));
+    // TC 0x0043f998 and AP 0x0043eda8 keep the reciprocal in x87 through ceil,
+    // then reload its float copy for scaling. FL 0x004485c6 rounds before both.
+    const bool fl = gameEdition() == GameEdition::FL;
+    const float span = fl ? 2.f * radius - radius * 0.06f : float(2.0 * radius - double(radius) * 0.06f);
+    const float inverseSpan = 1.f / span;
+    const int count = truncateToWord(std::ceil(fl ? float(length) * inverseSpan : length * (1.0 / span)));
     if (count <= 0) {
         return;
     }
-    float step = length / float(count), zScale = spans(step);
+    const double spacing = fl ? float(length) / float(count) : float(length) / double(count);
+    const float step = float(spacing);
+    const float zScale = fl ? step * inverseSpan : float(spacing * inverseSpan);
+    const float inverseLength = 1.f / length;
+    auto direction = [&](int component) {
+        return fl ? float(component) * inverseLength : float(float(component) / double(length));
+    };
     float dx = direction(line.x), dy = direction(line.y), dz = direction(line.z);
     auto rotation = pipeOrientation(line, {0, kFixedOne, 0});
     for (int i = 0; i < count; ++i) {

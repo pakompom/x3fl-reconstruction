@@ -29,8 +29,13 @@ void SectorWorld::finishCourse(SectorObject& ship, CourseResult result, int next
     stopTask(ship, static_cast<int>(result));
 }
 
-// B3D_InstSetOverrideEffect at warp completion or interrupted arrival. Linux 0x08084370 | Windows 0x004a40d0
+// Arrival and interrupted courses clear the whole instance tree. A completed
+// departure leaves the overrides in place for the sector transition.
 void SectorWorld::resetWarp(SectorObject& ship) {
+    ship.flags &= ~0x400u;
+    if (ship.flight.course == WarpAway) {
+        return;
+    }
     ship.alphaOverride = 0;
     if (ship.instance) {
         visitInstanceTree(*ship.instance, [](SceneInstance& node) {
@@ -41,7 +46,6 @@ void SectorWorld::resetWarp(SectorObject& ship) {
     if (ship.flight.course == WarpIn) {
         setLocalPosition(ship, ship.coursePosition);
     }
-    ship.flags &= ~0x400u;
 }
 
 // Linux 0x08112400 | Windows 0x0045c810 (Sector_UpdateObjectCourses ship switch)

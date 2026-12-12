@@ -172,12 +172,12 @@ bool SectorWeapons::calculateAim(const SectorObject& ship, const SectorObject& t
         const auto& def = std::get<types::Ship>(combat.database.find(MainType::Ship, target.subtype)->data);
         // ORIGINAL_BEHAVIOR: A large target's nearest gun is chosen relative to the firing ship's
         // center, even when the actual launch point is far out on a turret.
-        double best = combatDistanceSquared(point - position(ship));
+        double best = sectorDistanceSquared(point - position(ship));
         for (int turret = 1; turret < static_cast<int>(def.turrets.size()); ++turret) {
             const auto& guns = def.turrets[turret].guns;
             for (int gun = 0; gun < static_cast<int>(guns.size()); ++gun) {
                 if (auto candidate = gunMuzzle(target, turret, gun, guns[gun])) {
-                    double d = combatDistanceSquared(candidate->worldPosition - position(ship));
+                    double d = sectorDistanceSquared(candidate->worldPosition - position(ship));
                     if (d < best) {
                         best = d;
                         point = candidate->worldPosition;

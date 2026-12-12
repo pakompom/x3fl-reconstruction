@@ -42,8 +42,8 @@ const auto& children(const SectorObject& object, MainType type) {
 } // namespace
 
 // Windows TC 0x00431000, AP 0x0042f8a0, FL 0x0044ffcc. FL narrows each component
-// before the double-precision products, both for gun selection and bullet collisions.
-double combatDistanceSquared(engine3d::Vec3 d) {
+// before the double-precision products for gun selection, collisions and camera distance.
+double sectorDistanceSquared(engine3d::Vec3 d) {
     const bool narrow = gameEdition() == GameEdition::FL;
     const double x = narrow ? double(float(d.x)) : d.x;
     const double y = narrow ? double(float(d.y)) : d.y;

@@ -66,6 +66,9 @@ struct InputState {
     float commandedThrottle{};
 #endif
     void updateMouseButtons(unsigned pressed, unsigned held);
+    static int scaleGamepadStick(int value, int percent);
+    static int scaleGamepadTrigger(int value, int percent);
+    void updateRudder(int value);
 
     bool leftDown() const {
         return mouseButtons & 1;

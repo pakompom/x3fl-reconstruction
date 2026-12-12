@@ -9,7 +9,8 @@
 namespace x3::sector {
 using namespace engine3d;
 
-// Linux 0x081105d0, 0x08079db0 | Windows 0x0045b0b0, 0x00499770 (SC3D_DistanceToNearestActiveCamera)
+// Linux 0x081105d0, 0x08079db0 | Windows 0x0045b0b0
+// SC3D_DistanceToNearestActiveCamera. TC 0x00480a60, AP 0x004801a0, FL 0x00499770.
 int SectorWorld::distanceToSectorCamera(const SectorObject& object, bool inFront) const {
     if (!object.instance || !object.parent || object.parent->type != MainType::Space ||
         !object.parent->primaryScene) {
@@ -25,11 +26,7 @@ int SectorWorld::distanceToSectorCamera(const SectorObject& object, bool inFront
             continue;
         }
         // ORIGINAL_BEHAVIOR: Visibility uses the world-space camera pose, distance uses the local position.
-        auto d = object.instance->worldPosition - cam->position;
-        double x = float(d.x);
-        double y = float(d.y);
-        double z = float(d.z);
-        double squared = x * x + y * y + z * z;
+        double squared = sectorDistanceSquared(object.instance->worldPosition - cam->position);
         if (nearest < 0 || squared < nearest) {
             nearest = squared;
         }

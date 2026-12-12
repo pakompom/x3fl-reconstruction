@@ -14,6 +14,28 @@ using namespace engine3d;
 
 namespace {
 
+// TC 0x0044e80f and AP 0x0044dc1f compare the squared distances on the x87
+// stack. FL 0x004574d0 rounds the products and sums to single precision.
+template <typename Scalar> bool beyondTravel(Vec3 point, Vec3 bounds, int travel) {
+    auto outsideSquared = [](int coordinate, int extent) {
+        Scalar excess = coordinate > extent ? Scalar(sub(coordinate, extent)) : Scalar(0);
+        return excess * excess;
+    };
+    return outsideSquared(point.x, bounds.x) + outsideSquared(point.y, bounds.y) +
+               outsideSquared(point.z, bounds.z) >
+           Scalar(travel) * Scalar(travel);
+}
+
+template <typename Scalar> Scalar avoidanceCone(int radii, int separation) {
+    Scalar ratio = separation ? Scalar(add(radii, 20000)) / Scalar(separation) : Scalar(1);
+    return 1 - ratio * ratio;
+}
+
+template <typename Scalar> bool insideCone(int along, Scalar cone) {
+    Scalar projection = Scalar(along) / kFixedOne;
+    return projection >= 0 && projection * projection > cone;
+}
+
 // O_TestAvoidancePathAgainstInstance. Linux 0x0810bc30 | Windows 0x004572c0
 SceneInstance* testAvoidancePathAgainstInstance(GameData& game, const SectorObject& ship,
                                                 SceneInstance& instance, int travel, int scaleFactor,
@@ -42,15 +64,8 @@ SceneInstance* testAvoidancePathAgainstInstance(GameData& game, const SectorObje
     if (insideOnly) {
         return nullptr;
     }
-    auto outsideSquared = [](int coordinate, int extent) {
-        if (coordinate <= extent) {
-            return 0.f;
-        }
-        float excess = static_cast<float>(sub(coordinate, extent));
-        return excess * excess;
-    };
-    if (outsideSquared(ax, bounds.x) + outsideSquared(ay, bounds.y) + outsideSquared(az, bounds.z) >
-        float(travel) * float(travel)) {
+    if (gameEdition() == GameEdition::FL ? beyondTravel<float>({ax, ay, az}, bounds, travel)
+                                         : beyondTravel<double>({ax, ay, az}, bounds, travel)) {
         return nullptr;
     }
     Vec3 local = transformByRows(scale(engine3d::forwardAxis(flightOrientation(ship)), travel),
@@ -350,9 +365,12 @@ bool SectorWorld::avoidancePath(SectorObject& ship, SectorObject& object, int di
             }
         }
         if (closing < dist) {
-            float angle = float(toward) / kFixedOne;
-            float radius = float(add(sum, 20000)) / float(sub(dist, closing));
-            if (angle < 0 || angle * angle <= 1 - radius * radius) {
+            // TC 0x0044efe7 and AP 0x0044e403 also retain x87 precision here.
+            int separation = sub(dist, closing);
+            bool inside = gameEdition() == GameEdition::FL
+                              ? insideCone(toward, avoidanceCone<float>(sum, separation))
+                              : insideCone(toward, avoidanceCone<double>(sum, separation));
+            if (!inside) {
                 return false;
             }
         }
@@ -415,19 +433,6 @@ struct AvoidanceContact {
     float cone{};
 };
 
-template <typename Scalar> Scalar avoidanceCone(int radii, int range, int closing) {
-    if (!range || range == closing) {
-        return 0;
-    }
-    Scalar ratio = Scalar(add(radii, 20000)) / Scalar(sub(range, closing));
-    return 1 - ratio * ratio;
-}
-
-template <typename Scalar> bool insideCone(int along, Scalar cone) {
-    Scalar projection = Scalar(along) / kFixedOne;
-    return projection >= 0 && projection * projection > cone - 0.05f;
-}
-
 int clearanceScore(const AvoidanceContact& contact, Vec3 candidate, const types::ObjectDatabase& types) {
     int along = dot(contact.direction, candidate);
     auto& obstacle = *contact.object;
@@ -450,8 +455,8 @@ int clearanceScore(const AvoidanceContact& contact, Vec3 candidate, const types:
             return 50;
         }
     } else {
-        if (gameEdition() == GameEdition::FL ? insideCone(along, contact.cone)
-                                             : insideCone(along, double(contact.cone))) {
+        if (gameEdition() == GameEdition::FL ? insideCone(along, contact.cone - 0.05f)
+                                             : insideCone(along, double(contact.cone) - 0.05f)) {
             return 0;
         }
         if (gate) {
@@ -546,8 +551,9 @@ void SectorWorld::updateAvoidCourse(SectorObject& ship) {
         closing = add(closing, closing);
         // TC 0x0045782c and AP 0x00456d4c keep the x87 value for the first test
         // but save a float for candidate scoring. FL 0x00460887 uses float throughout.
-        double cone = gameEdition() == GameEdition::FL ? avoidanceCone<float>(radii, range, closing)
-                                                       : avoidanceCone<double>(radii, range, closing);
+        int separation = range ? sub(range, closing) : 0;
+        double cone = gameEdition() == GameEdition::FL ? avoidanceCone<float>(radii, separation)
+                                                       : avoidanceCone<double>(radii, separation);
         contact.cone = float(cone);
         if (blocked) {
             continue;

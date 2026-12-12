@@ -134,7 +134,9 @@ void Game::CL_InitGame(const LaunchOptions& options) {
     } else {
         video.input.flags &= ~InputFlag::RunInBackground;
     }
-    video.initializeHeadTracking();
+    if (gameEdition() != GameEdition::TC) {
+        video.initializeHeadTracking();
+    }
     if (openAudio) {
         openAudio();
     }

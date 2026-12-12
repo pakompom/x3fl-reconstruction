@@ -117,22 +117,7 @@ void range(IDirectInputDevice8W& device, DWORD offset) {
     device.SetProperty(DIPROP_RANGE, &r.diph);
 }
 
-int scaleStick(int value, int percent) {
-    int dead = 32767 * percent / 100;
-    if (value > dead) {
-        return int(65535LL * (value - dead) / (32767 - dead));
-    }
-    if (value < -dead) {
-        return int(65535LL * (value + dead) / (32768 - dead));
-    }
-    return 0;
-}
-
-int scaleTrigger(int value, int percent) {
-    int dead = 255 * percent / 100;
-    return value <= dead ? 0 : 65535 * (value - dead) / (255 - dead);
-}
-}
+} // namespace
 
 void WinJoystick::releaseDevice() {
     for (auto*& effect : effects_) {
@@ -348,7 +333,6 @@ void WinJoystick::poll() {
             input_.joystickButtons = 0;
             input_.joystickAxes.fill(0);
             input_.hat = -1;
-            filteredRudder_ = 0;
         }
         return;
     }
@@ -369,10 +353,10 @@ void WinJoystick::poll() {
                   ? mode(state.lZ, 0x400)
                   : 0;
     axes[3] = (input_.joystickAxisFlags & 0x30) == 0x30 ? state.lRz : 0;
-    axes[4] = 0;
     if ((input_.flags & InputFlag::ActiveRudder) == InputFlag::ActiveRudder) {
-        filteredRudder_ = ((state.lRz & ~15) + 4 * filteredRudder_) / 5;
-        axes[4] = filteredRudder_;
+        input_.updateRudder(state.lRz);
+    } else {
+        axes[4] = 0;
     }
     axes[5] = 0;
     if (input_.flags & InputFlag::ThrottlePresent) {
@@ -404,12 +388,12 @@ void WinJoystick::readXInput() {
     const auto& pad = state.Gamepad;
     auto& dead = settings_->axisDeadzone;
     auto& axes = input_.joystickAxes;
-    axes[0] = scaleStick(pad.sThumbLX, dead[0]);
-    axes[1] = scaleStick(-int(pad.sThumbLY), dead[1]);
-    axes[2] = scaleStick(pad.sThumbRX, dead[2]);
-    axes[3] = scaleStick(-int(pad.sThumbRY), dead[3]);
-    axes[6] = scaleTrigger(pad.bLeftTrigger, dead[6]);
-    axes[7] = scaleTrigger(pad.bRightTrigger, dead[7]);
+    axes[0] = InputState::scaleGamepadStick(pad.sThumbLX, dead[0]);
+    axes[1] = InputState::scaleGamepadStick(-int(pad.sThumbLY), dead[1]);
+    axes[2] = InputState::scaleGamepadStick(pad.sThumbRX, dead[2]);
+    axes[3] = InputState::scaleGamepadStick(-int(pad.sThumbRY), dead[3]);
+    axes[6] = InputState::scaleGamepadTrigger(pad.bLeftTrigger, dead[6]);
+    axes[7] = InputState::scaleGamepadTrigger(pad.bRightTrigger, dead[7]);
     input_.joystickButtons = pad.wButtons;
     constexpr unsigned kDiagonals[]{6, 10, 5, 9};
     for (unsigned i = 0; i < 4; ++i) {

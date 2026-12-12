@@ -22,7 +22,7 @@ int sign(int v) {
     return (v > 0) - (v < 0);
 }
 
-float approach(float value, float target, float amount) {
+template <typename Real> Real approach(Real value, Real target, Real amount) {
     if (target > value) {
         return value + std::min(target - value, amount);
     }
@@ -51,7 +51,7 @@ struct PlayerInput::Frame {
     std::array<bool, 3> turnKey{};
     std::array<int, 2> strafe{};
     std::array<int, 2> glance{};
-    std::optional<video::HeadPose> headPose;
+    std::optional<int> headRoll;
     std::array<bool, 2> strafeKey{};
     std::array<ViewAxis, 2> view{};
 
@@ -333,6 +333,7 @@ struct PlayerInput::Frame {
 void PlayerInput::Frame::apply() {
     auto& flight = ship.flight;
     int dt = game.time.frameDeltaMs;
+    const bool fl = gameEdition() == GameEdition::FL;
     if (!autopilot()) {
         int sum = fixed::add(fixed::add(steps.x, steps.y), steps.z);
         int* speeds[]{&flight.rotationSpeed.x, &flight.rotationSpeed.y, &flight.rotationSpeed.z};
@@ -343,7 +344,10 @@ void PlayerInput::Frame::apply() {
             int limit = step(i);
             int target = std::max(-limit, std::min(limit, turn[i]));
             float previous = *speeds[i] / 65536.f;
-            float current = approach(previous, target / 65536.f, float((dt * acceleration) * 0.001));
+            // TC 0x0041021f and AP 0x0040ebef store the acceleration step as a float
+            // only after both multiplies. FL rounds the first product too.
+            float amount = float((fl ? dt * acceleration : dt * double(acceleration)) * 0.001);
+            float current = approach(previous, target / 65536.f, amount);
             moved |= std::abs(current - previous) > 327.f / 65536.f;
             if (i == 2 && (game.world.clientDataFlags & 2) && unsigned(flight.angles.beta - 8192) > 49152u) {
                 if (!target) {
@@ -359,19 +363,18 @@ void PlayerInput::Frame::apply() {
         int byAxis[2]{};
         for (int i = 0; i < 2; ++i) {
             if (strafe[i]) {
-                // Windows TC 0x004133b6 and AP 0x00411e16 divide each value.
-                // FL 0x004d2450 shares a rounded reciprocal, which can change the integer step.
-                float target = float(strafe[i]);
-                float increment = float((dt * 20000.f) * 0.001);
-                if (gameEdition() == GameEdition::FL) {
+                // FL 0x004d2450 shares a single-precision reciprocal. TC 0x004133b6 and
+                // AP 0x00411e16 keep the quotients and final product in x87 registers.
+                if (fl) {
                     const float inverse = 1.f / strafeLimit;
-                    target *= inverse;
-                    increment *= inverse;
+                    float increment = float((dt * 20000.f) * 0.001) * inverse;
+                    byAxis[i] =
+                        fixed::truncateToWord(approach(0.f, strafe[i] * inverse, increment) * strafeLimit);
                 } else {
-                    target /= strafeLimit;
-                    increment /= strafeLimit;
+                    double increment = dt * 20000. * 0.001 / strafeLimit;
+                    byAxis[i] = fixed::truncateToWord(
+                        approach(0., double(strafe[i]) / strafeLimit, increment) * strafeLimit);
                 }
-                byAxis[i] = fixed::truncateToWord(approach(0, target, increment) * strafeLimit);
                 moved = true;
             }
         }
@@ -392,22 +395,27 @@ void PlayerInput::Frame::apply() {
     if (!ship.parent || ship.parent->type != sector::MainType::Space) {
         flight.rotationSpeed = {};
     }
-    if (absoluteGlance && cockpit) {
-        cockpit->targetViewRotation = {-glance[0], -glance[1], 0};
-        if (cockpit->viewLocked) {
-            cockpit->viewRotation = cockpit->targetViewRotation;
+    if (absoluteGlance) {
+        if (cockpit) {
+            cockpit->targetViewRotation = {fixed::sub(0, glance[0]), fixed::sub(0, glance[1]), 0};
+            if (cockpit->viewLocked) {
+                cockpit->viewRotation = cockpit->targetViewRotation;
+            }
         }
-    } else if (headPose) {
+    } else if (headRoll) {
         // CL_InputHeadTracked6DOF. Linux 0x08052d20 | Windows 0x004cf9b0
         // ORIGINAL_BEHAVIOR: Windows reads six hardware axes and passes zero for all three translations.
-        const auto& r = headPose->rotation;
-        game.callInput(150, "InputHeadTracked6DOF", {r[0], r[1], r[2], 0, 0, 0});
+        game.callInput(150, "InputHeadTracked6DOF", {glance[0], glance[1], *headRoll, 0, 0, 0});
     } else if ((analogGlance || digitalGlance) &&
                (std::abs(glance[0]) > 16384 || std::abs(glance[1]) > 16384)) {
         constexpr int kGlanceDirections[]{ViewFromEast, ViewFromSoutheast, ViewFromSouth, ViewFromSouthwest,
                                           ViewFromWest, ViewFromNorthwest, ViewFromNorth, ViewFromNortheast};
         double angle = std::atan2(double(glance[1]) / 65536., double(glance[0]) / 65536.);
-        int octant = int(float(angle / 6.283185482025146 * 8. + 8.5)) % 8;
+        // TC 0x00410f56 and AP 0x0040f940 keep FPATAN on the stack. FL 0x004cfaf3
+        // stores the angle as a float before choosing the glance direction.
+        constexpr float octantsPerRadian = 1.2732395f;
+        int octant =
+            (fl ? int(float(angle) * octantsPerRadian + 8.5f) : int(angle * octantsPerRadian + 8.5)) % 8;
         game.queue(150, "InputAction", {kGlanceDirections[octant]});
         moved = true;
     }
@@ -520,7 +528,10 @@ void PlayerInput::flight(Game& game, presentation::Cockpit* cockpit, sector::Sec
         if (auto pose = game.video.readHeadPose()) {
             frame.throttle.inputFlags |= InputFlag::PovPresent;
             if (!frame.digitalGlance) {
-                frame.headPose = pose;
+                // AP 0x00411b97 and FL 0x004d209a overwrite the two shared look axes
+                // even when an absolute camera binding will consume them directly.
+                frame.glance = {pose->rotation[0], pose->rotation[1]};
+                frame.headRoll = pose->rotation[2];
             }
         }
     }

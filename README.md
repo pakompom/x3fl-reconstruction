@@ -9,7 +9,38 @@ This reconstruction was developed almost entirely by AI agents under human direc
 <details>
 <summary>Reading the source</summary>
 
-Start with the [game profiles](src/game/profile.hpp), [frame loop](src/client/game_loop.cpp) or [Story interpreter](src/story/runtime.cpp). Unless marked TC or AP, function addresses refer to the Linux `X3FL_main` and Windows `X3FL.exe` builds from 4 November 2021. Windows AP addresses refer to the standalone 3.3 executable. Some names were cross-checked against [asvetliakov/x3-mod](https://github.com/asvetliakov/x3-mod).
+All engine code lives in [src/](src/). Includes use the filename for a neighboring header and the path from `src/` for a header in another directory.
+
+### Following a frame
+
+[Startup](src/client/startup.cpp) selects a [game profile](src/game/profile.hpp). [GameData](src/game/data.cpp) loads catalogs and type tables, and [Game](src/client/game.cpp) connects the running systems. In the [client loop](src/client/game_loop.cpp), `CL_GameMain` enters a location and calls `CL_RunFrame` until the location ends.
+
+1. `CL_UpdateAudioMovieAndTimerEvents` in [game.cpp](src/client/game.cpp) services timers, polls devices, updates sound, runs ready [Story tasks](src/story/runtime.cpp) and updates movies.
+2. While unpaused, [scene jobs](src/engine3d/scene/scene_jobs.cpp) run before [SectorWorld::update](src/sector/sector_update.cpp). For each simulated space, follow [checkCollisions](src/sector/combat/collision_pairs.cpp), `updateCourses` and `updateObjects`. The next pass integrates motion and updates attachments.
+3. The client handles [player input](src/client/input/player_input.cpp) and pending saves, then updates [effects](src/effects/) and [cockpit instruments](src/presentation/cockpit/cockpits.cpp).
+4. The `renderScenes` callback in [main.cpp](src/client/main.cpp) sends the scene to the [shared renderer](src/engine3d/render/scene_renderer.cpp). [SDL GPU](src/engine3d/render/sdl_gpu/) and [Direct3D 9](src/engine3d/render/d3d9/) implement the same [SceneRenderDevice](src/engine3d/render/renderer.hpp) interface.
+
+For save or load issues, start at [LiveSlots](src/save/live/live_slots.cpp). The [live adapters](src/save/live/) translate between running objects and saved state. [game_save.cpp](src/save/game_save.cpp) controls the order of the sections, with individual formats in [save/](src/save/).
+
+### Finding a native command
+
+Look up the original command name in the [native tables](src/story/native/). [native_groups.cpp](src/story/native/native_groups.cpp) selects commands for each edition. The [interpreter](src/story/runtime.cpp) and [AOT compiler](src/story/aot/compiler.cpp) share the [execution interface](src/story/execution.hpp). [GameNatives](src/story/native/game_natives.cpp) handles SE, TI, GS and SA, then passes unhandled calls to [Game::dispatch](src/client/game.cpp).
+
+| Group | Start here |
+| --- | --- |
+| SE | [Story command handlers](src/story/commands/) and [VM operations](src/story/runtime.cpp) |
+| TI, GS | [Timer scheduler](src/system/timers.cpp) and [galaxy routes](src/sector/galaxy_routes.cpp) |
+| SA | [Sector dispatch](src/sector/commands/sector_commands.cpp), [world commands](src/sector/commands/world_commands.cpp) and [type queries](src/types/type_commands.cpp) |
+| B3D | [Scene commands](src/client/scene_commands.cpp), [J3D jobs](src/story/commands/job_commands.cpp) and [recording](src/recording/recorder.cpp) |
+| P, X2 | [Platform and client commands](src/client/client_commands.cpp) |
+| INS | [Cockpit commands](src/presentation/cockpit/cockpit_commands.cpp) |
+| SFX, MOV | [Sound](src/audio/sound_commands.cpp) and [movies](src/movie/movie_commands.cpp) |
+
+For example, find `SA_SetPos` in [sa_commands.inc](src/story/native/sa_commands.inc), follow `SectorNativeCommands::dispatch` and look for the matching case in [world_commands.cpp](src/sector/commands/world_commands.cpp).
+
+### Matching the original binaries
+
+Unless marked TC or AP, function addresses refer to the Linux `X3FL_main` and Windows `X3FL.exe` builds from 4 November 2021. Windows AP addresses refer to the standalone 3.3 executable. Some names were cross-checked against [asvetliakov/x3-mod](https://github.com/asvetliakov/x3-mod).
 
 `ORIGINAL_BEHAVIOR:` marks preserved behavior, `ORIGINAL_BUG:` a preserved bug and `ORIGINAL_DEVIATION:` a deliberate change. `[port]` marks platform differences and `[dead]` marks unreachable code.
 

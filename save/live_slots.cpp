@@ -84,6 +84,14 @@ public:
         media.pauseMovies();
     }
 
+    int soundLanguage() const override {
+        return game.sound.language;
+    }
+
+    bool loadVoices(int fileId) override {
+        return game.movies.voices.load(game.data.assets, fileId, game.data.language());
+    }
+
     void ensureMovieOpen(int id, unsigned flags) override {
         media.ensureMovieOpen(id, flags);
     }

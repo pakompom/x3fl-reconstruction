@@ -1,3 +1,4 @@
+#include "../game_profile.hpp"
 #include "icon_ids.hpp"
 #include "object_classes.hpp"
 #include "object_types.hpp"
@@ -842,7 +843,7 @@ constexpr NameValue kObjects[] = {
     {"NULL", 0},
 };
 
-// Linux 0x081bb380 | Windows 0x00577580
+// Linux 0x081bb380 | Windows 0x00577580, AP 0x00552b50, TC 0x005529c0
 constexpr NameValue kParameters[] = {
     {"SG_MAXSTRAFEFACTOR_SMALLSHIP", SG_MAXSTRAFEFACTOR_SMALLSHIP},
     {"SG_MAXSTRAFEFACTOR_BIGSHIP", SG_MAXSTRAFEFACTOR_BIGSHIP},
@@ -1075,6 +1076,16 @@ constexpr NameValue kParameters[] = {
     {"SG_DIPLOMACY_MAXBONUS", 228},
 };
 
+// TC ends at tractor speed. The two NPC storage entries added in AP shifted
+// its last five IDs, including the numeric IDs passed by Story to SA_GetGlobalParameter.
+constexpr auto kTcParameters = [] {
+    std::array<NameValue, 123> result{};
+    for (std::size_t i = 0; i < result.size(); ++i) {
+        result[i] = {kParameters[i < 118 ? i : i + 2].name, static_cast<Word>(i + 1)};
+    }
+    return result;
+}();
+
 } // namespace
 
 Names iconNames() {
@@ -1082,6 +1093,12 @@ Names iconNames() {
 }
 
 Names globalNames() {
+    if (gameEdition() == GameEdition::TC) {
+        return kTcParameters;
+    }
+    if (gameEdition() == GameEdition::AP) {
+        return Names{kParameters}.first(172);
+    }
     return kParameters;
 }
 

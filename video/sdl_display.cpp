@@ -1,3 +1,4 @@
+#include "../game_profile.hpp"
 #include "sdl_input.hpp"
 
 #ifdef _WIN32
@@ -51,7 +52,7 @@ public:
 #else
         const int w = width_, h = height_;
 #endif
-        window_ = SDL_CreateWindow("X3: Farnham's Legacy", w, h, flags);
+        window_ = SDL_CreateWindow(gameProfile().title, w, h, flags);
         if (!window_) {
             fail();
         }

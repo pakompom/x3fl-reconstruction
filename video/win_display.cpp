@@ -1,3 +1,4 @@
+#include "../game_profile.hpp"
 #include "display.hpp"
 
 #define WIN32_LEAN_AND_MEAN
@@ -69,7 +70,9 @@ public:
         cls.lpfnWndProc = windowProc;
         cls.hInstance = module;
         cls.hbrBackground = static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH));
-        cls.lpszClassName = L"X3FL";
+        const std::string_view caption = gameProfile().title;
+        const std::wstring title(caption.begin(), caption.end());
+        cls.lpszClassName = title.c_str();
         RegisterClassW(&cls);
         windowed_ = (settings.videoFlags & VideoFlag::Windowed) != 0;
         bool popup = (settings.videoFlags & VideoFlag::BorderlessWindow) != 0;

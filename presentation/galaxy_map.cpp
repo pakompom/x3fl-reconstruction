@@ -111,11 +111,13 @@ void GalaxyMap::populate(SceneRef scene, const engine3d::Cut& cut, Word sectorBo
     initialized_ = true;
 }
 
-// ID_BuildGalaxyMap. Linux 0x08137070 | Windows 0x0041fa30
-bool GalaxyMap::build(SceneRef scene, GalaxyMapCamera& camera, engine3d::Vec3 origin, Coord target,
-                      Word transition, Word distance) {
+// ID_BuildGalaxyMap. Linux 0x08137070 | Windows TC 0x41fae0, AP 0x41e350, FL 0x41fa30
+bool GalaxyMap::build(SceneRef scene, GalaxyMapCamera& camera, std::variant<engine3d::Vec3, Coord> start,
+                      Coord target, Word transition, Word distance) {
+    const auto* from = std::get_if<Coord>(&start);
+    const int shapeCount = from ? 6 : 7;
     std::array<Word, 7> shapes{};
-    for (unsigned i = 0; i < shapes.size(); ++i) {
+    for (int i = 0; i < shapeCount; ++i) {
         shapes[i] = scenes_.bodyId("effects/menugfx/galaxy_map_sector_" + std::to_string(i));
     }
     const auto* cut = scenes_.loadCut(kGalaxyCut);
@@ -125,10 +127,17 @@ bool GalaxyMap::build(SceneRef scene, GalaxyMapCamera& camera, engine3d::Vec3 or
     if (!initialized_) {
         populate(scene, *cut, shapes[0]);
     }
-    if (valid(target)) {
-        auto marker = sectors_[target.x][target.y].body;
-        if (marker.id) {
-            auto to = instances_.position(marker);
+    if (valid(target) && sectors_[target.x][target.y].body.id &&
+        (!from || (valid(*from) && sectors_[from->x][from->y].body.id))) {
+        auto to = instances_.position(sectors_[target.x][target.y].body);
+        if (from) {
+            // TC resolves both endpoints after populating the map and rounds the scaled delta.
+            auto origin = instances_.position(sectors_[from->x][from->y].body);
+            camera.position = origin + engine3d::scale(to - origin, transition);
+            camera.position.z = engine3d::sub(camera.position.z, distance);
+            instances_.setRotation(camera.instance, {});
+        } else {
+            auto origin = std::get<engine3d::Vec3>(start);
             to.z = engine3d::sub(to.z, distance);
             if (transition <= 0) {
                 camera.position = origin;
@@ -139,14 +148,13 @@ bool GalaxyMap::build(SceneRef scene, GalaxyMapCamera& camera, engine3d::Vec3 or
                                    interpolate(origin.y, to.y, transition),
                                    interpolate(origin.z, to.z, transition)};
             }
-            // ORIGINAL_BEHAVIOR: GetMapSectorState can query the new position during the label pass.
-            instances_.setPosition(camera.instance,
-                                   {camera.position.x, camera.position.y, camera.position.z});
         }
+        // ORIGINAL_BEHAVIOR: GetMapSectorState can query the new position during the label pass.
+        instances_.setPosition(camera.instance, {camera.position.x, camera.position.y, camera.position.z});
     }
     Projection project(camera);
     const auto negativeRoll = static_cast<std::uint16_t>(0u - static_cast<unsigned>(camera.accumulatedRoll));
-    const double angle = negativeRoll * (2 * std::numbers::pi / 65536);
+    const double angle = from ? 0.0 : negativeRoll * (2 * std::numbers::pi / 65536);
     const double c = std::cos(angle);
     const double s = std::sin(angle);
     for (int x = 0; x < kWidth; ++x) {
@@ -157,7 +165,7 @@ bool GalaxyMap::build(SceneRef scene, GalaxyMapCamera& camera, engine3d::Vec3 or
                 continue;
             }
             Word state = story_.sectorState(here);
-            if (state >= 1 && state <= 7) {
+            if (state >= 1 && state <= shapeCount) {
                 instances_.setBody(marker, shapes[state - 1]);
             }
             const auto* label = firstPosition(*cut, sectorPathName(here) + 10000);

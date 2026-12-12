@@ -1,6 +1,7 @@
 #include "game_stats.hpp"
 
 #include "../client/game.hpp"
+#include "../game_profile.hpp"
 #include "../story/native_commands.hpp"
 #include "api_context.hpp"
 
@@ -10,7 +11,6 @@
 
 namespace x3fl::steam {
 namespace {
-constexpr std::uint32_t kAppId = 483330;
 
 // The SDK's CCallbackBase has three virtual slots followed by its registration byte and callback ID.
 struct Callback {
@@ -96,7 +96,7 @@ struct GameStats::Impl {
 
     // SteamStats_RequestStats. Linux 0x081a0a80 | Windows in SteamStats_Init 0x00511d10
     void requestStats() {
-        if (hasInterfaces() && gameId == kAppId) {
+        if (hasInterfaces() && gameId == gameProfile().steamAppId) {
             requested = lib.call<bool>("SteamAPI_ISteamUserStats_RequestCurrentStats", stats);
         } else {
             // ORIGINAL_BEHAVIOR: Missing interfaces or a different app ID suppress future requests.
@@ -366,7 +366,7 @@ bool GameStats::Steam_Init() {
 #ifdef _WIN32
         const char* message = sizeof(void*) == 8 ? "Could not load steam_api64.dll for the 64-bit build."
                                                  : "Could not load steam_api.dll for the 32-bit build.";
-        MessageBoxA(nullptr, message, "X3FL Engine Reconstruction", MB_ICONERROR);
+        MessageBoxA(nullptr, message, "X3 Engine Reconstruction", MB_ICONERROR);
         return false;
 #else
         std::fputs("Steam API unavailable. Playing offline.\n", stderr);
@@ -374,7 +374,7 @@ bool GameStats::Steam_Init() {
 #endif
     }
 #ifdef _WIN32
-    if (s.lib.call<bool>("SteamAPI_RestartAppIfNecessary", kAppId)) {
+    if (s.lib.call<bool>("SteamAPI_RestartAppIfNecessary", gameProfile().steamAppId)) {
         return false;
     }
     const bool running = s.lib.call<bool>("SteamAPI_IsSteamRunning");
@@ -394,16 +394,16 @@ bool GameStats::Steam_Init() {
                 message += "\n\n(Clear the environment variable SteamAppId to avoid this error.)";
             }
         }
-        MessageBoxA(nullptr, message.c_str(), "X3FL", running ? MB_ICONERROR : MB_ICONWARNING);
+        MessageBoxA(nullptr, message.c_str(), gameProfile().name, running ? MB_ICONERROR : MB_ICONWARNING);
         return false;
     }
     auto apps = s.context.get(s.lib, &SteamAPIContext::apps);
     if (!apps) {
-        MessageBoxA(nullptr, "Steam interface not available.", "X3FL", MB_ICONERROR);
+        MessageBoxA(nullptr, "Steam interface not available.", gameProfile().name, MB_ICONERROR);
         return false;
     }
-    if (!s.lib.call<bool>("SteamAPI_ISteamApps_BIsSubscribedApp", apps, kAppId)) {
-        MessageBoxA(nullptr, "Game is not owned.", "X3FL", MB_ICONERROR);
+    if (!s.lib.call<bool>("SteamAPI_ISteamApps_BIsSubscribedApp", apps, gameProfile().steamAppId)) {
+        MessageBoxA(nullptr, "Game is not owned.", gameProfile().name, MB_ICONERROR);
         return false;
     }
 #else

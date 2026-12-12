@@ -1,3 +1,4 @@
+#include "../game_profile.hpp"
 #include "settings.hpp"
 
 #include <algorithm>
@@ -26,7 +27,7 @@ struct SettingsKey {
     HKEY handle{};
 
     SettingsKey() {
-        RegOpenKeyExA(HKEY_CURRENT_USER, "Software\\EGOSOFT\\X3FL", 0, KEY_READ, &handle);
+        RegOpenKeyExA(HKEY_CURRENT_USER, gameProfile().registryKey().c_str(), 0, KEY_READ, &handle);
     }
 
     ~SettingsKey() {
@@ -174,8 +175,8 @@ bool SystemState::S_LoadRegistrySettings(const std::filesystem::path&) {
 // S_SaveRegistrySettings. Windows 0x004d8450 | Linux 0x081605e0
 bool SystemState::S_SaveRegistrySettings(const std::filesystem::path&) {
     HKEY key{};
-    if (RegCreateKeyExA(HKEY_CURRENT_USER, "Software\\EGOSOFT\\X3FL", 0, nullptr, 0, KEY_WRITE, nullptr, &key,
-                        nullptr) != ERROR_SUCCESS) {
+    if (RegCreateKeyExA(HKEY_CURRENT_USER, gameProfile().registryKey().c_str(), 0, nullptr, 0, KEY_WRITE,
+                        nullptr, &key, nullptr) != ERROR_SUCCESS) {
         return false;
     }
     bool success = true;

@@ -244,6 +244,12 @@ NativeResult Game::X2_SysCall(std::uint16_t command, std::span<const Value> valu
         break;
     case story::X2_GetGameState:
         return nativeReturn(settings.gameState);
+    // TC 0x00407fe0, AP 0x00406de0. A missing mod returns integer zero.
+    case story::X2_GetModName:
+        if (!settings.modNames.empty()) {
+            return {Return, settings.modNames.front()};
+        }
+        return nativeReturn();
     case story::X2_GetSaveDevices:
         // ORIGINAL_DEVIATION: Retail allocates an empty array then replaces it with integer zero.
         // Return zero directly to avoid the temporary allocation.

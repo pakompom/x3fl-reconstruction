@@ -1,6 +1,7 @@
 #include "combat.hpp"
 
 #include "../engine3d/scene_flags.hpp"
+#include "../game_profile.hpp"
 #include "../types/dock_flags.hpp"
 #include "object_subtypes.hpp"
 
@@ -325,6 +326,17 @@ void SectorCombat::loadGlobalParameters() {
     auto load = [&](int id, int& value) { value = database.global(id, value); };
     auto& h = hullSettings;
     load(types::SG_MAXHULL_CONTAINER, h.container);
+    // TC 0x00434a40, 0x0044f4f0. Only containers and boarding pods have configurable hulls.
+    if (gameEdition() == GameEdition::TC) {
+        h.boardingPod = database.global(types::SG_MAXHULL_BOARDINGPOD, 300);
+        h.dock = 1500000;
+        h.factory = {4000000, 1000000, 450000, 400000, 200000, 150000, 400000, 500000};
+        h.defaultFactory = 200000;
+        h.special = h.container;
+        h.missile = 45;
+        h.torpedo = 25000;
+        return;
+    }
     load(types::SG_MAXHULL_BOARDINGPOD, h.boardingPod);
     load(types::SG_MAXHULL_DOCK, h.dock);
     for (std::size_t i = 0; i < h.factory.size(); ++i) {
@@ -393,6 +405,13 @@ int SectorCombat::typeMaxHull(MainType kind, int subtype) const {
         return std::max(1, definition<types::Ship>(database, kind, subtype).maxHull);
 
     case MainType::Missile: {
+        // TC uses fixed subtypes. AP 0x0044e910 and FL use the missile class and swarm flag.
+        if (gameEdition() == GameEdition::TC) {
+            if (subtype == SS_MISSILE_TORP || subtype == SS_MISSILE_RGW) {
+                return h.torpedo;
+            }
+            return subtype == SS_MISSILE_BOARDINGPOD ? h.boardingPod : h.missile;
+        }
         auto& data = record(database, kind, subtype);
         int value;
         using enum types::MissileClass;

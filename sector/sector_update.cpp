@@ -1,5 +1,6 @@
 #include "../client/input.hpp"
 #include "../game_data.hpp"
+#include "../game_profile.hpp"
 #include "../types/dock_flags.hpp"
 #include "object_subtypes.hpp"
 #include "sector_world.hpp"
@@ -270,7 +271,7 @@ void SectorWorld::updateObjects(SectorObject& space) {
                 updateDockPortGeometry(*object);
             }
             if (object->type == MainType::WarpGate) {
-                if (object->subtype != SS_WG_HYPERSPEED) {
+                if (object->subtype != SS_WG_HYPERSPEED || gameEdition() != GameEdition::FL) {
                     animateGate(*object);
                 }
                 for (auto* ship : object->children[unsigned(MainType::Ship)]) {

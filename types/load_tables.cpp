@@ -1,4 +1,5 @@
 #include "../engine3d/cut_scene.hpp"
+#include "../game_profile.hpp"
 #include "../vfs/asset_store.hpp"
 #include "dock_flags.hpp"
 #include "ego_writer.hpp"
@@ -266,11 +267,11 @@ void ObjectDatabase::load(const vfs::AssetStore& assets, SceneHost* host, const 
                           int language) {
     loadTables(
         [&](std::string_view stem) {
-            return assets.readPreferred("addon2/types/" + std::string(stem), "pck txt", language);
+            return assets.readPreferred(gamePath("types/") + std::string(stem), "pck txt", language);
         },
         host, report,
         [&] {
-            auto path = assets.resolvePath("addon2/types/Components.txt");
+            auto path = assets.resolvePath(gamePath("types/Components.txt"));
             std::ofstream file(path, std::ios::binary);
             if (file) {
                 writeComponents(file);
@@ -283,9 +284,10 @@ void ObjectDatabase::load(const vfs::AssetStore& assets, SceneHost* host, const 
 // Linux 0x080e86d0 | Windows 0x0043e490
 void ObjectDatabase::readGlobals(EgoReader& in, const Report& report) {
     globals.clear();
+    const auto names = globalNames();
     for (Word i = 0, count = in.integer(); i < count && !in.failed(); ++i) {
         std::string unknown;
-        auto id = in.namedInteger(globalNames(), &unknown);
+        auto id = in.namedInteger(names, &unknown);
         globals.emplace_back(id, in.integer());
         if (!unknown.empty() && report) {
             report("Unknown global '" + unknown + "'");
@@ -309,7 +311,7 @@ void ObjectDatabase::loadTables(Source&& source, SceneHost* host, const Report& 
         auto bytes = source(stem);
         if (!bytes) {
             if (required) {
-                throw std::runtime_error("Missing addon2/types/" + std::string(stem));
+                throw std::runtime_error("Missing " + gamePath("types/") + std::string(stem));
             }
             return;
         }

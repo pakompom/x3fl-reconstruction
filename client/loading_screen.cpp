@@ -1,6 +1,7 @@
 #include "loading_screen.hpp"
 
 #include "../engine3d/fixed_math.hpp"
+#include "../game_profile.hpp"
 #include "client_state.hpp"
 
 #include <algorithm>
@@ -28,6 +29,10 @@ std::uint32_t LoadingScreen::screenFlags() const {
     return flags;
 }
 
+std::string_view LoadingScreen::splashPath() {
+    return gameEdition() == GameEdition::TC ? "L/true/xuniverse logo_HD" : "L/true/LoadScrHD";
+}
+
 // Linux 0x08051fa0 | Windows 0x004760b0
 bool LoadingScreen::P_LoadStartupScreenBitmaps() {
     if (display_.flags & system::VideoFlag::DoubleBuffer) {
@@ -45,7 +50,7 @@ bool LoadingScreen::P_LoadStartupScreenBitmaps() {
             }
         }
     }
-    if (auto splash = textures_.X_OpenTexture("L/true/LoadScrHD", screenFlags(), 1)) {
+    if (auto splash = textures_.X_OpenTexture(splashPath(), screenFlags(), 1)) {
         display_.S_StretchWholeSurface(*splash);
         display_.X_FlipVideoBuffers();
     }
@@ -85,7 +90,7 @@ void LoadingScreen::P_InitLoadingScreen() {
     force_ = true;
     deadline_ = time_.realTimeMs;
     names_ = {};
-    for (const auto& name : assets_.directoryEntries("addon2/loadscr/*")) {
+    for (const auto& name : assets_.directoryEntries(gamePath("loadscr/*"))) {
         if (name.size() <= 4) {
             continue;
         }
@@ -96,7 +101,7 @@ void LoadingScreen::P_InitLoadingScreen() {
             }
         }
         if (ext == ".jpg") {
-            names_.add(int(names_.count() + 1), "addon2\\loadscr\\" + name);
+            names_.add(int(names_.count() + 1), gamePath("loadscr/") + name);
         }
     }
     // ORIGINAL_BEHAVIOR: Adding a second loading JPG consumes one draw from

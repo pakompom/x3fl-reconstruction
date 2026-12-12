@@ -1,5 +1,6 @@
 #include "voices.hpp"
 
+#include "../game_profile.hpp"
 #include "../text/xml.hpp"
 #include "../vfs/asset_store.hpp"
 
@@ -39,7 +40,7 @@ bool Voices::initialize() {
 // Linux 0x080995d0 | Windows 0x004b5b20
 bool Voices::load(const vfs::AssetStore& assets, int fileId, int currentLanguage) {
     char path[48];
-    std::snprintf(path, sizeof path, "addon2/mov/%05d", fileId);
+    std::snprintf(path, sizeof path, "%smov/%05d", gameProfile().prefix, fileId);
     auto data = assets.readPreferred(path, "pck xml", currentLanguage);
     if (!data || data->empty()) {
         return false;
@@ -80,20 +81,22 @@ bool Voices::import(int fileId, std::string_view document, std::string_view sour
             if (!pageId) {
                 continue;
             }
-            if (!pages.contains(pageId)) {
-                pages.add(pageId, system::makeRecord<Page, 0, 4>());
-            }
-            auto& page = **pages.find(pageId);
             const int streamId = xml::intProperty(node, "stream");
+            if (!pages.contains(pageId)) {
+                auto page = system::makeRecord<Page, 0, 4>();
+                page->stream = streamId;
+                pages.add(pageId, std::move(page));
+            }
+            auto& page = (*pages.find(pageId))->entries;
             for (auto* t = node->children; t; t = t->next) {
                 if (!xml::named(t, "t")) {
                     continue;
                 }
                 const auto key = voiceKey(xml::intProperty(t, "id"));
                 auto* previous = page.find(key);
-                // ORIGINAL_BEHAVIOR: Only a strictly higher stream number overrides an entry.
+                // ORIGINAL_BEHAVIOR: Only FL allows a higher stream number to override an entry.
                 // Repeated IDs in the same stream retain the first time range.
-                if (previous && streamId <= (*previous)->stream) {
+                if (previous && (gameEdition() != GameEdition::FL || streamId <= (*previous)->stream)) {
                     continue;
                 }
                 VoiceEntry entry{xml::intProperty(t, "s"), xml::intProperty(t, "l"), streamId};
@@ -121,7 +124,7 @@ void Voices::clear() {
 }
 
 // Linux 0x08099960, 0x080999c0 | Windows 0x004b5d70
-const VoiceEntry* Voices::find(int language, int page, int id) const {
+const Voices::Page* Voices::findPage(int language, int page) const {
     // ORIGINAL_DEVIATION: Retail indexes the language array without a bounds check.
     // Return no entry for an invalid language.
     if (!index_ || language <= 0 || language >= int(index_->languages.size())) {
@@ -132,10 +135,15 @@ const VoiceEntry* Voices::find(int language, int page, int id) const {
         return nullptr;
     }
     auto* entries = lang->find(page);
+    return entries ? entries->get() : nullptr;
+}
+
+const VoiceEntry* Voices::find(int language, int page, int id) const {
+    auto* entries = findPage(language, page);
     if (!entries) {
         return nullptr;
     }
-    auto* entry = (*entries)->find(voiceKey(id));
+    auto* entry = entries->entries.find(voiceKey(id));
     return entry ? entry->get() : nullptr;
 }
 
@@ -153,6 +161,11 @@ int Voices::length(int language, int page, int id) const {
 
 // Linux 0x08099ae0 | Windows inlined in 0x004b5e20
 int Voices::stream(int language, int page, int id) const {
+    // TC 0x00499e20 takes only language and page. AP 0x004997a0 and FL use the entry.
+    if (gameEdition() == GameEdition::TC) {
+        auto* record = findPage(language, page);
+        return record ? record->stream : -1;
+    }
     const auto* entry = find(language, page, id);
     return entry ? entry->stream : -1;
 }

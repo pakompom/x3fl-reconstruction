@@ -1,5 +1,6 @@
 #include "asset_store.hpp"
 
+#include "../game_profile.hpp"
 #include "../system/native_sort.hpp"
 
 #include <algorithm>
@@ -179,7 +180,7 @@ std::vector<std::string> AssetStore::directoryEntries(std::string_view pattern) 
 
 // Linux 0x080ca840 | Windows 0x0050a380 (catalogue mounting in X_InitGeneral)
 AssetStore::AssetStore(fs::path assetRoot) : root_(fs::absolute(std::move(assetRoot))) {
-    for (const auto& directory : {root_, root_ / "addon2"}) {
+    auto mount = [&](const fs::path& directory) {
         // ORIGINAL_BEHAVIOR: A gap ends this series even if higher numbered CATs exist.
         for (int number = 1;; ++number) {
             char filename[24];
@@ -188,6 +189,10 @@ AssetStore::AssetStore(fs::path assetRoot) : root_(fs::absolute(std::move(assetR
                 break;
             }
         }
+    };
+    mount(root_);
+    if (gameEdition() != GameEdition::TC) {
+        mount(root_ / gameProfile().prefix);
     }
 }
 
@@ -195,7 +200,7 @@ AssetStore::AssetStore(fs::path assetRoot) : root_(fs::absolute(std::move(assetR
 bool AssetStore::appendMod(std::string_view name) {
     // ORIGINAL_BEHAVIOR: Mounted catalogs can supply the selected mod's index. Its DAT
     // still comes from the mods directory. Numbered startup catalogs use loose indexes.
-    const auto path = "addon2/mods/" + std::string(name) + ".cat";
+    const auto path = gamePath("mods/") + std::string(name) + ".cat";
     auto index = readRaw(path);
     if (!index) {
         return false;

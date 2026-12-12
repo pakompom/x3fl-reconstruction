@@ -1,5 +1,6 @@
 #include "definitions.hpp"
 
+#include "../game_profile.hpp"
 #include "../sector/object.hpp"
 #include "../vfs/asset_store.hpp"
 
@@ -51,7 +52,7 @@ constexpr NameValue kInstanceFlags[] = {{"I3DF_2D", 0x4000}, {"I3DF_HASLENSFLARE
 
 bool Definitions::load(const vfs::AssetStore& assets, engine3d::ResourceCatalog& models, int language,
                        const types::Report& report) {
-    auto bytes = assets.readPreferred("addon2/types/effects", "pck txt", language);
+    auto bytes = assets.readPreferred(gamePath("types/effects"), "pck txt", language);
     if (!bytes) {
         return read(nullptr, models, report);
     }

@@ -1,3 +1,4 @@
+#include "../game_profile.hpp"
 #include "../story/native_commands.hpp"
 #include "../system/native_memory.hpp"
 #include "exit.hpp"
@@ -250,7 +251,7 @@ void Game::CL_BeginLocation(const LaunchOptions& options) {
     }
     world.clientDataFlags = 0;
     if (current.object == 101) {
-        loading.P_ViewLoadingScreen("L/true/LoadScrHD", time.realTimeMs, true);
+        loading.P_ViewLoadingScreen(LoadingScreen::splashPath(), time.realTimeMs, true);
     } else if (current.location != Location::Intro) {
         loading.P_InitLoadingScreen();
         loading.P_ShowNextLoadingScreen();
@@ -330,7 +331,7 @@ bool Game::CL_PollPlayerInput() {
         auto oldMouse = input.mouseButtons;
         auto oldJoystick = input.joystickButtons;
         while ((!key || !((key ^ oldKey) & video::kKeyCodeMask)) && !(input.mouseButtons & ~oldMouse) &&
-               !(input.joystickButtons & ~oldJoystick)) {
+               (gameEdition() != GameEdition::FL || !(input.joystickButtons & ~oldJoystick))) {
             oldKey = key;
             oldMouse = input.mouseButtons;
             oldJoystick = input.joystickButtons;

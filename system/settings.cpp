@@ -1,5 +1,7 @@
 #include "settings.hpp"
 
+#include "../game_profile.hpp"
+
 #include <algorithm>
 #include <cstdlib>
 #include <fstream>
@@ -37,6 +39,7 @@ void SystemState::S_InitVideoFlagPresets(std::uint32_t surfaceFlags, std::uint32
 // Linux 0x081608c0, 0x0815fd00 | Windows 0x004d8fb0, 0x004d7730
 void SystemState::S_InitDefaultPlatformSettings() {
     S_ResetVideoDefaultsFromHardware();
+    versionText = gameProfile().version;
     captureDirectory = "screenshots";
     lowFpsTarget = 10.;
     highFpsTarget = 25.;
@@ -151,13 +154,23 @@ void SystemState::S_SetJoystickAxisDeadzone(int axis, int value) {
 
 // Linux 0x081615e0 | Windows 0x004ebf10
 std::filesystem::path S_GetUserConfigDirectory() {
+    // Keep FL's old working-directory fallback. The other games can share
+    // that same installation, so give each its own local profile.
+    auto localProfile = []() -> std::filesystem::path {
+        if (gameEdition() == GameEdition::FL) {
+            return ".";
+        }
+        std::error_code ec;
+        std::filesystem::create_directories(gameProfile().name, ec);
+        return gameProfile().name;
+    };
     std::filesystem::path path;
 #ifdef _WIN32
     char documents[MAX_PATH]{};
     if (!SHGetSpecialFolderPathA(nullptr, documents, CSIDL_PERSONAL, FALSE)) {
-        return ".";
+        return localProfile();
     }
-    path = std::filesystem::path(documents) / "Egosoft" / "X3FL";
+    path = std::filesystem::path(documents) / "Egosoft" / gameProfile().name;
 #else
     if (const char* configured = std::getenv("XDG_CONFIG_HOME")) {
         path = configured;
@@ -168,22 +181,22 @@ std::filesystem::path S_GetUserConfigDirectory() {
         path = std::filesystem::path(home) / "Documents";
         std::error_code ec;
         auto oldRoot = std::filesystem::path(home) / ".config";
-        auto macProfile = path / "EgoSoft" / "X3FL";
+        auto macProfile = path / "EgoSoft" / gameProfile().name;
         if ((!std::filesystem::exists(macProfile, ec) || std::filesystem::is_empty(macProfile, ec)) &&
-            std::filesystem::is_directory(oldRoot / "EgoSoft" / "X3FL", ec)) {
+            std::filesystem::is_directory(oldRoot / "EgoSoft" / gameProfile().name, ec)) {
             path = oldRoot;
         }
 #else
         path = std::filesystem::path(home) / ".config";
 #endif
     } else {
-        return ".";
+        return localProfile();
     }
-    path = path / "EgoSoft" / "X3FL";
+    path = path / "EgoSoft" / gameProfile().name;
 #endif
     std::error_code ec;
     std::filesystem::create_directories(path, ec);
-    return ec ? std::filesystem::path(".") : path;
+    return ec ? localProfile() : path;
 }
 
 namespace {
@@ -192,11 +205,12 @@ struct ValuesKey {
     HKEY key{};
 
     explicit ValuesKey(bool write) {
-        constexpr auto kPath = "Software\\EGOSOFT\\X3FL\\Values";
+        const auto path = gameProfile().registryKey() + "\\Values";
         if (write) {
-            RegCreateKeyExA(HKEY_CURRENT_USER, kPath, 0, nullptr, 0, KEY_WRITE, nullptr, &key, nullptr);
+            RegCreateKeyExA(HKEY_CURRENT_USER, path.c_str(), 0, nullptr, 0, KEY_WRITE, nullptr, &key,
+                            nullptr);
         } else {
-            RegOpenKeyExA(HKEY_CURRENT_USER, kPath, 0, KEY_READ, &key);
+            RegOpenKeyExA(HKEY_CURRENT_USER, path.c_str(), 0, KEY_READ, &key);
         }
     }
 

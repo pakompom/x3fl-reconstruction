@@ -1,6 +1,7 @@
 #include "sector_world.hpp"
 
 #include "../game_data.hpp"
+#include "../game_profile.hpp"
 
 #include <algorithm>
 #include <cstdlib>
@@ -73,13 +74,22 @@ void SectorWorld::setClock(int now, int duration) {
 void SectorWorld::configure() {
     dockTunnelBody_ = data.registerDockTunnelBody();
     combat.loadGlobalParameters();
-    tractorBreak_ = wrap(500ll * data.objects.global(types::SG_TRACTOR_BREAK_DIST, 1332));
-    tractorSpring_ = wrap(500ll * data.objects.global(types::SG_TRACTOR_SPRING_DIST, 777));
-    tractorSpeed_ = wrap(500ll * data.objects.global(types::SG_TRACTOR_SPEED_LIMIT, 80));
-    tractorStiffness_ = data.objects.global(types::SG_TRACTOR_SPRING_CONST, 4369);
-    swarmCount_ = data.objects.global(types::SG_MISSILE_SWARM_COUNT, 8);
-    swarmRotationTime_ = data.objects.global(types::SG_MISSILE_SWARM_ROT_TIME, 15000);
-    swarmWiggle_ = data.objects.global(types::SG_MISSILE_SWARM_WIGGLE_FACTOR, 8192);
+    // SA_ApplyGlobalParameters. TC 0x00434a40 uses IDs 120–123, AP 0x004333a0 and FL use 122–125.
+    const int tractorOffset = gameEdition() == GameEdition::TC ? -2 : 0;
+    tractorBreak_ = wrap(500ll * data.objects.global(types::SG_TRACTOR_BREAK_DIST + tractorOffset, 1332));
+    tractorSpring_ = wrap(500ll * data.objects.global(types::SG_TRACTOR_SPRING_DIST + tractorOffset, 777));
+    tractorSpeed_ = wrap(500ll * data.objects.global(types::SG_TRACTOR_SPEED_LIMIT + tractorOffset, 80));
+    tractorStiffness_ = data.objects.global(types::SG_TRACTOR_SPRING_CONST + tractorOffset, 4369);
+    // TC 0x00454006–0x004540c9 uses constants. AP moved them into Globals.
+    if (gameEdition() == GameEdition::TC) {
+        swarmCount_ = 8;
+        swarmRotationTime_ = 5000;
+        swarmWiggle_ = 8192;
+    } else {
+        swarmCount_ = data.objects.global(types::SG_MISSILE_SWARM_COUNT, 8);
+        swarmRotationTime_ = data.objects.global(types::SG_MISSILE_SWARM_ROT_TIME, 15000);
+        swarmWiggle_ = data.objects.global(types::SG_MISSILE_SWARM_WIGGLE_FACTOR, 8192);
+    }
     int degrees = std::clamp(data.objects.global(types::SG_CURSORSTEERING_MAXFIREANGLE, 30), 0, 89);
     auto angle = Angle(degrees * kFixedOne / 360);
     weapons.lasers.maxFireAngleCos = cosine(angle);

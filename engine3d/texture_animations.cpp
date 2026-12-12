@@ -1,5 +1,6 @@
 #include "texture_animations.hpp"
 
+#include "../game_profile.hpp"
 #include "../vfs/asset_store.hpp"
 
 #include <algorithm>
@@ -53,7 +54,7 @@ const TextureAnimationDefinition* TextureAnimations::find(Word id) const {
 // TC_AnimLoadDefinitions. Linux 0x080cecb0 | Windows 0x00513860
 bool TextureAnimations::load(const vfs::AssetStore& assets, RenderDefinitions& rendering, int language,
                              const types::Report& report) {
-    auto source = assets.readPreferred("addon2/types/Animations", "pck txt", language);
+    auto source = assets.readPreferred(gamePath("types/Animations"), "pck txt", language);
     if (!source) {
         definitions_.clear();
         return false;

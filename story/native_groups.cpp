@@ -1,3 +1,4 @@
+#include "../game_profile.hpp"
 #include "native_commands.hpp"
 #include "program.hpp"
 
@@ -85,34 +86,71 @@ constexpr std::string_view kInsCommands[] = {
 #undef X
 };
 
-} // namespace
+// Preserve the dispatch IDs used by the shared handlers and AOT compiler.
+// A missing command leaves a hole that the name linker skips at load time.
+template <std::size_t N, class... Id> constexpr auto without(const std::string_view (&names)[N], Id... ids) {
+    auto result = std::to_array(names);
+    ((result[ids] = {}), ...);
+    return result;
+}
 
-// StoryVM_Init precedes the x3config load in CL_GameMain. Linux 0x0809dee0, 0x08052fd0 | Windows 0x004b8ff0, 0x00476c60
-const NativeGroups& configurationNativeGroups() {
-    static const NativeGroups groups = [] {
-        NativeGroups registered{};
-        registered[NativeGroup::SE] = kSeCommands;
-        return registered;
-    }();
+constexpr auto kEarlierScene =
+    without(kB3dCommands, B3D_InstSetQualityModifierRecursive, B3D_InstGetQualityModifier);
+constexpr auto kTcSe = without(kSeCommands, SE_GetFramerate, SE_GetMemUsage, SE_GetStoryTasks);
+constexpr auto kTcP = without(kPCommands, P_GetSysViewDistance, P_SetSysViewDistance);
+constexpr auto kTcSa =
+    without(kSaCommands, SA_GetGlobalParameterNames, SA_ReloadGlobalParameters, SA_GetGTypeCodeByName);
+constexpr auto kTcIns = without(kInsCommands, INS_BuildGalaxyMapPos, INS_GetGalaxyMapPos);
+
+NativeGroups configurationGroups(GameEdition edition) {
+    NativeGroups groups{};
+    if (edition == GameEdition::TC) {
+        groups[SE] = kTcSe;
+    } else {
+        groups[SE] = kSeCommands;
+    }
     return groups;
 }
 
-// Registration order in CL_GameMain. Linux 0x08052fd0 | Windows 0x00476c60
-const NativeGroups& shippedNativeGroups() {
-    static const NativeGroups groups = [] {
-        auto registered = configurationNativeGroups();
-        registered[NativeGroup::B3D] = kB3dCommands;
-        registered[NativeGroup::P] = kPCommands;
-        registered[NativeGroup::TI] = kTiCommands;
-        registered[NativeGroup::SFX] = kSfxCommands;
-        registered[NativeGroup::MOV] = kMovCommands;
-        registered[NativeGroup::GS] = kGsCommands;
-        registered[NativeGroup::SA] = kSaCommands;
-        registered[NativeGroup::X2] = kX2Commands;
-        registered[NativeGroup::INS] = kInsCommands;
-        return registered;
-    }();
+NativeGroups allGroups(GameEdition edition) {
+    auto groups = configurationGroups(edition);
+    groups[B3D] = kB3dCommands;
+    groups[P] = kPCommands;
+    groups[TI] = kTiCommands;
+    groups[SFX] = kSfxCommands;
+    groups[MOV] = kMovCommands;
+    groups[GS] = kGsCommands;
+    groups[SA] = kSaCommands;
+    groups[X2] = kX2Commands;
+    groups[INS] = kInsCommands;
+    if (edition == GameEdition::FL) {
+        groups[X2] = groups[X2].first(X2_GetModName);
+    } else {
+        groups[B3D] = kEarlierScene;
+    }
+    if (edition == GameEdition::TC) {
+        groups[P] = kTcP;
+        groups[SA] = kTcSa;
+        groups[INS] = kTcIns;
+    }
     return groups;
+}
+
+} // namespace
+
+// StoryVM_Init registers only the SE group before x3config.
+const NativeGroups& configurationNativeGroups() {
+    static const auto tc = configurationGroups(GameEdition::TC);
+    static const auto later = configurationGroups(GameEdition::AP);
+    return gameEdition() == GameEdition::TC ? tc : later;
+}
+
+// Registration in CL_GameMain. Windows TC 0x00403690, AP 0x00402780, FL 0x00476c60
+const NativeGroups& shippedNativeGroups() {
+    static const auto tc = allGroups(GameEdition::TC);
+    static const auto ap = allGroups(GameEdition::AP);
+    static const auto fl = allGroups(GameEdition::FL);
+    return gameEdition() == GameEdition::TC ? tc : gameEdition() == GameEdition::AP ? ap : fl;
 }
 
 } // namespace x3fl::story

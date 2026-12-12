@@ -1,5 +1,7 @@
 #include "galaxy.hpp"
 
+#include "../game_profile.hpp"
+
 #include <algorithm>
 #include <bit>
 #include <cmath>
@@ -16,6 +18,12 @@ constexpr std::uint16_t kUnknown = 0xffff;
 constexpr std::uint16_t kUnreachable = 0x0fff;
 constexpr std::uint16_t kInfiniteDistance = 0x7fff;
 constexpr SectorCoord kNowhere{-1, -1};
+
+// GS_SysCall and GS_FindWeightedRoute, AP 0x00418b80 and TC 0x0041a170.
+// The minimum weight used by the search excludes the extra FL owners.
+std::size_t ownerCount() {
+    return gameEdition() == GameEdition::FL ? OwnerWeights{}.size() : 20;
+}
 
 bool inside(SectorCoord s) {
     return s.x >= 0 && s.x < GalaxyRoutes::kWidth && s.y >= 0 && s.y < GalaxyRoutes::kHeight;
@@ -369,7 +377,8 @@ int GalaxyRoutes::cachedLength(SectorCoord from, SectorCoord to) {
 
 // Linux 0x08151000 | Windows 0x00418e20
 Route GalaxyRoutes::weightedRoute(SectorCoord from, SectorCoord to, Position start, Position end,
-                                  const OwnerWeights& weights) {
+                                  const OwnerWeights& allWeights) {
+    const auto weights = std::span(allWeights).first(ownerCount());
     start = scaled(start);
     end = scaled(end);
     if (!inside(from) || !inside(to)) {
@@ -552,9 +561,10 @@ int GalaxyRoutes::dispatch(GalaxyCommand command, std::span<const story::Value> 
             return cachedLength(from, to);
         }
     }
-    OwnerWeights weights;
+    OwnerWeights allWeights;
+    auto weights = std::span(allWeights).first(ownerCount());
     if (args.size() < 7) {
-        weights.fill(1);
+        std::fill(weights.begin(), weights.end(), 1);
     } else if (isArray(6)) {
         const auto values = array(6);
         auto fallback = values.empty() ? 1 : word(values[0]);
@@ -573,7 +583,7 @@ int GalaxyRoutes::dispatch(GalaxyCommand command, std::span<const story::Value> 
             weights[i] = mask & (1u << i) ? 155 : 100;
         }
     }
-    auto result = weightedRoute(from, to, position(2), position(5), weights);
+    auto result = weightedRoute(from, to, position(2), position(5), allWeights);
     if (command == GalaxyCommand::Route) {
         return result.gate;
     }

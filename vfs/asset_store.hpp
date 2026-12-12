@@ -62,7 +62,7 @@ private:
 
 class AssetStore {
 public:
-    // assetRoot contains both the base CAT/DAT pairs and the addon2 directory.
+    // assetRoot contains the base CAT/DAT pairs and any installed expansions.
     explicit AssetStore(std::filesystem::path assetRoot);
     bool appendMod(std::string_view name);
     void fixModelCatalogs();

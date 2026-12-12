@@ -61,7 +61,8 @@ void IC_LoadSaveCockpitFields(Fields& io, Cockpit& cockpit, std::int32_t& cutBod
     io.fields(cockpit.targetOverlay.enabled, cockpit.targetOverlay.field3c8,
               cockpit.targetOverlay.leadFlashPhase, cockpit.targetOverlay.field3d0,
               cockpit.targetOverlay.lastDisabledTime, cockpit.targetOverlay.landingWarningTime);
-    for (auto& body : cockpit.targetOverlay.bodies) {
+    // ICOC version 1 has no count. TC 0x0041ac20 and AP 0x00419430 transfer 40 bodies, FL 48.
+    for (auto& body : cockpit.targetOverlay.activeBodies()) {
         IC_LoadSaveInstrumentBody(io, body);
     }
     io.field(cockpit.distanceLinesEnabled);
@@ -155,7 +156,7 @@ bool readInstruments(Reader& in, InstrumentState& instruments, const SectorState
     auto count = in.u32();
     for (std::uint32_t i = 0; i < count; ++i) {
         Cockpit cockpit;
-        // ORIGINAL_BUG: IC_ConstructCockpit allocates 48 overlay and eight grid, menu and display
+        // ORIGINAL_BUG: IC_ConstructCockpit allocates the overlay and eight grid, menu and display
         // instances. Loading replaces their handles and leaves the new instances detached.
         host.constructForLoad(cockpit);
         if (!IC_Load(io, cockpit, sectors, host)) {

@@ -1,3 +1,4 @@
+#include "../../game_profile.hpp"
 #include "dialogs.hpp"
 #include "resources.h"
 
@@ -65,7 +66,7 @@ INT_PTR CALLBACK Win_ModSelectionDialogProc(HWND dialog, UINT message, WPARAM pa
         auto list = GetDlgItem(dialog, 1243);
         SendMessageA(list, LB_RESETCONTENT, 0, 0);
         bool selected = false;
-        for (auto name : ui.assets.directoryEntries("addon2/mods/*.cat")) {
+        for (auto name : ui.assets.directoryEntries(gamePath("mods/*.cat"))) {
             if (name.size() < 4) {
                 continue;
             }

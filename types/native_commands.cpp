@@ -1,5 +1,6 @@
 #include "native_commands.hpp"
 
+#include "../game_profile.hpp"
 #include "dock_flags.hpp"
 #include "ego_writer.hpp"
 #include "type_queries.hpp"
@@ -15,11 +16,11 @@ namespace {
 
 // SA_SaveBackgroundTypes. Linux 0x080f0830 | Windows 0x00443060
 void saveBackgroundTypes(GameData& game, const Report& report) {
-    constexpr auto kName = "addon2/types/TBackgrounds.txt";
-    std::ofstream file(game.assets.resolvePath(kName), std::ios::binary);
+    const auto name = gamePath("types/TBackgrounds.txt");
+    std::ofstream file(game.assets.resolvePath(name), std::ios::binary);
     if (!file) {
         if (report) {
-            report("SA_SaveBackgroundTypes(): Can't save file addon2\\types\\TBackgrounds.txt");
+            report("SA_SaveBackgroundTypes(): Can't save file " + name);
         }
         return;
     }
@@ -254,7 +255,7 @@ std::optional<story::NativeResult> detail::dispatchTypeProperty(GameData& data, 
     }
 
     case SA_ReloadGlobalParameters: {
-        auto bytes = data.assets.readPreferred("addon2/types/Globals", "pck txt", data.language());
+        auto bytes = data.assets.readPreferred(gamePath("types/Globals"), "pck txt", data.language());
         if (!bytes) {
             return nativeReturn(0);
         }

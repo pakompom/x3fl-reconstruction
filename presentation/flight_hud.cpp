@@ -193,7 +193,7 @@ void Cockpits::Impl::updateHud(Cockpit& cockpit) {
     const int now = game.time.gameTimeMs;
     if (!cockpit.targetOverlay.enabled || !ship || !ship->parent || ship->parent->type != MainType::Space ||
         ship->type != MainType::Ship) {
-        for (auto& marker : cockpit.targetOverlay.bodies) {
+        for (auto& marker : cockpit.targetOverlay.activeBodies()) {
             bodies.hide(marker);
         }
         cockpit.targetOverlay.lastDisabledTime = cockpit.targetOverlay.landingWarningTime = now;
@@ -316,6 +316,8 @@ void Cockpits::Impl::updateHud(Cockpit& cockpit) {
                                      : types::ICON_ACT_TARGET_PTR_GREY + colorOffset);
     updatePointerPair(cockpit, (cockpit.viewMode & 4) || mission == tracked ? nullptr : mission, 34,
                       types::ICON_ACT_TARGET_PTR_ORANGE);
-    updateLocator(cockpit);
+    if (gameEdition() == GameEdition::FL) {
+        updateLocator(cockpit);
+    }
 }
 } // namespace x3fl::presentation

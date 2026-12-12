@@ -10,10 +10,10 @@ LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
 
 IDD_LAUNCHER DIALOGEX 0, 0, 288, 150
 STYLE DIALOG_STYLE
-CAPTION "X3FL Engine Reconstruction"
+CAPTION "X3 Engine Reconstruction"
 FONT 9, "Segoe UI"
 BEGIN
-    GROUPBOX        "X3: Farnham's Legacy", IDD_LAUNCHER, 10, 8, 268, 104
+    GROUPBOX        "X3", IDD_LAUNCHER, 10, 8, 268, 104
     PUSHBUTTON      "Graphics...", 1197, 20, 23, 120, 19
     PUSHBUTTON      "Controller...", 1199, 148, 23, 120, 19
     PUSHBUTTON      "Screenshots...", 1201, 20, 48, 120, 19

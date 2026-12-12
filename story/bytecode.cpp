@@ -333,7 +333,9 @@ void Program::linkBytecode(const NativeGroups& groups, const LoadHooks& hooks) {
     std::unordered_map<std::string_view, std::uint32_t> natives;
     for (unsigned group = 1; group < groups.size(); ++group) {
         for (unsigned command = 0; command < groups[group].size(); ++command) {
-            natives.try_emplace(groups[group][command], group | (command << 16));
+            if (auto name = groups[group][command]; !name.empty()) {
+                natives.try_emplace(name, group | (command << 16));
+            }
         }
     }
     for (Offset pc = 1; pc < code.size();) {

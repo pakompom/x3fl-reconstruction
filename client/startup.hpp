@@ -51,6 +51,7 @@ struct LaunchOptions {
 };
 
 using Arguments = std::span<const std::string_view>;
+std::filesystem::path selectInstallation(Arguments args);
 bool writeDebugOutputHeader(const std::filesystem::path& path, std::string_view executable, Arguments args);
 
 // The two original passes independently visit argv[1..argc). Arguments excludes argv[0].

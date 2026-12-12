@@ -1,5 +1,6 @@
 #include "sections.hpp"
 
+#include "../game_profile.hpp"
 #include "../movie/movie_flags.hpp"
 #include "../sector/galaxy.hpp"
 
@@ -37,6 +38,7 @@ bool loadMovies(Reader& in, MediaHost& host) {
     if (!in.cookie("MOVI")) {
         return false;
     }
+    const bool tc = gameEdition() == GameEdition::TC;
     auto count = static_cast<std::int32_t>(in.u32());
     for (int i = 0; i < count && in.good(); ++i) {
         auto id = static_cast<std::int32_t>(in.u32());
@@ -47,9 +49,11 @@ bool loadMovies(Reader& in, MediaHost& host) {
         if (!in.good()) {
             return false;
         }
-        // ORIGINAL_BEHAVIOR: Language-specific IDs are skipped. Other movies
-        // reopen stopped. The loader discards their saved time, reply and voice.
-        if (id >= 101 && id <= 299) {
+        // TC 0x08096410 / 0x00499140 remaps the voice stream to the current language.
+        // AP 0x08096780 / 0x00498ad0 and FL skip both language-specific ranges.
+        if (tc && id >= 101 && id <= 199) {
+            id = 100 + host.soundLanguage();
+        } else if (!tc && id >= 101 && id <= 299) {
             continue;
         }
         host.ensureMovieOpen(id, flags & ~movie::MovieFlag::Playing);
@@ -58,9 +62,15 @@ bool loadMovies(Reader& in, MediaHost& host) {
         }
     }
     auto voiceCount = static_cast<std::int32_t>(in.u32());
-    // ORIGINAL_BEHAVIOR: Saved voice-file IDs are read only for tracing.
+    // TC reloads the active voice index once per saved entry, ignoring the saved ID.
     for (int i = 0; i < voiceCount && in.good(); ++i) {
         in.u32();
+        if (tc && in.good()) {
+            const int language = host.soundLanguage();
+            if (!host.loadVoices(language) && language != 44) {
+                host.loadVoices(44);
+            }
+        }
     }
     return in.cookie("/MOV");
 }

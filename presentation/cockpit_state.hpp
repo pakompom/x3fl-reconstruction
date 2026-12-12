@@ -1,10 +1,12 @@
 #pragma once
 
+#include "../game_profile.hpp"
 #include "../save/sector_state.hpp"
 #include "../system/game_string.hpp"
 #include "../system/hash_table.hpp"
 
 #include <optional>
+#include <span>
 
 namespace x3fl::presentation {
 using save::CameraRef;
@@ -115,6 +117,20 @@ struct CockpitCutsceneInstrument {
 
 struct CockpitTargetOverlay {
     std::array<InstrumentBody, 48> bodies{};
+
+    // IC_InitTargetOverlay (TC 0x42af60, AP 0x4297d0, FL 0x42b930). The same count is saved.
+    std::size_t bodyCount() const {
+        return gameEdition() == GameEdition::FL ? bodies.size() : 40;
+    }
+
+    std::span<InstrumentBody> activeBodies() {
+        return std::span(bodies).first(bodyCount());
+    }
+
+    std::span<const InstrumentBody> activeBodies() const {
+        return std::span(bodies).first(bodyCount());
+    }
+
     bool enabled{};
     std::int32_t field3c8{};
     std::int32_t leadFlashPhase{};

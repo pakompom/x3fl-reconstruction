@@ -1,4 +1,5 @@
 #include "../engine3d/projection.hpp"
+#include "../game_profile.hpp"
 #include "game.hpp"
 #include "player_input.hpp"
 
@@ -503,7 +504,8 @@ void PlayerInput::flight(Game& game, presentation::Cockpit* cockpit, sector::Sec
         frame.mouse(action, i ? input.dy : input.dx,
                     mouseHistory_[action >= ShipYaw && action <= TurretPitch ? action - ShipYaw : 0]);
     }
-    if (processControls) {
+    // AP added InputHeadTracked6DOF. TC handles the POV solely through glance controls.
+    if (processControls && gameEdition() != GameEdition::TC) {
         if (auto pose = game.video.readHeadPose()) {
             frame.throttle.inputFlags |= InputFlag::PovPresent;
             if (!frame.digitalGlance) {

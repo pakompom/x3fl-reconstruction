@@ -1,5 +1,6 @@
 #include "../client/input.hpp"
 #include "../game_data.hpp"
+#include "../game_profile.hpp"
 #include "../types/dock_flags.hpp"
 #include "object_subtypes.hpp"
 #include "sector_world.hpp"
@@ -265,7 +266,7 @@ bool SectorWorld::shouldAvoid(SectorObject& ship, SectorObject& obstacle) {
            obstacle.subtype != SS_SH_SPACEFLY;
 }
 
-// O_TestCollisionAvoidancePath. Linux 0x0810bfd0 | Windows 0x00457600
+// O_TestCollisionAvoidancePath. Linux 0x0810bfd0 | Windows 0x00457600, AP 0x0044dd90, TC 0x0044e980
 bool SectorWorld::avoidancePath(SectorObject& ship, SectorObject& object, int dist, SceneInstance** hit) {
     if (!(ship.flight.speed || ship.flight.desiredSpeed) || !ship.instance || !object.instance) {
         return false;
@@ -277,13 +278,14 @@ bool SectorWorld::avoidancePath(SectorObject& ship, SectorObject& object, int di
     int course = ship.flight.course;
     bool targetCourse =
         course == Attack || course == AttackBig || (course == AvoidCollision && ship.courseParameters.z > 0);
-    bool detailed = object.type == MainType::Dock || object.type == MainType::Factory ||
-                    isCapitalShip(object, data.objects) ||
-                    (object.type == MainType::Special &&
-                     ((object.subtype >= SS_SPECIAL_CONNECT1 && object.subtype <= SS_SPECIAL_CONNECT3) ||
-                      (object.subtype >= SS_SPECIAL_DESTST01 && object.subtype <= SS_SPECIAL_DESTST05) ||
-                      object.subtype == SS_SPECIAL_HW_CONSTRUCTION_V1 ||
-                      object.subtype == SS_SPECIAL_HW_CONSTRUCTION_V2));
+    bool detailed =
+        object.type == MainType::Dock || object.type == MainType::Factory ||
+        isCapitalShip(object, data.objects) ||
+        (object.type == MainType::Special &&
+         ((object.subtype >= SS_SPECIAL_CONNECT1 && object.subtype <= SS_SPECIAL_CONNECT3) ||
+          (object.subtype >= SS_SPECIAL_DESTST01 && object.subtype <= SS_SPECIAL_DESTST05) ||
+          (gameEdition() != GameEdition::TC && (object.subtype == SS_SPECIAL_HW_CONSTRUCTION_V1 ||
+                                                object.subtype == SS_SPECIAL_HW_CONSTRUCTION_V2))));
     int sum = add(ship.radius, object.radius);
     int margin = ship.radius;
     if (!(object.radius < engine3d::wrappingProduct(3, ship.radius) / 4 && object.type != MainType::Dock &&
@@ -370,14 +372,15 @@ bool SectorWorld::avoidancePath(SectorObject& ship, SectorObject& object, int di
     return found != nullptr;
 }
 
-// Linux 0x0810c890 | Windows 0x00457cd0
+// Linux 0x0810c890 | Windows 0x00457cd0, AP 0x0044e450, TC 0x0044f030
 void SectorWorld::updateAvoidance(SectorObject& ship, SectorObject& object, int d) {
     if (!ship.instance || (ship.flags2 & 0x10) || !shouldAvoid(ship, object)) {
         return;
     }
     int course = ship.flight.course;
     if (course != AvoidCollision) {
-        if (object.type == MainType::WarpGate && d > add(ship.radius, 2499999)) {
+        if (object.type == MainType::WarpGate && gameEdition() == GameEdition::FL &&
+            d > add(ship.radius, 2499999)) {
             return;
         }
         if (course == ClearHangar && ship.courseTarget) {

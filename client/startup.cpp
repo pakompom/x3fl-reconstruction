@@ -1,5 +1,7 @@
 #include "startup.hpp"
 
+#include "../game_profile.hpp"
+
 #include <algorithm>
 #include <cstdlib>
 #include <fstream>
@@ -31,6 +33,23 @@ std::string operand(Arguments args, std::size_t i) {
 int decimal(const std::string& text) {
     return static_cast<int>(std::clamp<long>(std::strtol(text.c_str(), nullptr, 10), INT32_MIN, INT32_MAX));
 }
+}
+
+// Select the game before opening lang.dat, Steam or any per-game settings.
+// Resolve -w here without changing where the original argument scan writes -o.
+std::filesystem::path selectInstallation(Arguments args) {
+    auto root = std::filesystem::current_path();
+    std::string requested;
+    for (std::size_t i = 0; i < args.size(); ++i) {
+        auto key = folded(args[i]);
+        if (key == "-game") {
+            requested = operand(args, i);
+        } else if (key == "-w") {
+            root /= operand(args, i);
+        }
+    }
+    selectGame(root, requested);
+    return root;
 }
 
 // -o in X_InitGeneral. Linux 0x080ca840 | Windows 0x0050a380

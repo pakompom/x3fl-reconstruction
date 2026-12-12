@@ -1,5 +1,6 @@
 #include "samples.hpp"
 
+#include "../game_profile.hpp"
 #include "../vfs/asset_store.hpp"
 
 #include <algorithm>
@@ -88,7 +89,7 @@ std::optional<Sample> openSample(const vfs::AssetStore& assets, int id, std::uin
     char name[64];
     if (id < 0) {
         auto magnitude = std::bit_cast<std::int32_t>(0u - std::uint32_t(id));
-        std::snprintf(name, sizeof name, "addon2/T/%06d", magnitude);
+        std::snprintf(name, sizeof name, "%sT/%06d", gameProfile().prefix, magnitude);
     } else {
         std::snprintf(name, sizeof name, "S/%03d", id);
     }
@@ -147,7 +148,7 @@ bool SoundDefinitions::read(types::EgoReader* in) {
 }
 
 bool SoundDefinitions::load(const vfs::AssetStore& assets, int language) {
-    auto bytes = assets.readPreferred("addon2/types/Sounds", "pck txt", language);
+    auto bytes = assets.readPreferred(gamePath("types/Sounds"), "pck txt", language);
     if (!bytes) {
         return read(nullptr);
     }

@@ -1,5 +1,6 @@
 #include "galaxy_import.hpp"
 
+#include "../game_profile.hpp"
 #include "../text/xml.hpp"
 
 #include <algorithm>
@@ -73,7 +74,7 @@ std::size_t childCount(const xmlNode* node) {
     return count;
 }
 
-// Linux 0x08056c90 | Windows 0x0047a1e0
+// P_AssignGalaxy. Windows TC 0x00406860, AP 0x00405a00, FL 0x0047a1e0 | Linux FL 0x08056c90
 int P_AssignGalaxy(Value& result, xmlNode* node, int formatVersion, const types::ObjectDatabase& objects,
                    const types::Report& report) {
     if (!node) {
@@ -82,9 +83,13 @@ int P_AssignGalaxy(Value& result, xmlNode* node, int formatVersion, const types:
     const std::string_view name(reinterpret_cast<const char*>(node->name));
     const auto count = childCount(node);
     Value childValue;
+    const bool tc = gameEdition() == GameEdition::TC;
+    const bool ap = gameEdition() == GameEdition::AP;
     if (name == "universe") {
-        if (formatVersion != 7 || !count) {
-            if (formatVersion != 7 && report) {
+        bool supported = tc ? (formatVersion >= 1 && formatVersion <= 5)
+                            : (formatVersion == 7 || (ap && formatVersion == 6));
+        if (!supported || !count) {
+            if (!supported && report) {
                 report("Unknown universe format " + std::to_string(formatVersion));
             }
             result = 0;
@@ -102,7 +107,10 @@ int P_AssignGalaxy(Value& result, xmlNode* node, int formatVersion, const types:
         }
         return 0;
     }
-    if (name != "o") {
+    static constexpr std::string_view legacyTags[]{"ware",    "debris",    "asteroid",   "ship",
+                                                   "special", "container", "dock",       "gate",
+                                                   "planet",  "sun",       "background", "sector"};
+    if (name != "o" && !(tc && std::ranges::find(legacyTags, name) != std::end(legacyTags))) {
         // ORIGINAL_BEHAVIOR: The caller reuses the preceding child's value for an unrecognized element.
         if (report) {
             report("Unknown galaxy element " + std::string(name));
@@ -122,41 +130,71 @@ int P_AssignGalaxy(Value& result, xmlNode* node, int formatVersion, const types:
         }
     }
     static constexpr std::array<int, 11> kDummyTypes{0, -6, -7, -9, -8, -1, -5, -4, -2, -3, -10};
-    auto war = [&] { return P_WriteWarDataToArray(node, report); };
     std::size_t start = 0;
+    // The positions of all following children depend on the exact header length.
+    // AP format 7 dropped the rotation-presence field. FL format 7 restored it.
+    const bool orientationFlag = !(ap && formatVersion == 7);
+    auto record = [&](std::initializer_list<Value> prefix, bool rotation, bool war, std::size_t spare = 0) {
+        auto row = array(prefix, (rotation ? 5 + int(orientationFlag) : 0) + int(war && !tc) + 1 + spare);
+        start = prefix.size();
+        if (rotation) {
+            if (orientationFlag) {
+                row->elements[start++] = has("g");
+            }
+            for (int value : {get("a"), get("b"), get("g"), get("id"), get("n", -1)}) {
+                row->elements[start++] = value;
+            }
+        }
+        if (war && !tc) {
+            row->elements[start++] = P_WriteWarDataToArray(node, report);
+        }
+        row->elements[start++] = get("f");
+        result = row;
+    };
     switch (type) {
-    case 1: // sector
-        result = array({type, get("x"), get("y"), get("r"), get("id"), get("size", 10000000), get("m"),
-                        get("p", -1), get("qtrade", 100), get("qfight", 100), get("qbuild", 100),
-                        get("qthink", 100), get("c"), get("planets", -1), get("moons", -1), get("nameid"),
-                        get("descid"), get("f")},
-                       count);
-        start = 18;
+    case 1: { // sector
+        auto sector = array({type, get("x"), get("y"), get("r"), get("id"), get("size", 10000000), get("m"),
+                             get("p", -1), get("qtrade", 100), get("qfight", 100), get("qbuild", 100),
+                             get("qthink", 100)},
+                            count + (tc || ap ? 1 : 6));
+        start = 12;
+        if (!tc && !ap) {
+            for (int value : {get("c"), get("planets", -1), get("moons", -1), get("nameid"), get("descid")}) {
+                sector->elements[start++] = value;
+            }
+        }
+        sector->elements[start++] = get("f");
+        result = sector;
         break;
-
+    }
     case 2:
         result = array({type, sub, get("neb"), get("stars")});
         break;
     case 3:
-        result = array({type, get("x"), get("y"), get("z"), sub, get("color"), get("f")});
+        if (tc && formatVersion < 4) {
+            auto color = static_cast<std::uint32_t>(get("color"));
+            result = array({type, get("x"), get("y"), get("z"), int((color >> 16) & 255), int(color >> 24),
+                            int(color & 255), sub, get("f")});
+        } else {
+            result = array({type, get("x"), get("y"), get("z"), sub, get("color"), get("f")});
+        }
         break;
     case 4:
-        result = array({type, get("x"), get("y"), get("z"), sub, get("color"), get("fn"), get("f")});
+        if (tc && formatVersion < 4) {
+            result = array({type, get("x"), get("y"), get("z"), sub, get("fn"), get("f")});
+        } else {
+            result = array({type, get("x"), get("y"), get("z"), sub, get("color"), get("fn"), get("f")});
+        }
         break;
 
     case 5:
     case 6: // stations
-        result = array({type, get("x"), get("y"), get("z"), sub, get("r"), has("g"), get("a"), get("b"),
-                        get("g"), get("id"), get("n", -1), war(), get("f")},
-                       2 * count);
-        start = 14;
+        record({type, get("x"), get("y"), get("z"), sub, get("r")}, true, true, 2 * count);
         break;
 
     case 7:
-        result = array(
-            {type, get("x"), get("y"), get("z"), sub, get("r"), get("id"), get("n", -1), war(), get("f")},
-            2 * count);
-        start = 10;
+        record({type, get("x"), get("y"), get("z"), sub, get("r"), get("id"), get("n", -1)}, false, true,
+               2 * count);
         break;
 
     case 8:
@@ -169,26 +207,31 @@ int P_AssignGalaxy(Value& result, xmlNode* node, int formatVersion, const types:
     case 15:
     case 16:
         if (has("x")) {
-            result = array({type, get("x"), get("y"), get("z"), sub, get("id"), std::max(1, get("n", -1)),
-                            war(), get("f")});
+            record({type, get("x"), get("y"), get("z"), sub, get("id"), std::max(1, get("n", -1))}, false,
+                   true);
         } else {
-            result = array({type, sub, type == 8 ? get("i", -1) : std::max(1, get("n", -1))});
+            result = array({type, sub, type == 8 ? get(tc ? "index" : "i", -1) : std::max(1, get("n", -1))});
         }
         break;
 
     case 17:
     case 28:
-        result = array({type, get("x"), get("y"), get("z"), sub, get("atype"), get("aamount"), has("g"),
-                        get("a"), get("b"), get("g"), get("id"), get("n", -1), get("f")});
+        record({type, get("x"), get("y"), get("z"), sub, get("atype"), get("aamount")}, true, false);
         break;
     case 18:
-        result = array({type, get("x"), get("y"), get("z"), sub, get("r"), get("gid", -1), get("gx", -1),
-                        get("gy", -1), get("gtid", -1), has("g"), get("a"), get("b"), get("g"), get("id"),
-                        get("n", -1), get("f")});
+        record({type, get("x"), get("y"), get("z"), sub, get("r"), get("gid", -1), get("gx", -1),
+                get("gy", -1), get("gtid", -1)},
+               true, false);
         break;
     case 20:
-        result = array({type, get("x"), get("y"), get("z"), sub, get("a"), get("b"), get("g"), get("id"),
-                        get("n", -1), get("v"), war(), get("f")});
+        if (tc && formatVersion < 5) {
+            result = array({type, get("x"), get("y"), get("z"), sub, get("a"), get("b"), get("g"), get("id"),
+                            get("n", -1), get("f")});
+        } else {
+            record({type, get("x"), get("y"), get("z"), sub, get("a"), get("b"), get("g"), get("id"),
+                    get("n", -1), get("v")},
+                   false, true);
+        }
         break;
 
     case 21: {

@@ -278,7 +278,7 @@ else()
     endif()
 endif()
 
-set(X3FL_AOT_ASSETS "" CACHE PATH "Game directory containing addon2 for Story AOT compilation")
+set(X3FL_AOT_ASSETS "" CACHE PATH "Game installation roots for Story AOT compilation")
 set(X3FL_AOT_COMPILER "" CACHE FILEPATH "Host x3fl_storyc executable for cross compilation")
 
 # Keep the host tool buildable on its own, without an asset installation or a link to the game.
@@ -319,13 +319,15 @@ if(X3FL_AOT_ASSETS)
     endif()
 
     # A new numbered catalogue or loose object can change the winning VFS entry.
-    file(GLOB story_inputs CONFIGURE_DEPENDS
-        "${X3FL_AOT_ASSETS}/[0-9]*.cat"
-        "${X3FL_AOT_ASSETS}/[0-9]*.dat"
-        "${X3FL_AOT_ASSETS}/addon2/[0-9]*.cat"
-        "${X3FL_AOT_ASSETS}/addon2/[0-9]*.dat"
-        "${X3FL_AOT_ASSETS}/addon2/L/*.obj"
-    )
+    set(story_roots ${X3FL_AOT_ASSETS})
+    set(story_inputs)
+    foreach(root IN LISTS story_roots)
+        foreach(dir IN ITEMS "${root}" "${root}/addon" "${root}/addon2")
+            file(GLOB inputs CONFIGURE_DEPENDS "${dir}/[0-9]*.cat" "${dir}/[0-9]*.dat" "${dir}/L/*.obj")
+            list(APPEND story_inputs ${inputs})
+        endforeach()
+    endforeach()
+    list(POP_FRONT story_roots story_first_root)
     set(story_dir "${CMAKE_CURRENT_BINARY_DIR}/story-aot/$<CONFIG>")
     set(story_sources "${story_dir}/image.cpp" "${story_dir}/fused.cpp" "${story_dir}/fused.hpp")
     set(story_part_count 64)
@@ -336,7 +338,7 @@ if(X3FL_AOT_ASSETS)
     add_custom_command(
         OUTPUT ${story_sources}
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${story_dir}"
-        COMMAND "${story_compiler}" "${X3FL_AOT_ASSETS}" "${story_dir}" ${story_part_count}
+        COMMAND "${story_compiler}" "${story_first_root}" "${story_dir}" ${story_part_count} ${story_roots}
         DEPENDS "${story_compiler}" ${story_inputs}
         COMMENT "Compiling Story programs"
         VERBATIM

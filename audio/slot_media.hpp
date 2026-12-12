@@ -7,7 +7,7 @@ namespace x3fl::audio {
 
 // Live devices behind the MOVI/SFX operations in P_Save and P_Load. Keep this alongside
 // GameSaveState for the duration of the slot operation, so the section pointers stay valid.
-class SlotMedia final : public save::MediaHost {
+class SlotMedia final {
 public:
     SlotMedia(movie::MovieSystem* movies, SoundSystem* sound, IntegerReply reply)
         : movies_(movies), sound_(sound), reply_(std::move(reply)) {
@@ -40,20 +40,20 @@ public:
     }
 
     // Linux 0x08098a30 | Windows 0x004b4f90
-    void ensureMovieOpen(std::int32_t id, std::uint32_t flags) override {
+    void ensureMovieOpen(std::int32_t id, std::uint32_t flags) {
         if (movies_) {
             movies_->load(id, flags);
         }
     }
 
-    void connectTexture(std::int32_t id, std::int32_t texture) override {
+    void connectTexture(std::int32_t id, std::int32_t texture) {
         if (movies_) {
             movies_->connect(id, texture);
         }
     }
 
     // Linux 0x0809c660 | Windows 0x004b7f30
-    void soundReply(std::int32_t engine, std::int32_t call, int value) override {
+    void soundReply(std::int32_t engine, std::int32_t call, int value) {
         if (reply_) {
             reply_({engine, call}, value);
         }

@@ -1,5 +1,6 @@
 #include "native_memory.hpp"
 
+#include "../game_profile.hpp"
 #include "game_clock.hpp"
 
 #include <algorithm>
@@ -143,7 +144,8 @@ bool hasStartupMemory(int language) {
             language == 49
                 ? "Ihr Computer hat nicht ausreichend virtuellen Speicherplatz auf Ihrer Festplatte. Bitte stellen Sie sicher, dass etwa 300MB auf Ihrer Festplatte frei sind."
                 : "Your machine is low on virtual memory. Please free about 300MB space on your harddrive and start X again!";
-        MessageBoxA(nullptr, message, "X3FL", MB_ICONWARNING | MB_TASKMODAL | MB_SETFOREGROUND | MB_TOPMOST);
+        MessageBoxA(nullptr, message, gameProfile().name,
+                    MB_ICONWARNING | MB_TASKMODAL | MB_SETFOREGROUND | MB_TOPMOST);
         return false;
     }
 #else

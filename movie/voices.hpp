@@ -40,7 +40,13 @@ public:
 
 private:
     using Entry = system::RecordPtr<VoiceEntry, 0, 12>;
-    using Page = system::HashTable<Entry>;
+
+    struct Page {
+        system::HashTable<Entry> entries;
+        int stream{};
+    };
+
+    const Page* findPage(int language, int page) const;
     using Language = system::HashTable<system::RecordPtr<Page, 0, 4>>;
 
     struct Index {

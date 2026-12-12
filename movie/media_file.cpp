@@ -1,3 +1,4 @@
+#include "../game_profile.hpp"
 #include "native_movie.hpp"
 
 #include <algorithm>
@@ -24,7 +25,7 @@ static std::filesystem::path gameDiscRoot() {
         root[0] = static_cast<char>('A' + i);
         char volume[MAX_PATH + 1]{};
         if (GetVolumeInformationA(root, volume, sizeof(volume), nullptr, nullptr, nullptr, nullptr, 0) &&
-            GetDriveTypeA(root) == DRIVE_CDROM && std::string_view(volume) == "X3FL") {
+            GetDriveTypeA(root) == DRIVE_CDROM && std::string_view(volume) == gameProfile().name) {
             // ORIGINAL_BEHAVIOR: The highest matching drive letter wins.
             result = root;
         }
@@ -53,15 +54,19 @@ std::optional<MediaFile> findMediaFile(const vfs::AssetStore& assets, int id,
     constexpr int kMinAddonMovieBytes = 8;
     (void)discRoot;
 #endif
-    if (auto result = match("addon2/mov/" + dat, MediaKind::Movie, kMinAddonMovieBytes)) {
-        return result;
+    if (gameEdition() != GameEdition::TC) {
+        if (auto result = match(gamePath("mov/") + dat, MediaKind::Movie, kMinAddonMovieBytes)) {
+            return result;
+        }
     }
     if (auto result = match("mov/" + dat, MediaKind::Movie)) {
         return result;
     }
     std::string song = std::string(number) + ".mp3";
-    if (auto result = match("addon2/soundtrack/" + song, MediaKind::Mp3)) {
-        return result;
+    if (gameEdition() == GameEdition::FL) {
+        if (auto result = match(gamePath("soundtrack/") + song, MediaKind::Mp3)) {
+            return result;
+        }
     }
     if (auto result = match("soundtrack/" + song, MediaKind::Mp3)) {
         return result;
@@ -69,8 +74,10 @@ std::optional<MediaFile> findMediaFile(const vfs::AssetStore& assets, int id,
     // ORIGINAL_DEVIATION: [port] Linux stops after the two MP3 paths. Also search
     // the Windows WMA paths so a Windows installation can supply the soundtrack.
     song = std::string(number) + ".wma";
-    if (auto result = match("addon2/soundtrack/" + song, MediaKind::Wma)) {
-        return result;
+    if (gameEdition() == GameEdition::FL) {
+        if (auto result = match(gamePath("soundtrack/") + song, MediaKind::Wma)) {
+            return result;
+        }
     }
     if (auto result = match("soundtrack/" + song, MediaKind::Wma)) {
         return result;

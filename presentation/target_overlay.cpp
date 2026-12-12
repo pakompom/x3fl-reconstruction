@@ -1,4 +1,5 @@
 #include "../engine3d/projection.hpp"
+#include "../game_profile.hpp"
 #include "../sector/object_subtypes.hpp"
 #include "../types/icon_ids.hpp"
 #include "cockpits_internal.hpp"
@@ -260,7 +261,7 @@ TrackerClass markerClass(const SectorObject& object, const SectorObject& observe
             return Mine;
         }
         if (object.subtype == sector::SS_SH_BEACON || object.subtype == sector::SS_SH_JUMP_BEACON ||
-            object.subtype == sector::SS_SH_RELAY_BEACON) {
+            (object.subtype == sector::SS_SH_RELAY_BEACON && gameEdition() == GameEdition::FL)) {
             return Beacon;
         }
         if (object.group == 10) {

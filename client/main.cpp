@@ -1,4 +1,5 @@
 #include "../audio/platform.hpp"
+#include "../game_profile.hpp"
 #include "../movie/native_movie.hpp"
 #include "../steam/game_stats.hpp"
 #include "../story/asset_commands.hpp"
@@ -40,12 +41,18 @@ int CL_RunGameWithExceptionHandler(int argc, char** argv) {
         startupDiagnostics.report(directory, 0, std::string(message) + "\n");
     };
     try {
+        std::vector<std::string_view> args(argv + 1, argv + argc);
+        fs::path root;
+        try {
+            root = client::selectInstallation(args);
+        } catch (const std::invalid_argument& error) {
+            client::S_SystemMessage(error.what());
+            return EXIT_FAILURE;
+        }
         text::xml::initialize();
         system::SystemState settings;
         settings.S_InitDefaultPlatformSettings();
-        std::vector<std::string_view> args(argv + 1, argv + argc);
         client::LaunchOptions options;
-        fs::path root = fs::current_path();
         // X_InitGeneral. Linux 0x080ca840 | Windows 0x0050a380
         settings.language = story::gameLanguage(vfs::AssetStore(root));
         client::X_InitGeneralArguments(

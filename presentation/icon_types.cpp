@@ -1,5 +1,6 @@
 #include "icon_types.hpp"
 
+#include "../game_profile.hpp"
 #include "../sector/object.hpp"
 #include "../types/icon_ids.hpp"
 
@@ -39,7 +40,7 @@ bool inRange(Word i, std::size_t size) {
 // Linux 0x08136530 | Windows 0x0041f020 (ID_LoadIconTypes)
 bool IconTypes::load(const vfs::AssetStore& assets, const types::ObjectDatabase& database, int language,
                      const types::Report& report) {
-    auto bytes = assets.readPreferred("addon2/types/icontypes", "pck txt", language);
+    auto bytes = assets.readPreferred(gamePath("types/icontypes"), "pck txt", language);
     if (!bytes) {
         styles = {};
         return false;

@@ -58,3 +58,5 @@ X(56, STA_GetDIDState)
 X(57, STA_DIDTransition)
 X(58, STA_GetDIDMessage)
 X(59, STA_LoadDIDSaveData)
+// TC and AP register this at 21. Keep the shared commands at their FL dispatch IDs.
+X(60, X2_GetModName)

@@ -147,7 +147,7 @@ void HudInstruments::init(Cockpit& cockpit, Word gameTime) {
     }
     bodies_.init(cockpit.cameraDisplay, 260);
     // IC_InitTargetOverlay. Linux 0x081458f0 | Windows 0x0042b930
-    for (auto& body : cockpit.targetOverlay.bodies) {
+    for (auto& body : cockpit.targetOverlay.activeBodies()) {
         if (auto instance = bodies_.ensure(body); instance.id) {
             bodies_.scene().addFlags2(instance, 0x18);
         }
@@ -180,7 +180,7 @@ void HudInstruments::freeCutsceneBodies(Cockpit& cockpit) {
 // Linux within 0x081393b0 | Windows within 0x00421820
 void HudInstruments::destroyEmbeddedBodies(Cockpit& cockpit,
                                            const std::function<void()>& destroyOverlayScene) {
-    auto release = [&](auto& bodies) {
+    auto release = [&](std::span<InstrumentBody> bodies) {
         for (auto it = bodies.rbegin(); it != bodies.rend(); ++it) {
             bodies_.destroy(*it);
         }
@@ -191,7 +191,7 @@ void HudInstruments::destroyEmbeddedBodies(Cockpit& cockpit,
     if (destroyOverlayScene) {
         destroyOverlayScene();
     }
-    release(cockpit.targetOverlay.bodies);
+    release(cockpit.targetOverlay.activeBodies());
     bodies_.destroy(cockpit.cameraDisplay);
     release(cockpit.menu.bodies);
     bodies_.destroy(cockpit.grid);
@@ -456,7 +456,7 @@ void HudInstruments::setTargetBodies(Cockpit& cockpit, bool enabled,
                                      const std::function<void()>& clearOverlayScene) {
     cockpit.targetOverlay.enabled = enabled;
     if (!enabled) {
-        for (auto& b : cockpit.targetOverlay.bodies) {
+        for (auto& b : cockpit.targetOverlay.activeBodies()) {
             bodies_.hide(b);
         }
         if (clearOverlayScene) {

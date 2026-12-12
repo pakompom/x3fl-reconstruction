@@ -4,6 +4,8 @@
 #include "../sector/galaxy.hpp"
 #include "instrument_bodies.hpp"
 
+#include <variant>
+
 namespace x3fl::presentation {
 
 struct GalaxyMapCamera {
@@ -40,8 +42,8 @@ public:
               GalaxyMapStory& story)
         : scenes_(scenes), instances_(instances), routes_(routes), story_(story) {}
 
-    bool build(SceneRef, GalaxyMapCamera&, engine3d::Vec3 origin, Coord target, Word transition,
-               Word distance);
+    bool build(SceneRef, GalaxyMapCamera&, std::variant<engine3d::Vec3, Coord> origin, Coord target,
+               Word transition, Word distance);
     bool buildFromSector(SceneRef, GalaxyMapCamera&, Coord from, Coord target, Word transition,
                          Word distance);
     bool findSector(const GalaxyMapCamera&, Word screenX, Word screenY, Coord& found) const;

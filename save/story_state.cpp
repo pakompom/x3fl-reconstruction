@@ -1,5 +1,7 @@
 #include "story_state.hpp"
 
+#include "../game_profile.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -53,6 +55,14 @@ void writeValues(Writer& out, const std::vector<SavedValue>& values) {
 // Linux 0x080a1690 | Windows 0x004bbd50 (SV_Save FLOAT)
 SavedValue SavedValue::fromDouble(double value) {
     double truncated = std::trunc(value * 65536.0);
+#ifdef _WIN32
+    // TC 0x0049fe50, AP 0x0049f7c0. x87 FISTP truncates to 64 bits and XF_WriteBE32
+    // takes the low 32 bits. Those bits are zero for the x87 indefinite result.
+    if (gameEdition() != GameEdition::FL) {
+        auto wide = truncated >= -0x1p63 && truncated < 0x1p63 ? static_cast<std::int64_t>(truncated) : 0;
+        return {ValueTag::Real, static_cast<std::uint32_t>(wide)};
+    }
+#endif
     // ORIGINAL_BEHAVIOR: cvttsd2si returns the x86 integer-indefinite value on
     // overflow or NaN. An unguarded C++ floating-to-integer cast would be UB.
     constexpr auto kMinimum = std::numeric_limits<std::int32_t>::min();
@@ -64,6 +74,12 @@ SavedValue SavedValue::fromDouble(double value) {
 
 // Linux 0x080a27d0 | Windows 0x004bce00 (SV_Load FLOAT)
 double SavedValue::asDouble() const {
+#ifdef _WIN32
+    // TC 0x004a0cd0, AP 0x004a0640. FILD reads the signed 32-bit value at full precision.
+    if (gameEdition() != GameEdition::FL) {
+        return static_cast<std::int32_t>(bits) * (1.0 / 65536.0);
+    }
+#endif
     // ORIGINAL_BEHAVIOR: Round to single precision before promoting back to double.
     return static_cast<float>(static_cast<std::int32_t>(bits)) * (1.0f / 65536.0f);
 }
@@ -116,7 +132,7 @@ bool restoreValue(SavedValue& destination, SavedValue source, const ReferenceExi
         }
         break;
     case ValueTag::Real:
-        break; // asDouble() performs the native single-precision conversion.
+        break; // asDouble() performs the native conversion.
     case ValueTag::Undefined:
     case ValueTag::NullValue:
     case ValueTag::Integer:

@@ -15,6 +15,7 @@ public:
         : assets_(assets), textures_(textures), display_(display), settings_(settings), time_(time),
           clock_(clock), random_(random) {}
 
+    static std::string_view splashPath();
     bool P_LoadStartupScreenBitmaps();
     void openFrameDisplays();
     void P_FreeStartupScreenBitmaps();

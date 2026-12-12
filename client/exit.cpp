@@ -1,5 +1,6 @@
 #include "exit.hpp"
 
+#include "../game_profile.hpp"
 #include "../video/display.hpp"
 #include "client_state.hpp"
 
@@ -76,7 +77,7 @@ const char* enabled(bool value) {
 // Linux 0x0819be70 | Windows 0x004edc50
 void S_SystemMessage(const std::string& message) {
 #ifdef _WIN32
-    MessageBoxA(nullptr, message.c_str(), "X3FL", 0x52030);
+    MessageBoxA(nullptr, message.c_str(), gameProfile().name, 0x52030);
 #else
     // ORIGINAL_DEVIATION: [port] Linux prints a stub diagnostic. Send the actual message to stderr.
     std::fwrite(message.data(), 1, message.size(), stderr);
@@ -89,7 +90,7 @@ void S_SystemMessage(const std::string& message) {
 // P_FormatCriticalError. Linux 0x0805dfe0 | Windows 0x004ce780
 void P_FormatCriticalError(std::string_view reason, const std::function<void(std::string_view)>& report) {
     // ORIGINAL_DEVIATION: Retail directs errors to the publisher. Report reconstruction issues here.
-    std::string message = "X3FL Engine Reconstruction encountered a critical error.\n\n";
+    std::string message = "X3 Engine Reconstruction encountered a critical error.\n\n";
     message.append(reason);
     message +=
         "\n\nPlease share this message and steps to reproduce the error in the project's issue tracker.";
@@ -130,10 +131,11 @@ std::string writeBenchmarkResults(const Benchmark& benchmark, const system::Syst
     auto path = directory / name;
     std::ofstream file(path);
     // ORIGINAL_BEHAVIOR: Both FL executables kept the Albion Prelude benchmark title and 2008 footer.
-    file << "--------------------------\n   X3 - Albion Prelude\n--------------------------\nGame Version: "
-         << s.versionText << "\n\nOperating System:\t" << s.osDescription << "\nDirectX Version:\t"
-         << s.graphicsApi << "\nGraphics Card Info:\t" << s.graphicsCard << "\nCPU Info:\t\t" << s.cpuName
-         << "\nUsable System Memory:\t" << s.usableRamMB
+    const char* title = gameEdition() == GameEdition::TC ? "X3 - Terran Conflict" : "X3 - Albion Prelude";
+    file << "--------------------------\n   " << title
+         << "\n--------------------------\nGame Version: " << s.versionText << "\n\nOperating System:\t"
+         << s.osDescription << "\nDirectX Version:\t" << s.graphicsApi << "\nGraphics Card Info:\t"
+         << s.graphicsCard << "\nCPU Info:\t\t" << s.cpuName << "\nUsable System Memory:\t" << s.usableRamMB
          << " MB\n\n\nVideo Settings During Benchmark:\n\tScreen Resolution:\t" << display.width() << " x "
          << display.height() << " * [" << display.depth() << "], "
          << ((s.videoFlags & system::VideoFlag::Windowed) ? "window" : "fullscreen")
@@ -180,7 +182,7 @@ std::string writeBenchmarkResults(const Benchmark& benchmark, const system::Syst
     printAverage(file, 1);
     file << " fps\n\n\n(c)2008 EGOSOFT\nFor more information visit http://www.egosoft.com \n";
     std::ostringstream message;
-    message << "X3 - Albion Prelude - 3D benchmark completed.\n\nResults saved in " << path.string()
+    message << title << " - 3D benchmark completed.\n\nResults saved in " << path.string()
             << ".\nOverall average framerate: ";
     printAverage(message, 3);
     message << " fps.";

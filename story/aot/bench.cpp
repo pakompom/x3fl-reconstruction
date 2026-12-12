@@ -1,3 +1,4 @@
+#include "../../game_profile.hpp"
 #include "../../vfs/asset_store.hpp"
 #include "../collection_commands.hpp"
 #include "../math_commands.hpp"
@@ -95,7 +96,7 @@ void checkFork(Session& interpreter, Session& compiled) {
 
 // Preserve location, marker and object length while changing _Init's return value.
 void checkReplacement(const std::filesystem::path& root) {
-    auto image = vfs::AssetStore(root).readPreferred("addon2/L/x3config", "obj").value();
+    auto image = vfs::AssetStore(root).readPreferred(storyPath("x3config"), "obj").value();
     // Redirect _Init to its Push0/Return epilogue without changing a single code byte.
     // The first SYMB entry PC follows the section tag, length and record count.
     auto symbols = std::ranges::search(image, std::string_view("SYMB")).begin();
@@ -228,7 +229,10 @@ void exercise(const Program& program, bool timing) {
 
     if (program.location == "x3story" || program.location == "x3galedit") {
         compare("InitRankingValues");
-        compare("InitDefaultShipBoardingTable");
+        const bool fl = gameEdition() == GameEdition::FL;
+        if (fl) {
+            compare("InitDefaultShipBoardingTable");
+        }
         for (int level = -6; level <= 11; ++level) {
             for (int pct : {0, 1, 99, 100, 101, 255}) {
                 compare("AdvanceNotorietyByPercent", {500, level, pct});
@@ -256,16 +260,19 @@ void exercise(const Program& program, bool timing) {
         compare("NormalizeAngleMeasure", {180000.25});
 
         // GetKnownRaceMask reads a global race map, then the receiver's array by mapped ID.
-        // Reverse the map so the first ten known entries correspond to mask bits 21..30.
+        // Reverse the map so the first ten known entries set the highest ten bits.
+        const int races = fl ? 31 : 20;
+        const int knownSlot = gameEdition() == GameEdition::TC ? 14 : 15;
+        const int fullMask = 0x3ff << (races - 10);
         for (auto* session : {&interpreter, &compiled}) {
             auto ids = makeArray(), known = makeArray();
-            for (int i = 0; i <= 30; ++i) {
-                ids->elements.emplace_back(30 - i);
+            for (int i = 0; i < races; ++i) {
+                ids->elements.emplace_back(races - 1 - i);
                 known->elements.emplace_back(int(i < 10));
             }
             auto& vm = session->vm;
             vm.findObject(0)->variables.at(7) = ids;
-            vm.findObject(402)->variables.at(15) = known;
+            vm.findObject(402)->variables.at(knownSlot) = known;
             auto task = vm.start(402, "GetKnownRaceMask");
             require(task && vm.step(*task, session->dispatch) == TaskState::Ready, "single step");
             // A saved PC can be inside a compiled region. The debugger's step flag is transient.
@@ -273,23 +280,24 @@ void exercise(const Program& program, bool timing) {
             require(restored.vm.restoreState(vm.saveState()), "restore mid-block task");
             auto resumed = restored.vm.findTask(task->id);
             require(resumed && restored.vm.run(*resumed, restored.dispatch) == TaskState::Returned &&
-                        resumed->result.get<int>() == 0x7fe00000,
+                        resumed->result.get<int>() == fullMask,
                     "resume mid-block from save");
             require(vm.run(*task, session->dispatch) == TaskState::Returned &&
-                        task->result.get<int>() == 0x7fe00000,
+                        task->result.get<int>() == fullMask,
                     "resume mid-block after stepping");
         }
-        require(compare("GetKnownRaceMask", {}, 402)->result.get<int>() == 0x7fe00000, "race mask");
+        require(compare("GetKnownRaceMask", {}, 402)->result.get<int>() == fullMask, "race mask");
 
         // Miss the integer guard on the last iteration, after the mask and
         // induction variable have both changed. The dynamic path restarts
         // from the original values and must not apply any update twice.
         for (auto* session : {&interpreter, &compiled}) {
-            session->vm.findObject(402)->variables.at(15).get<ArrayRef>()->elements[0] = 0.0;
+            session->vm.findObject(402)->variables.at(knownSlot).get<ArrayRef>()->elements[0] = 0.0;
         }
-        require(compare("GetKnownRaceMask", {}, 402)->result.get<int>() == 0x3fe00000, "late loop guard");
+        require(compare("GetKnownRaceMask", {}, 402)->result.get<int>() == (fullMask & ~(1 << (races - 1))),
+                "late loop guard");
         for (auto* session : {&interpreter, &compiled}) {
-            session->vm.findObject(402)->variables.at(15).get<ArrayRef>()->elements[0] = 1;
+            session->vm.findObject(402)->variables.at(knownSlot).get<ArrayRef>()->elements[0] = 1;
         }
 
         auto names = makeArray();
@@ -300,15 +308,19 @@ void exercise(const Program& program, bool timing) {
         }
         require(compare("FindStringInArray", {names, "Ship 255"})->result.get<int>() == 255, "last hit");
         require(compare("FindStringInArray", {names, "absent"})->result.get<int>() == -1, "search miss");
-        compare("AddLargeNumbers", {amounts});
+        if (fl) {
+            compare("AddLargeNumbers", {amounts});
+        }
         if (timing && program.location == "x3story") {
             std::cout << "Median ns per x3story launch    Interpreter         AOT  Speedup\n";
             measure(interpreter, compiled, "GetTitleFromFightRanking", {10}, 90000);
             measure(interpreter, compiled, "GetKnownRaceMask", {}, 30000, 402);
             measure(interpreter, compiled, "AdvanceNotorietyByPercent", {500, 2, 255}, 90000);
             measure(interpreter, compiled, "FindStringInArray", {names, "Ship 255"}, 4000);
-            measure(interpreter, compiled, "AddLargeNumbers", {amounts}, 600);
-            measure(interpreter, compiled, "InitDefaultShipBoardingTable", {}, 4000);
+            if (fl) {
+                measure(interpreter, compiled, "AddLargeNumbers", {amounts}, 600);
+                measure(interpreter, compiled, "InitDefaultShipBoardingTable", {}, 4000);
+            }
         }
     }
     require(encode(interpreter.vm.saveState()) == encode(compiled.vm.saveState()), "final Story state");
@@ -321,11 +333,24 @@ int main(int argc, char** argv) try {
         std::cerr << "Usage: " << argv[0] << " GAME_ROOT [--check]\n";
         return 2;
     }
-    for (auto& program : x3fl::story::aot::loadPrograms(argv[1])) {
-        exercise(program, argc == 2);
+    const bool checkAll = argc == 3;
+    x3fl::story::LoadHooks hooks;
+    hooks.unknownSystemCall = [](auto pc, std::string_view name) {
+        throw std::runtime_error("unknown native " + std::string(name) + " at PC " + std::to_string(pc));
+    };
+    x3fl::selectGame(argv[1]);
+    for (const auto& game : x3fl::kGames) {
+        if (checkAll ? !x3fl::gameInstalled(argv[1], game) : game.edition != x3fl::gameEdition()) {
+            continue;
+        }
+        x3fl::selectGame(argv[1], game.code());
+        std::cout << game.name << '\n';
+        for (auto& program : x3fl::story::aot::loadPrograms(argv[1], hooks)) {
+            exercise(program, !checkAll);
+        }
+        checkReplacement(argv[1]);
+        std::cout << "x3config replacement passed\n";
     }
-    checkReplacement(argv[1]);
-    std::cout << "x3config replacement passed\n";
 } catch (const std::exception& e) {
     std::cerr << "Story check failed at " << e.what() << '\n';
     return 1;

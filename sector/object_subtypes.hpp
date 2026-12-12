@@ -2,7 +2,7 @@
 
 namespace x3fl::sector {
 
-// Zero-based subtype indices in the shipped addon2/types tables, keyed by their asset IDs.
+// Zero-based subtype indices in the shipped types tables, keyed by their asset IDs.
 enum ShipSubtype : int {
     SS_SH_ASTRON = 267,
     SS_SH_SAT = 270,
@@ -16,7 +16,7 @@ enum ShipSubtype : int {
     SS_SH_MINE_3 = 321,
     SS_SH_JUMP_BEACON = 359,
     SS_SH_TR_ORBITALLASER = 369,
-    SS_SH_RELAY_BEACON = 404,
+    SS_SH_RELAY_BEACON = 404, // FL
 };
 
 constexpr bool isMineShipSubtype(int subtype) {
@@ -32,13 +32,19 @@ enum BulletSubtype : int {
     SS_BULLET_TUG = 29,
 };
 
+enum MissileSubtype : int {
+    SS_MISSILE_TORP = 16,
+    SS_MISSILE_RGW = 18,
+    SS_MISSILE_BOARDINGPOD = 35,
+};
+
 enum GateSubtype : int {
     SS_WG_XENON = 4,
     SS_WG_T_NORTH = 5,
     SS_WG_T_EAST = 8,
     SS_WG_HUB_INACTIVE_NORTH = 15,
     SS_WG_HUB_INACTIVE_DOWN = 20,
-    SS_WG_HYPERSPEED = 25,
+    SS_WG_HYPERSPEED = 25, // FL
 };
 
 enum AsteroidSubtype : int {

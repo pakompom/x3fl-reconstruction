@@ -1,3 +1,4 @@
+#include "../../game_profile.hpp"
 #include "dialogs.hpp"
 #include "resources.h"
 
@@ -36,7 +37,7 @@ void labelActions(HWND dialog, const MainDialog& state) {
 // Windows 0x004fc660
 bool Win_ConfirmLauncherVersionMismatch(HWND dialog, const Context& ui) {
     auto version = ui.texts.find(1910, ui.settings.language, 10001);
-    if (!version || *version == "1.3") {
+    if (!version || *version == gameProfile().version) {
         return true;
     }
     const auto message = Win_UTF8ToANSI(ui.texts.get(1910, 10003));
@@ -63,7 +64,7 @@ void finish(HWND dialog, Context& ui) {
     if (s.profilingFlags & system::ProfilingFlag::IgnoreSavedSettings) {
         HKEY software{};
         if (RegOpenKeyExA(HKEY_CURRENT_USER, "Software\\EGOSOFT", 0, KEY_READ, &software) == ERROR_SUCCESS) {
-            RegDeleteKeyA(software, "X3FL");
+            RegDeleteKeyA(software, gameProfile().name);
             RegCloseKey(software);
         }
         s.S_InitDefaultPlatformSettings();
@@ -83,7 +84,8 @@ INT_PTR CALLBACK Win_LauncherDialogProc(HWND dialog, UINT message, WPARAM param,
         CheckDlgButton(dialog, 1241,
                        ui.settings.soundFlags & audio::DeviceFlag::EaxRequested ? BST_CHECKED
                                                                                 : BST_UNCHECKED);
-        EnableWindow(GetDlgItem(dialog, 1242), !ui.assets.directoryEntries("addon2/mods/*.cat").empty());
+        EnableWindow(GetDlgItem(dialog, 1242), !ui.assets.directoryEntries(gamePath("mods/*.cat")).empty());
+        SetDlgItemTextA(dialog, IDD_LAUNCHER, gameProfile().title);
         localize(dialog, ui, 1910, 0, {IDD_LAUNCHER, 1197, 1199, 1201, 1242, 1241, 1108});
         labelActions(dialog, state);
         ui.systemTimer = 12;
@@ -201,7 +203,7 @@ bool show(Context& ui) {
     auto result = DialogBoxParamA(GetModuleHandleA(nullptr), MAKEINTRESOURCEA(IDD_LAUNCHER), nullptr,
                                   Win_LauncherDialogProc, reinterpret_cast<LPARAM>(&state));
     if (result == -1) {
-        MessageBoxA(nullptr, "Could not open the launcher.", "X3FL Engine Reconstruction", MB_ICONERROR);
+        MessageBoxA(nullptr, "Could not open the launcher.", "X3 Engine Reconstruction", MB_ICONERROR);
     }
     return result == IDOK;
 }

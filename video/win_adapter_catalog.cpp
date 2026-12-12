@@ -1,3 +1,4 @@
+#include "../game_profile.hpp"
 #include "../types/ego_reader.hpp"
 #include "win_video_mode.hpp"
 
@@ -12,7 +13,8 @@ using Resolution = std::pair<int, int>;
 // Win_LoadVideoResolutions. Windows 0x004f0f80
 std::vector<Resolution> loadResolutions(const vfs::AssetStore& assets) {
     std::vector<Resolution> result;
-    if (auto bytes = assets.readPreferred("addon2/res", "pck dat")) {
+    if (auto bytes =
+            assets.readPreferred(gameEdition() == GameEdition::FL ? "addon2/res" : "res", "pck dat")) {
         types::EgoReader input(types::terminateUnpackedText(*bytes));
         while (!input.failed() && result.size() < 256) {
             int width = input.integer();

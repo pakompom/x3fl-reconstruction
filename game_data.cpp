@@ -1,5 +1,6 @@
 #include "game_data.hpp"
 
+#include "game_profile.hpp"
 #include "sector/sector_world.hpp"
 
 #include <utility>
@@ -21,7 +22,7 @@ GameData::GameData(std::filesystem::path root, int language, save::RandomABI abi
 // B3DB_OpenTypesFile. Linux 0x08065630 | Windows 0x00488260
 void GameData::readTypesFile(std::string_view stem,
                              const std::function<void(types::EgoReader*)>& consume) const {
-    auto data = assets.readPreferred("addon2/types/" + std::string(stem), "pck txt", language_);
+    auto data = assets.readPreferred(gamePath("types/") + std::string(stem), "pck txt", language_);
     if (!data) {
         consume(nullptr);
         return;
@@ -40,7 +41,7 @@ void GameData::readDefinition(std::string_view stem, const std::function<bool(ty
                               const types::Report& report) {
     readTypesFile(stem, [&](auto* input) {
         if (!parse(input) && report) {
-            report("Could not load addon2/types/" + std::string(stem));
+            report("Could not load " + gamePath("types/") + std::string(stem));
         }
     });
 }

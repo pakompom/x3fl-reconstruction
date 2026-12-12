@@ -1,4 +1,5 @@
 #include "../engine3d/projection.hpp"
+#include "../game_profile.hpp"
 #include "../story/native_commands.hpp"
 #include "cockpits_internal.hpp"
 
@@ -128,12 +129,17 @@ story::NativeResult Cockpits::dispatch(std::uint16_t command, std::span<Value> a
         if (!cam) {
             break;
         }
-        if (command == story::INS_BuildGalaxyMap) {
+        if (gameEdition() == GameEdition::TC) {
+            // TC INS_SysCall (0x42eab0) passes a separate fixed-point scale for the map distance.
+            instruments.map.build({scene->id}, *cam, sectorArg(1), sectorArg(3), integerArg(5),
+                                  engine3d::fixedMul(integerArg(6), integerArg(7)));
+        } else if (command == story::INS_BuildGalaxyMap) {
             instruments.map.buildFromSector({scene->id}, *cam, sectorArg(1), sectorArg(3), integerArg(5),
                                             integerArg(6));
         } else {
-            instruments.map.build({scene->id}, *cam, {integerArg(1), integerArg(2), integerArg(3)},
-                                  sectorArg(4), integerArg(6), integerArg(7));
+            instruments.map.build({scene->id}, *cam,
+                                  engine3d::Vec3{integerArg(1), integerArg(2), integerArg(3)}, sectorArg(4),
+                                  integerArg(6), integerArg(7));
         }
         break;
     }

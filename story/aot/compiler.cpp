@@ -1,3 +1,4 @@
+#include "../../game_profile.hpp"
 #include "../execution.hpp"
 #include "../native_commands.hpp"
 #include "expressions.hpp"
@@ -544,8 +545,24 @@ void writeSource(const fs::path& path, std::ostringstream& body) {
     out.close();
 }
 
-void compile(const fs::path& assets, const fs::path& output, unsigned count) {
-    auto programs = loadPrograms(assets);
+void compile(const std::vector<fs::path>& roots, const fs::path& output, unsigned count) {
+    // All images share a code generator and are matched by the existing program
+    // digest at load time. An installation may contain both expansions.
+    std::vector<Program> programs;
+    for (const auto& game : kGames) {
+        auto root = std::ranges::find_if(roots, [&](const auto& path) { return gameInstalled(path, game); });
+        if (root == roots.end()) {
+            continue;
+        }
+        selectGame(*root, game.code());
+        std::cout << "Loading " << game.name << " from " << *root << '\n';
+        for (auto& program : loadPrograms(*root)) {
+            programs.push_back(std::move(program));
+        }
+    }
+    if (programs.empty()) {
+        throw std::invalid_argument("No X3 catalogs found for Story compilation");
+    }
     std::vector<std::ostringstream> parts(count);
     std::ostringstream image, header, source;
     header << "#pragma once\n#include \"story/aot/native.hpp\"\nnamespace x3fl::story::aot {\n";
@@ -590,11 +607,15 @@ void compile(const fs::path& assets, const fs::path& output, unsigned count) {
 } // namespace x3fl::story::aot
 
 int main(int argc, char** argv) try {
-    const auto parts = argc == 4 ? std::stoul(argv[3]) : 0;
+    const auto parts = argc >= 4 ? std::stoul(argv[3]) : 0;
     if (!parts || parts > 1024) {
-        throw std::invalid_argument("usage: x3fl_storyc ASSETS OUTPUT PARTS");
+        throw std::invalid_argument("usage: x3fl_storyc ASSETS OUTPUT PARTS [MORE_ASSETS...]");
     }
-    x3fl::story::aot::compile(argv[1], argv[2], static_cast<unsigned>(parts));
+    std::vector<std::filesystem::path> roots{argv[1]};
+    for (int i = 4; i < argc; ++i) {
+        roots.emplace_back(argv[i]);
+    }
+    x3fl::story::aot::compile(roots, argv[2], static_cast<unsigned>(parts));
 } catch (const std::exception& e) {
     std::cerr << "x3fl_storyc: " << e.what() << '\n';
     return 1;

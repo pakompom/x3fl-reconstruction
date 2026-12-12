@@ -3,6 +3,7 @@
 #include "../audio/sound_flags.hpp"
 #include "../engine3d/scene_flags.hpp"
 #include "../engine3d/texture_animations.hpp"
+#include "../game_profile.hpp"
 #include "../system/hash_table.hpp"
 
 #include <algorithm>
@@ -130,6 +131,9 @@ struct InstanceLengths {
 };
 
 void instanceFields(Record io, SceneInstance& instance, InstanceLengths& lengths) {
+    // B3D_SaveInst. TC 0x00479010 and AP 0x00478690 pack 480 bytes. FL 0x00491cf0
+    // adds a quality word and aligns the job orientation, bringing the record to 496 bytes.
+    const bool fl = gameEdition() == GameEdition::FL;
     Word flags = instance.flags & ~static_cast<Word>(engine3d::InstanceFlag::DeviceEnabled);
     Word soundFlags = instance.soundFlags & ~static_cast<Word>(audio::SceneSoundFlag::ChannelAllocated);
     Word soundChannel = -1;
@@ -138,8 +142,11 @@ void instanceFields(Record io, SceneInstance& instance, InstanceLengths& lengths
               instance.scaledSize, instance.worldPosition, instance.worldRotation, instance.cameraPosition,
               instance.cameraVelocity, instance.soundVelocity, instance.soundPriority, instance.soundVolume,
               instance.appliedSoundVolume, flags, instance.flags2, soundFlags,
-              instance.soundReferenceDistance, instance.alphaOverride, instance.qualityModifier,
-              instance.bodyId, instance.soundId, soundChannel, instance.bodyPartIndex, instance.lightColor);
+              instance.soundReferenceDistance, instance.alphaOverride);
+    if (fl) {
+        io.field(instance.qualityModifier);
+    }
+    io.fields(instance.bodyId, instance.soundId, soundChannel, instance.bodyPartIndex, instance.lightColor);
     io.padding(2);
     io.fields(instance.lightRange, instance.lightAttenuation, instance.shadowRange, instance.cutIndex,
               instance.cutFlags, instance.field180, instance.lensflareType, instance.overrideEffect,
@@ -147,7 +154,9 @@ void instanceFields(Record io, SceneInstance& instance, InstanceLengths& lengths
               lengths.name, instance.colorModifier, instance.skin, instance.detailLevel,
               instance.detailThreshold, instance.jobStart, instance.jobUpdate, instance.pathStart,
               instance.pathEnd, instance.frameEvent, instance.jobFlags, instance.linkedJobInstance);
-    io.padding(3);
+    if (fl) {
+        io.padding(3);
+    }
     io.fields(instance.jobOrientation, instance.jobVector1f0, instance.jobVector200);
     io.padding(2);
     io.fields(instance.jobFields210, instance.replyEngine, instance.replyCall, instance.cutId,

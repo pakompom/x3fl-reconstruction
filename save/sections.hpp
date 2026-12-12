@@ -45,6 +45,8 @@ struct SoundState {
 class MediaHost {
 public:
     virtual ~MediaHost() = default;
+    virtual int soundLanguage() const = 0;
+    virtual bool loadVoices(int fileId) = 0;
     virtual void ensureMovieOpen(std::int32_t movie, std::uint32_t flags) = 0;
     virtual void connectTexture(std::int32_t movie, std::int32_t texture) = 0;
     virtual void soundReply(std::int32_t engine, std::int32_t call, int value) = 0;

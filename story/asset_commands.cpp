@@ -1,5 +1,6 @@
 #include "asset_commands.hpp"
 
+#include "../game_profile.hpp"
 #include "native_commands.hpp"
 #include "string_commands.hpp"
 
@@ -153,9 +154,9 @@ Value readAsset(const vfs::AssetStore& assets, int language, std::string_view pa
 
 // Linux 0x0809e250 | Windows 0x004b9360 (file selection in SB_LoadLocation)
 Program loadConfig(const vfs::AssetStore& assets, int language) {
-    auto object = assets.readPreferred("addon2/L/x3config", "obj", language);
+    auto object = assets.readPreferred(storyPath("x3config"), "obj", language);
     if (!object) {
-        throw StoryFormatError("cannot open addon2/L/x3config.obj");
+        throw StoryFormatError("cannot open " + storyPath("x3config.obj"));
     }
     return Program::load(*object, "x3config", configurationNativeGroups());
 }
@@ -165,7 +166,7 @@ Program loadConfig(const vfs::AssetStore& assets, int language) {
 // Linux 0x080ca840 | Windows 0x0050a380 (configuration language in X_InitGeneral)
 int gameLanguage(const vfs::AssetStore& assets) {
     int language = 44;
-    auto bytes = assets.readPreferred("addon2/lang", "dat", language, &assets.rootPath());
+    auto bytes = assets.readPreferred(gamePath("lang"), "dat", language, &assets.rootPath());
     if (bytes) {
         const std::string text(bytes->begin(), bytes->end());
         int parsed;
@@ -559,7 +560,7 @@ std::optional<NativeResult> dispatchAssetCommand(const Program& program, const v
 #ifdef _WIN32
         value = std::string(GetCommandLineA());
 #else
-        value = std::string("X3FL"); // gameResources->game_name
+        value = std::string(gameProfile().name); // gameResources->game_name
 #endif
     } else if (cmd == SE_ConvertFormatString) {
         if (auto s = asString(0)) {

@@ -1,5 +1,6 @@
 #include "game.hpp"
 
+#include "../game_profile.hpp"
 #include "../story/job_commands.hpp"
 #include "../story/native_commands.hpp"
 #include "../story/signatures.hpp"
@@ -230,7 +231,7 @@ bool Game::P_LoadStoryLocation(std::string_view name, bool configuration) {
 
 // SB_LoadLocation. Linux 0x0809e250 | Windows 0x004b9360
 bool Game::SB_LoadLocation(std::string_view name, bool configuration) {
-    auto bytes = data.assets.readPreferred("addon2/L/" + std::string(name), "obj", data.language());
+    auto bytes = data.assets.readPreferred(storyPath(name), "obj", data.language());
     if (!bytes) {
         return false;
     }

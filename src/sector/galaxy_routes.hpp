@@ -79,9 +79,7 @@ private:
         std::array<std::byte, 12> searchWorkspace{};
         std::uint16_t travelDistance{};
         std::uint16_t reserved{};
-#ifdef _WIN32
         std::array<std::byte, 12> alignment{};
-#endif
     };
 
     struct CacheEntry {

@@ -21,6 +21,10 @@ namespace {
 
 using Int = std::int32_t;
 
+#ifndef _WIN32
+std::string launchCommandLine;
+#endif
+
 struct Field {
     int width = -1;
     int precision = -1;
@@ -163,6 +167,33 @@ Program loadConfig(const vfs::AssetStore& assets, int language) {
 
 } // namespace
 
+#ifndef _WIN32
+// POSIX supplies argv after shell parsing. Quote it for scripts that read the Windows command line.
+void setLaunchArguments(std::span<const char* const> argv) {
+    launchCommandLine.clear();
+    for (std::string_view arg : argv) {
+        if (!launchCommandLine.empty()) {
+            launchCommandLine += ' ';
+        }
+        if (!arg.empty() && arg.find_first_of(" \t\"") == arg.npos) {
+            launchCommandLine += arg;
+            continue;
+        }
+        launchCommandLine += '"';
+        std::size_t slashes = 0;
+        for (char ch : arg) {
+            if (ch == '"') {
+                launchCommandLine.append(slashes + 1, '\\');
+            }
+            launchCommandLine += ch;
+            slashes = ch == '\\' ? slashes + 1 : 0;
+        }
+        launchCommandLine.append(slashes, '\\');
+        launchCommandLine += '"';
+    }
+}
+#endif
+
 // Linux 0x080ca840 | Windows 0x0050a380 (configuration language in X_InitGeneral)
 int gameLanguage(const vfs::AssetStore& assets) {
     int language = 44;
@@ -223,15 +254,8 @@ static Value formattedValue(const Program& program, const Value& value, int dept
                 out = "<object null>";
             }
         } else if (auto* boxed = item.getIf<BoxedWord>()) {
-#ifdef _WIN32
             auto bits = (std::uint64_t(boxed->high) << 32) | boxed->word;
             out = std::to_string(std::bit_cast<std::int64_t>(bits));
-#else
-            // ORIGINAL_BUG: [port] Windows formats the full QUAD with "%I64d". Linux uses the same format
-            // with glibc, which prints the signed low word in 64 columns.
-            out = std::to_string(std::bit_cast<Int>(boxed->word));
-            out.insert(0, 64 - out.size(), ' ');
-#endif
             bufferSize = 101;
         } else if (auto array = item.getIf<ArrayRef>()) {
             if (!*array)
@@ -555,12 +579,12 @@ std::optional<NativeResult> dispatchAssetCommand(const Program& program, const v
             value = std::move(result);
         }
     } else if (cmd == SE_StringCat) {
-        // ORIGINAL_BEHAVIOR: [port] StringCat ignores its arguments. Windows returns the command line,
-        // and Linux returns the game name.
+        // ORIGINAL_BEHAVIOR: StringCat ignores its arguments and returns the process command line.
+        // Windows TC 0x004ad054, AP 0x004aca7b, FL 0x004c9ab9
 #ifdef _WIN32
         value = std::string(GetCommandLineA());
 #else
-        value = std::string(gameProfile().name); // gameResources->game_name
+        value = launchCommandLine;
 #endif
     } else if (cmd == SE_ConvertFormatString) {
         if (auto s = asString(0)) {

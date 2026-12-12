@@ -12,11 +12,11 @@
 struct IDirect3DDevice9;
 struct IDirect3DBaseTexture9;
 struct IDirect3DSurface9;
+#endif
 
 namespace x3::system {
 struct SystemState;
 }
-#endif
 
 namespace x3::video {
 
@@ -115,6 +115,7 @@ public:
     }
 
     int quality{};
+    const system::SystemState* deviceSettings{};
     std::string playerLogoPath;
     bool shaderNormals{true};
 #ifdef X3_D3D9
@@ -123,7 +124,6 @@ public:
     std::uint32_t rgbFormat{};
     std::uint32_t rgbaFormat{};
     IDirect3DDevice9* imageDevice{};
-    const system::SystemState* deviceSettings{};
     BitmapRef readDeviceImage(std::span<const std::uint8_t>, std::uint32_t flags, int levels, bool tga) const;
     BitmapRef readDeviceDDS(std::span<const std::uint8_t>, std::uint32_t flags, int levels) const;
     void releaseDefaultPoolImages();

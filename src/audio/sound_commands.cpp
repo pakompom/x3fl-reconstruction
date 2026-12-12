@@ -23,7 +23,7 @@ story::NativeResult dispatchSoundCommand(SoundSystem& sound, const story::Progra
                                      story::nativeInteger(args, 3), story::nativeInteger(args, 4),
                                      static_cast<std::int16_t>(story::nativeInteger(args, 5))));
     case story::SFX_PlaySound:
-        return play(sound.playSound(caller, id, -1, story::nativeInteger(args, 1, -1)));
+        return play(sound.playSound(caller, id, story::nativeInteger(args, 1, -1)));
     case story::SFX_PlaySound3D: {
         auto source = findSource ? findSource(story::nativeInteger(args, 1)) : std::nullopt;
         return source ? play(sound.playSound3D(caller, id, &*source)) : story::nativeReturn(0);

@@ -86,7 +86,7 @@ public:
 
     SoundPlayResult playSample(ReplyAddress caller, int id, int bytes, int pitch, int volume, int priority,
                                std::int16_t pan);
-    SoundPlayResult playSound(ReplyAddress caller, int id, int pan = -1, int volume = -1);
+    SoundPlayResult playSound(ReplyAddress caller, int id, int volume = -1);
     SoundPlayResult playSound3D(ReplyAddress caller, int id, const SpatialSource* source);
     bool stopSample(int id);
     bool stopChannel(int id, int channel);

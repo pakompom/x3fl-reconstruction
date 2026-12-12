@@ -1,10 +1,11 @@
 #include "weapons.hpp"
 
+#include "game/profile.hpp"
 #include "sector/object_subtypes.hpp"
 
 #include <algorithm>
 #include <cmath>
-#include <limits>
+#include <type_traits>
 
 namespace x3::sector {
 using types::Missile;
@@ -27,23 +28,55 @@ void orient(SectorObject& object, Vec3 direction, int roll = 0) {
     fromEuler(flight.orientation, flight.angles);
 }
 
-int x86Truncate(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) {
-        return std::numeric_limits<int>::min();
+// Windows TC 0x00447b10, AP 0x00446f20, FL 0x00450303. The x87 builds keep
+// intermediates in registers, rounding the squared terms and sqrt argument on the stack.
+template <class Real>
+bool calculateIntercept(Vec3 point, Vec3 d, Vec3 v, int projectileSpeed, Vec3* direction, Vec3* impact) {
+    constexpr bool x87 = std::is_same_v<Real, double>;
+    const Real speed = projectileSpeed;
+    const float distance2 = float(Real(d.x) * d.x + Real(d.y) * d.y + Real(d.z) * d.z);
+    const float speedDifference =
+        float(speed * speed - (Real(v.x) * v.x + Real(v.y) * v.y + Real(v.z) * v.z));
+    // The x87 dot product reloads X and Y from floats but still has Z on the stack.
+    const Real closing = Real(float(d.x)) * v.x + Real(float(d.y)) * v.y + Real(d.z) * v.z;
+    Real time;
+    const bool quadratic = std::abs(speedDifference) >= 0.0001f;
+    if (quadratic) {
+        const Real discriminant = closing * closing + Real(distance2) * speedDifference;
+        if (discriminant < 0) {
+            return false;
+        }
+        const Real root = std::sqrt(Real(float(discriminant)));
+        const Real reciprocal = Real(1) / speedDifference;
+        time = (float(closing) + root) * reciprocal;
+        if (time < 0) {
+            time = (float(closing) - root) * reciprocal;
+        }
+    } else {
+        if (std::abs(closing) < 0.0001f) {
+            return false;
+        }
+        time = x87 ? -distance2 / (closing + closing) : (-0.5f / closing) * distance2;
     }
-    return static_cast<int>(value);
-}
-
-double aimDistanceSquared(Vec3 from, Vec3 to) {
-    auto d = to - from;
-    float x = static_cast<float>(d.x);
-    float y = static_cast<float>(d.y);
-    float z = static_cast<float>(d.z);
-#ifdef _WIN32
-    return x * x + y * y + z * z;
-#else
-    return double(x) * x + double(y) * y + double(z) * z;
-#endif
+    if (!(time > 0)) {
+        return false;
+    }
+    // Only the quadratic branch reloads the velocity and speed after calling sqrt.
+    auto reload = [&](int value) { return quadratic ? Real(float(value)) : Real(value); };
+    if (impact) {
+        *impact = {truncateToWord(point.x + time * reload(v.x)), truncateToWord(point.y + time * reload(v.y)),
+                   truncateToWord(point.z + time * reload(v.z))};
+    }
+    if (direction) {
+        auto component = [&](Real delta, int velocity) {
+            Real lead = delta * (Real(1) / time) + reload(velocity);
+            Real unit = x87 ? lead / reload(projectileSpeed) : lead * (Real(1) / speed);
+            return truncateToWord(unit * kFixedOne);
+        };
+        *direction =
+            normalize({component(float(d.x), v.x), component(float(d.y), v.y), component(reload(d.z), v.z)});
+    }
+    return true;
 }
 } // namespace
 
@@ -139,12 +172,12 @@ bool SectorWeapons::calculateAim(const SectorObject& ship, const SectorObject& t
         const auto& def = std::get<types::Ship>(combat.database.find(MainType::Ship, target.subtype)->data);
         // ORIGINAL_BEHAVIOR: A large target's nearest gun is chosen relative to the firing ship's
         // center, even when the actual launch point is far out on a turret.
-        double best = aimDistanceSquared(position(ship), point);
+        double best = combatDistanceSquared(point - position(ship));
         for (int turret = 1; turret < static_cast<int>(def.turrets.size()); ++turret) {
             const auto& guns = def.turrets[turret].guns;
             for (int gun = 0; gun < static_cast<int>(guns.size()); ++gun) {
                 if (auto candidate = gunMuzzle(target, turret, gun, guns[gun])) {
-                    double d = aimDistanceSquared(position(ship), candidate->worldPosition);
+                    double d = combatDistanceSquared(candidate->worldPosition - position(ship));
                     if (d < best) {
                         best = d;
                         point = candidate->worldPosition;
@@ -155,63 +188,10 @@ bool SectorWeapons::calculateAim(const SectorObject& ship, const SectorObject& t
     }
     auto d = point - muzzle;
     auto v = velocity(target) - velocity(ship);
-    float dx = d.x;
-    float dy = d.y;
-    float dz = d.z;
-    float vx = v.x;
-    float vy = v.y;
-    float vz = v.z;
-    float speed = projectileSpeed;
-    float distance2 = dx * dx + dy * dy + dz * dz;
-    float closing = dx * vx + dy * vy + dz * vz;
-    float speedDifference = speed * speed - (vx * vx + vy * vy + vz * vz);
-    float time;
-    if (std::abs(speedDifference) >= 0.0001f) {
-        float discriminant = closing * closing + distance2 * speedDifference;
-        if (discriminant < 0) {
-            return false;
-        }
-        float root = std::sqrt(discriminant);
-#ifdef _WIN32
-        float reciprocal = 1.0f / speedDifference;
-        time = (closing + root) * reciprocal;
-        if (time < 0) {
-            time = (closing - root) * reciprocal;
-        }
-#else
-        time = (closing + root) / speedDifference;
-        if (time < 0) {
-            time = (closing - root) / speedDifference;
-        }
-#endif
-    } else {
-        if (std::abs(closing) < 0.0001f) {
-            return false;
-        }
-#ifdef _WIN32
-        time = (-0.5f / closing) * distance2;
-#else
-        time = -distance2 / (closing + closing);
-#endif
+    if (gameEdition() == GameEdition::FL) {
+        return calculateIntercept<float>(point, d, v, projectileSpeed, direction, impact);
     }
-    if (!(time > 0)) {
-        return false;
-    }
-    if (impact) {
-        *impact = {x86Truncate(point.x + time * vx), x86Truncate(point.y + time * vy),
-                   x86Truncate(point.z + time * vz)};
-    }
-    if (direction) {
-        auto component = [&](float delta, float v) {
-#ifdef _WIN32
-            return x86Truncate(((delta * (1.0f / time) + v) * (1.0f / speed)) * kFixedOne);
-#else
-            return x86Truncate(((delta / time + v) / speed) * kFixedOne);
-#endif
-        };
-        *direction = normalize({component(dx, vx), component(dy, vy), component(dz, vz)});
-    }
-    return true;
+    return calculateIntercept<double>(point, d, v, projectileSpeed, direction, impact);
 }
 
 // Linux 0x08105770 | Windows 0x004521d0

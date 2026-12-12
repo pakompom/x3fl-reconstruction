@@ -5,7 +5,6 @@
 
 #include <algorithm>
 #include <bit>
-#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <stdexcept>
@@ -35,19 +34,9 @@ Position scaled(Position p) {
 }
 
 int separation(Position a, Position b = {}) {
-    auto delta = [](std::int32_t x, std::int32_t y) {
-        return static_cast<float>(static_cast<std::int32_t>(std::uint32_t(x) - std::uint32_t(y)));
-    };
-    float x = delta(a.x, b.x);
-    float y = delta(a.y, b.y);
-    float z = delta(a.z, b.z);
-    float sum = x * x + y * y + z * z;
-#ifdef _WIN32
-    auto length = std::sqrt(sum);
-#else
-    auto length = std::sqrt(static_cast<double>(sum));
-#endif
-    return length >= 2147483648.0 ? INT32_MIN : static_cast<int>(length);
+    // The route helpers use the same rounding as vector length. Windows TC 0x00419776,
+    // AP 0x00418186 and FL 0x00418f4e.
+    return engine3d::distance(a, b);
 }
 
 struct HeapEntry {
@@ -109,11 +98,7 @@ GalaxyRoutes::GalaxyRoutes(Diagnostic diagnostic)
     static_assert(sizeof(Gate) == 32 && offsetof(Gate, scaledPosition) == 16);
     static_assert(offsetof(Sector, travelDistance) == 208 && sizeof(CacheEntry) == 4);
     static_assert(std::endian::native == std::endian::little);
-#ifdef _WIN32
     static_assert(sizeof(Sector) == 224);
-#else
-    static_assert(sizeof(Sector) == 212);
-#endif
     clear();
 }
 
@@ -155,10 +140,9 @@ const Gate& GalaxyRoutes::gate(SectorCoord s, int slot) const {
     return sectors_[index(s)].gates.at(slot);
 }
 
-// ORIGINAL_BUG: [port] Retail accepts gate 6 in a six-element array, writing over the sector owner
+// ORIGINAL_BUG: Retail accepts gate 6 in a six-element array, writing over the sector owner
 // and route-search state. GS_AddGate writes four destination bytes and 12 position bytes.
-// On Linux, eight position bytes spill into the next sector at interior array entries.
-// Windows position writes stay in the current sector. Emulate the alias with bounded byte copies.
+// The Windows sector has space for the entire aliased slot, including its padding.
 Gate GalaxyRoutes::readGateSlot(SectorCoord s, int slot) const {
     if (slot != kGateCount) {
         return gate(s, slot);
@@ -166,11 +150,7 @@ Gate GalaxyRoutes::readGateSlot(SectorCoord s, int slot) const {
     Gate value;
     const auto bytes = std::as_bytes(std::span{sectors_});
     auto tail = bytes.subspan(index(s) * sizeof(Sector) + kGateCount * sizeof(Gate));
-    const auto n = std::min(tail.size(), sizeof(Gate));
-    std::memcpy(&value, tail.data(), n);
-    if (n < sizeof(Gate)) {
-        std::memcpy(reinterpret_cast<std::byte*>(&value) + n, routes_.data(), sizeof(Gate) - n);
-    }
+    std::memcpy(&value, tail.data(), sizeof(Gate));
     return value;
 }
 
@@ -181,11 +161,7 @@ void GalaxyRoutes::writeGateSlot(SectorCoord s, int slot, const Gate& value) {
     }
     auto bytes = std::as_writable_bytes(std::span{sectors_});
     auto tail = bytes.subspan(index(s) * sizeof(Sector) + kGateCount * sizeof(Gate));
-    const auto n = std::min(tail.size(), sizeof(Gate));
-    std::memcpy(tail.data(), &value, n);
-    if (n < sizeof(Gate)) {
-        std::memcpy(routes_.data(), reinterpret_cast<const std::byte*>(&value) + n, sizeof(Gate) - n);
-    }
+    std::memcpy(tail.data(), &value, sizeof(Gate));
 }
 
 // Linux 0x081505c0 | Windows 0x00418700

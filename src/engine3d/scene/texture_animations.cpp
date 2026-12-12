@@ -251,7 +251,7 @@ void TextureAnimations::setRange(std::span<InstanceTexture> animations, Word til
         if (!tile || count <= 0) {
             continue;
         }
-        auto columns = Word(integerSquareRoot(count, count));
+        auto columns = Word(integerSquareRoot(count));
         if (!columns) {
             continue;
         }

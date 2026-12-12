@@ -3,8 +3,9 @@
 #include "engine3d/fixed_math.hpp"
 
 #include <algorithm>
-#include <ctime>
+#include <chrono>
 #include <stdexcept>
+#include <thread>
 #include <utility>
 
 #ifdef _WIN32
@@ -33,15 +34,13 @@ std::int64_t performanceFrequency() {
     return frequency.QuadPart;
 }
 #else
-std::optional<std::int64_t> realtimeMilliseconds() {
-    timespec now{};
-    if (clock_gettime(CLOCK_REALTIME, &now) != 0) {
-        return {};
-    }
-    // ORIGINAL_BEHAVIOR: [port] Linux multiplies realtime seconds in a 32-bit register before widening.
-    // Windows measures elapsed time with its performance counter.
-    auto secondsMs = static_cast<std::int32_t>(static_cast<std::uint32_t>(now.tv_sec) * 1000u);
-    return std::int64_t(secondsMs) + now.tv_nsec / 1000000;
+std::optional<std::int64_t> performanceCounter() {
+    using namespace std::chrono;
+    return duration_cast<nanoseconds>(steady_clock::now().time_since_epoch()).count();
+}
+
+constexpr std::int64_t performanceFrequency() {
+    return 1000000000;
 }
 #endif
 
@@ -52,17 +51,10 @@ int advance(int now, int& previous) {
 }
 }
 
-#ifdef _WIN32
-GameClock::GameClock(ClockState& clock)
-    : GameClock(clock, ClockPlatform::WindowsPerformanceCounter, performanceCounter, performanceFrequency()) {
-}
-#else
-GameClock::GameClock(ClockState& clock)
-    : GameClock(clock, ClockPlatform::LinuxRealtime, realtimeMilliseconds, 1000) {}
-#endif
+GameClock::GameClock(ClockState& clock) : GameClock(clock, performanceCounter, performanceFrequency()) {}
 
-GameClock::GameClock(ClockState& clock, ClockPlatform platform, Counter counter, std::int64_t frequency)
-    : state_(clock), platform_(platform), counter_(std::move(counter)), divisor_(frequency / 1000) {
+GameClock::GameClock(ClockState& clock, Counter counter, std::int64_t frequency)
+    : state_(clock), counter_(std::move(counter)), divisor_(frequency / 1000) {
     if (!counter_ || divisor_ < 1) {
         throw std::invalid_argument("game clock requires a millisecond counter");
     }
@@ -77,34 +69,35 @@ void GameClock::S_InitGameClocks() {
     }
 }
 
-// Linux 0x081683e0 | Windows 0x005003a0
+// Windows TC 0x004d1c70, AP 0x004d1df0, FL 0x005003a0
 std::int32_t GameClock::S_UpdateGameClocks() {
-    auto tick = counter_();
-    if (!tick) {
-        return 0;
-    }
-    auto elapsed = *tick - baseline_;
-    if (platform_ == ClockPlatform::WindowsPerformanceCounter) {
-        while (elapsed / divisor_ == 0) {
-            tick = counter_();
-            if (!tick) {
-                return 0;
-            }
-            elapsed = *tick - baseline_;
+    // Wait for a whole millisecond and carry fractional ticks into the next update.
+    std::int64_t elapsed;
+    for (;;) {
+        auto tick = counter_();
+        if (!tick) {
+            return 0;
         }
+        elapsed = *tick - baseline_;
+        if (elapsed / divisor_ != 0) {
+            break;
+        }
+        // ORIGINAL_DEVIATION: Retail spins here. Give the CPU back while waiting,
+        // then read the actual elapsed time so a late wakeup still counts.
+#ifdef _WIN32
+        // A Windows Sleep can round a sub-millisecond wait up to a full system tick.
+        std::this_thread::yield();
+#else
+        std::this_thread::sleep_for(std::chrono::nanoseconds((divisor_ - elapsed) * 1000000 / divisor_));
+#endif
     }
     const auto ms = static_cast<std::int32_t>(elapsed / divisor_);
-    baseline_ = *tick - elapsed % divisor_;
+    baseline_ += elapsed - elapsed % divisor_;
     state_.realTimeMs = add(state_.realTimeMs, ms);
     if (nextStep_) {
         state_.gameTimeMs = add(state_.gameTimeMs, std::exchange(nextStep_, 0));
     } else {
-        // ORIGINAL_BEHAVIOR: [port] Linux advances game time on repeated calls in one wall-clock millisecond.
-        // Windows waits for a new millisecond and applies TI's adaptive warp multiplier.
-        int scale = state_.timeScale;
-        if (platform_ == ClockPlatform::WindowsPerformanceCounter) {
-            scale = fixedMul(scale, state_.warpMultiplier);
-        }
+        const int scale = fixedMul(state_.timeScale, state_.warpMultiplier);
         state_.gameTimeMs = add(state_.gameTimeMs, fixedMul(std::clamp(ms, 1, 200), scale));
     }
     if (timeChanged) {

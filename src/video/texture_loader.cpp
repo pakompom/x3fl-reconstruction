@@ -1,5 +1,6 @@
 #include "bitmap.hpp"
 #include "system/ascii.hpp"
+#include "system/settings.hpp"
 
 namespace x3::video {
 using system::endsIgnoreCase;
@@ -64,7 +65,8 @@ BitmapRef TextureLoader::X_LoadTextureWithFallback(std::string_view file, std::u
                 return readDeviceDDS(*bytes, flags, levels);
             }
 #endif
-            return S_ReadDDS(*bytes, flags, levels, quality);
+            int pressure = deviceSettings ? deviceSettings->cachePressure : 0;
+            return S_ReadDDS(*bytes, flags, levels, quality - pressure);
         }
         return {};
     };

@@ -1,4 +1,5 @@
 #include "game/data.hpp"
+#include "game/profile.hpp"
 #include "sector/sector_world.hpp"
 
 #include <algorithm>
@@ -21,8 +22,12 @@ Basis axisRotation(Vec3 axis, int angle) {
     double x = float(axis.x) / kFixedOne;
     double y = float(axis.y) / kFixedOne;
     double z = float(axis.z) / kFixedOne;
-    float turn = float(angle) / kFixedOne;
-    double radians = (turn + turn) * 3.1415927f;
+    // TC 0x004efe3c and AP 0x004f051c retain the x87 product. FL 0x00455519
+    // rounds it to a float before promoting the angle to double.
+    double radians = (double(angle) / kFixedOne) * 6.2831855f;
+    if (gameEdition() == GameEdition::FL) {
+        radians = float(radians);
+    }
     double c = std::cos(radians);
     double s = std::sin(radians);
     double k = 1 - c;

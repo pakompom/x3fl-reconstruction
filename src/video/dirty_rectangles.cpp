@@ -1,8 +1,6 @@
 #include "display.hpp"
 
 #include <algorithm>
-#include <cstdio>
-#include <cstdlib>
 
 namespace x3::video {
 namespace {
@@ -273,23 +271,10 @@ void mergeRuns(Bitmap& bitmap) {
     bitmap.dirtyRectCount = std::int16_t(end - list.begin());
 }
 
-// W_Clear. Linux 0x0819ad50 | Windows 0x004f4730
-void clearRegion(Display& screen, Bitmap* source, EBMRect area) {
-#ifdef _WIN32
-    if (!source) {
-        screen.fill(screen.full(), 0);
-        return;
-    }
-    // ORIGINAL_BUG: [port] Windows derives the memory-surface clear byte count from source X, leaving pixels
-    // intact when the display callback passes zero. Linux logs the stub diagnostic and aborts.
-    (void)area;
-#else
-    (void)screen;
-    (void)source;
-    (void)area;
-    std::fputs("../X3/s_linux/sdl2/svideo.cpp : W_Clear : 1379 : dStub\n", stderr);
-    std::abort();
-#endif
+// W_Clear. Windows TC 0x004daca0, AP 0x004db3d0, FL 0x004f4730
+void clearDisplay(Display& screen) {
+    // Direct3D clears the whole target even for a single dirty rectangle.
+    screen.fill(screen.full(), 0);
 }
 
 void blitRegion(Display& screen, EBMDisplay& layer, EBMRect area, int x, int y) {
@@ -297,7 +282,7 @@ void blitRegion(Display& screen, EBMDisplay& layer, EBMRect area, int x, int y) 
         return;
     }
     if (layer.flags & 8) {
-        clearRegion(screen, nullptr, {std::int16_t(x), std::int16_t(y), area.width, area.height});
+        clearDisplay(screen);
         return;
     }
     screen.stretch(layer.bitmap, {area.x, area.y, area.x + area.width, area.y + area.height},
@@ -318,18 +303,9 @@ void blitFullRegion(Display& screen, EBMDisplay& layer, int x, int y) {
 // S_UpdatePointArray. Linux 0x0819b3f0 | Windows 0x004f52f0
 void updatePoints(Display& screen, EBMDisplay& layer, const std::vector<EBMDisplayPoint>& points, int x,
                   int y) {
-#ifdef _WIN32
     for (auto p : points) {
         blitRegion(screen, layer, {p.x, p.y, 1, 1}, p.x + x, p.y + y);
     }
-#else
-    (void)screen;
-    (void)layer;
-    (void)points;
-    (void)x;
-    (void)y;
-    std::fputs("../X3/s_linux/sdl2/svideo.cpp : S_UpdatePointArray : 1716 : dStub\n", stderr);
-#endif
 }
 
 // X_OptimizeDirtyRectangles. Linux 0x080c3c30 | Windows 0x00500e00
@@ -340,13 +316,11 @@ void optimize(Display& screen, EBMDisplay& layer, int x, int y,
         bitmap.tables->dirtyRects.empty()) {
         return;
     }
+    // ORIGINAL_BUG: W_Clear derives the memory-surface byte count from source X.
+    // This callback passes zero, so previous regions leave the source bitmap intact.
     auto& rects = bitmap.tables->dirtyRects;
     if (bitmap.dirtyRectCount >= kMaxRectangles) {
         blitFullRegion(screen, layer, x, y);
-        if (layer.flags & EBMDisplay::TrackPreviousRegions) {
-            clearRegion(screen, &bitmap,
-                        {layer.sourceX, layer.sourceY, layer.bounds.width, layer.bounds.height});
-        }
         layer.regionCount = -1;
         layer.previousPoints.clear();
     } else {
@@ -364,11 +338,8 @@ void optimize(Display& screen, EBMDisplay& layer, int x, int y,
                 for (int i = 0; i < current; ++i) {
                     X_InvalidateDisplayRegion(bitmap, layer.regions[i], false);
                 }
-                for (int i = 0; i < bitmap.dirtyRectCount; ++i) {
-                    auto area = rects[i];
-                    area.x += dx;
-                    area.y += dy;
-                    clearRegion(screen, nullptr, area);
+                if (bitmap.dirtyRectCount > 0) {
+                    clearDisplay(screen);
                 }
                 std::swap(layer.regions, rects);
                 bitmap.dirtyRectCount = std::int16_t(current);
@@ -385,12 +356,6 @@ void optimize(Display& screen, EBMDisplay& layer, int x, int y,
             blitRegion(screen, layer, area, area.x + dx, area.y + dy);
         }
         if (layer.flags & EBMDisplay::TrackPreviousRegions) {
-            for (auto point : layer.points) {
-                clearRegion(screen, &bitmap, {point.x, point.y, 1, 1});
-            }
-            for (int i = 0; i < bitmap.dirtyRectCount; ++i) {
-                clearRegion(screen, &bitmap, rects[i]);
-            }
             layer.regionCount = bitmap.dirtyRectCount;
             std::swap(rects, layer.regions);
             std::swap(layer.previousPoints, layer.points);

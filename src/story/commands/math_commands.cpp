@@ -1,6 +1,7 @@
 #include "math_commands.hpp"
 
 #include "engine3d/fixed_math.hpp"
+#include "game/profile.hpp"
 #include "story/native/native_commands.hpp"
 
 #include <algorithm>
@@ -75,27 +76,20 @@ void writeVector(const Value& dst, Vec3 value) {
     a->elements[2] = value.z;
 }
 
-// SB_SigmoidInterpolate. Linux 0x080aa7b0 | Windows in SE dispatcher 0x004c89e0
-Int sigmoid(Int xMin, Int xMax, Int yMin, Int yMax, Int x) {
-    const float fraction = (float(x) - float(xMin)) / (float(xMax) - float(xMin));
-    const float e = std::exp((fraction - 0.5f) * -15.0f);
-    return truncateToWord((float(yMax) - float(yMin)) / (e + 1.0f) + float(yMin));
-}
-
-// ORIGINAL_BEHAVIOR: [port] Windows rounds one reciprocal before either product.
-// Even x / x can then fall just below 1 and change the final integer.
-auto curveDivision(Int denominator) {
-#ifdef _WIN32
-    return [reciprocal = 1.0 / denominator](double n) { return n * reciprocal; };
-#else
-    return [denominator](double n) { return n / denominator; };
-#endif
+// SB_SigmoidInterpolate. TC 0x004a65c0 and AP 0x004a5f50 use x87, FL 0x004c9ee3 uses single precision.
+template <class Real> Int sigmoid(Int xMin, Int xMax, Int yMin, Int yMax, Int x) {
+    const Real fraction = (Real(x) - Real(xMin)) / (Real(xMax) - Real(xMin));
+    const Real e = std::exp((fraction - Real(0.5)) * Real(-15));
+    return truncateToWord((Real(yMax) - Real(yMin)) / (e + Real(1)) + Real(yMin));
 }
 
 // SB_LogarithmicScale, SB_ExponentialScale. Linux 0x080aa690, 0x080aa720 | Windows in SE dispatcher 0x004c89e0
 Int scaled(Int x, Int xMin, Int xMax, Int yMin, Int yMax, bool logarithmic) {
     const auto limit = std::min(std::max(x, xMin), xMax);
-    const auto normalize = curveDivision(xMin);
+    // TC 0x004a64e0 and AP 0x004a5e70 divide directly. FL rounds the reciprocal before multiplication.
+    const auto normalize = [xMin](double n) {
+        return gameEdition() == GameEdition::FL ? n * (1.0 / xMin) : n / xMin;
+    };
     const double v = normalize(limit);
     const double max = normalize(xMax);
     auto curve = [&](double u) { return logarithmic ? std::log(u) : std::exp(u); };
@@ -106,9 +100,16 @@ Int scaled(Int x, Int xMin, Int xMax, Int yMin, Int yMax, bool logarithmic) {
 Int cubic(Int cx, Int cy, Int dx, Int dy, Int denominator, Int numerator, Int x) {
     // ORIGINAL_BEHAVIOR: The clamping range is based on the center coordinate, independently of dx.
     const double t = std::min(double(cx), std::max(double(sub(0, cx)), double(sub(x, cx))));
-    const auto divide = curveDivision(denominator);
-    const double a = (dy - divide(double(dx) * numerator)) / (double(dx) * dx * dx);
-    return truncateToWord(a * t * t * t + divide(t * numerator) + cy);
+    const double dx3 = double(dx) * dx * dx;
+    // TC 0x004a6680 and AP 0x004a6010 factor out t. The operation order affects integer truncation.
+    if (gameEdition() != GameEdition::FL) {
+        const double slope = double(numerator) / denominator;
+        const double a = (dy - slope * dx) / dx3;
+        return truncateToWord((a * (t * t) + slope) * t + cy);
+    }
+    const double reciprocal = 1.0 / denominator;
+    const double a = (dy - double(dx) * numerator * reciprocal) / dx3;
+    return truncateToWord(a * t * t * t + t * numerator * reciprocal + cy);
 }
 
 // SE_PointInsideSphereArray. Linux 0x080bc720 | Windows 0x004cc900
@@ -230,8 +231,10 @@ std::optional<NativeResult> dispatchMathCommand(std::uint16_t command, std::span
     switch (command) {
     case SE_LinFunc:
         return nativeReturn(mapClampedRange(n(0), n(1), n(2), n(3), n(4)));
-    case SE_SmoothInterpolate:
-        return nativeReturn(sigmoid(n(0), n(1), n(2), n(3), n(4)));
+    case SE_SmoothInterpolate: {
+        auto interpolate = gameEdition() == GameEdition::FL ? sigmoid<float> : sigmoid<double>;
+        return nativeReturn(interpolate(n(0), n(1), n(2), n(3), n(4)));
+    }
     case SE_LogFunc:
     case SE_ExpFunc:
         return nativeReturn(scaled(n(0), n(1), n(2), n(3), n(4), command == SE_LogFunc));
@@ -293,7 +296,7 @@ std::optional<NativeResult> dispatchMathCommand(std::uint16_t command, std::span
     case SE_MulDivFix:
         return nativeReturn(mulDiv(n(0), n(1), n(2)));
     case SE_Sqrt:
-        return nativeReturn(Int(engine3d::integerSquareRoot(n(0), std::uint32_t(n(0)))));
+        return nativeReturn(Int(engine3d::integerSquareRoot(n(0))));
     case SE_Sin:
         return nativeReturn(sine(Angle(n(0))));
     case SE_Cos:

@@ -3,12 +3,12 @@
 #include <algorithm>
 #include <cstddef>
 #include <span>
-#include <vector>
 
 namespace x3::system {
 
+// The order of equal keys affects Story arrays, collision candidates and duplicate catalog entries.
 // shortsort and qsort in the CRT linked into X3FL.exe. Windows 0x0052c6d0, 0x0052c7b0
-template <class T, class Compare> void microsoftSort(std::span<T> items, const Compare& compare) {
+template <class T, class Compare> void nativeSort(std::span<T> items, const Compare& compare) {
     while (items.size() > 8) {
         const auto high = static_cast<std::ptrdiff_t>(items.size() - 1);
         std::ptrdiff_t middle = items.size() / 2;
@@ -48,15 +48,15 @@ template <class T, class Compare> void microsoftSort(std::span<T> items, const C
         auto lowPart = items.first(right + 1);
         auto highPart = items.subspan(left);
         if (lowPart.size() < highPart.size()) {
-            microsoftSort(lowPart, compare);
+            nativeSort(lowPart, compare);
             items = highPart;
         } else {
-            microsoftSort(highPart, compare);
+            nativeSort(highPart, compare);
             items = lowPart;
         }
     }
     // ORIGINAL_BEHAVIOR: [port] For eight or fewer records, the Windows CRT moves the first maximum to the
-    // back, even for ties. The Linux merge keeps tied records in input order.
+    // back, even for ties.
     while (items.size() > 1) {
         std::size_t maximum = 0;
         for (std::size_t i = 1; i < items.size(); ++i) {
@@ -67,49 +67,6 @@ template <class T, class Compare> void microsoftSort(std::span<T> items, const C
         std::swap(items[maximum], items.back());
         items = items.first(items.size() - 1);
     }
-}
-
-namespace detail {
-
-// Glibc qsort merge order called from SV_ArrayQSortByName/Number. Linux 0x080b2d30, 0x080b3090
-template <class T, class Compare>
-void glibcMerge(std::span<T> items, std::span<T> work, const Compare& compare) {
-    if (items.size() < 2) {
-        return;
-    }
-    const auto middle = items.size() / 2;
-    glibcMerge(items.first(middle), work, compare);
-    glibcMerge(items.subspan(middle), work, compare);
-    std::size_t left = 0;
-    std::size_t right = middle;
-    std::size_t out = 0;
-    while (left < middle && right < items.size()) {
-        if (compare(items[left], items[right]) <= 0) {
-            work[out++] = std::move(items[left++]);
-        } else {
-            work[out++] = std::move(items[right++]);
-        }
-    }
-    while (left < middle) {
-        work[out++] = std::move(items[left++]);
-    }
-    std::move(work.begin(), work.begin() + out, items.begin());
-}
-
-} // namespace detail
-
-template <class T, class Compare>
-void nativeSort(std::span<T> items, const Compare& compare, std::span<T> work = {}) {
-#ifdef _WIN32
-    microsoftSort(items, compare);
-#else
-    std::vector<T> storage;
-    if (work.size() < items.size()) {
-        storage.resize(items.size());
-        work = storage;
-    }
-    detail::glibcMerge(items, work, compare);
-#endif
 }
 
 } // namespace x3::system

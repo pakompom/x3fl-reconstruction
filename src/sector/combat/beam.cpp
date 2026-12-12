@@ -83,15 +83,9 @@ void SectorWeapons::updateArcGeometry(SectorObject& bullet) {
     auto random = [&](int maximum) { return combat.effects.randomInteger(maximum); };
     auto jitter = [&] { return sub(random(2048), 1024); };
     Euler angles = directionAngles(engine3d::forwardAxis(bullet.flight.orientation));
-#ifdef _WIN32
     angles.beta = Angle(add(angles.beta, jitter()));
     angles.alpha = Angle(add(angles.alpha, jitter()));
     angles.gamma = random(kFixedOne);
-#else
-    angles.gamma = random(kFixedOne);
-    angles.beta = Angle(add(angles.beta, jitter()));
-    angles.alpha = Angle(add(angles.alpha, jitter()));
-#endif
     fromEuler(bullet.flight.orientation, angles);
     bullet.instanceSize = fixedDiv(1000, zScale);
     bullet.instanceScale = {kFixedOne, kFixedOne, zScale};

@@ -68,7 +68,7 @@ void PlayerInput::CL_SynthesizeKeyPress(Game& game, int raw, int shift) {
 }
 
 // Device processing in CL_ProcessPlayerInput. Linux 0x08059c40 | Windows 0x004d0250.
-void PlayerInput::translateDevices(Game& game, bool turret) {
+void PlayerInput::translateDevices(Game& game, bool hasShip) {
     auto& input = game.video.input;
     auto& matrix = game.state.matrix;
     auto count = [&](int action) {
@@ -83,6 +83,10 @@ void PlayerInput::translateDevices(Game& game, bool turret) {
             CL_SynthesizeKeyPress(game, GameKey::JoystickButton1 + button, shift);
         }
     }
+    // Joystick buttons can switch the active cockpit before the axis bindings are read.
+    auto& manager = game.instruments.manager;
+    auto* cockpit = hasShip ? manager.find(manager.activeCockpitId) : nullptr;
+    const bool turret = cockpit && cockpit->cockpitNumber > 0;
     for (int axis = 0; axis < 8; ++axis) {
         if (axisEnabled(input, axis)) {
             bool modifier = (input.joystickButtons & matrix.modifierMasks[axis == 2 || axis == 3]) != 0;
@@ -134,13 +138,15 @@ void PlayerInput::translateDevices(Game& game, bool turret) {
 }
 
 // CL_ProcessPlayerInput. Linux 0x08059c40 | Windows 0x004d0250
-void PlayerInput::CL_ProcessPlayerInput(Game& game, presentation::Cockpit* cockpit,
-                                        sector::SectorObject* ship, bool processControls) {
-    bool turret = ship && cockpit && cockpit->cockpitNumber > 0;
-    translateDevices(game, turret);
-    if (ship) {
-        flight(game, cockpit, *ship, processControls);
-    }
+void PlayerInput::CL_ProcessPlayerInput(Game& game, sector::SectorObject* ship, bool processControls) {
+    const int shipId = ship ? ship->id : 0;
+    translateDevices(game, ship != nullptr);
+    // Input runs immediately. Keep the poll's ship, but look up the cockpit again for flight.
+    // Windows TC 0x0041230f, AP 0x00410cff, FL 0x004d0f6a.
+    auto& manager = game.instruments.manager;
+    ship = shipId ? game.world.find(shipId) : nullptr;
+    auto* cockpit = ship ? manager.find(manager.activeCockpitId) : nullptr;
+    const bool turret = cockpit && cockpit->cockpitNumber > 0;
     auto& bindings = game.state.matrix.mouse[turret];
     int delta[2]{};
     for (int axis = 0; axis < 2; ++axis) {
@@ -150,6 +156,9 @@ void PlayerInput::CL_ProcessPlayerInput(Game& game, presentation::Cockpit* cockp
                 engine3d::add(delta[(binding - AxisAction::MouseHorizontal) % 2],
                               axis ? game.video.input.dy : game.video.input.dx);
         }
+    }
+    if (ship) {
+        flight(game, cockpit, *ship, processControls);
     }
     if (delta[0] || delta[1]) {
         game.queue(150, "InputMouseDelta", {delta[0], delta[1]});

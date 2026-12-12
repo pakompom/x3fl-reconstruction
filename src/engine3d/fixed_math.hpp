@@ -113,7 +113,7 @@ constexpr Word fixedMul(Word a, Word b) {
     return wrap((std::int64_t(a) * b + 0x8000) >> 16);
 }
 
-std::uint32_t integerSquareRoot(Word value, std::uint32_t callerAccumulator);
+std::uint32_t integerSquareRoot(Word value);
 Word truncateToWord(double value);
 
 namespace detail {

@@ -1,5 +1,7 @@
 #include "fixed_math.hpp"
 
+#include "game/profile.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -10,64 +12,11 @@ namespace x3::engine3d {
 namespace {
 constexpr double kTau = std::numbers::pi * 2.0;
 constexpr float kTauFloat = std::numbers::pi_v<float> * 2.0f;
-
-#if !defined(_WIN32) && !defined(__GLIBC__)
-// Linux X_EulerToRotationMatrix uses glibc sincosf. A one-ULP difference can
-// change a fixed-point matrix element after multiplication and truncation.
-// Its unsigned 16-bit angles restrict range reduction to one revolution.
-//
-// Polynomial coefficients from Arm optimized-routines v23.01, math/sincosf_data.c.
-// Copyright (c) 2018-2019, Arm Limited.
-//
-// Permission is hereby granted, free of charge, to any person obtaining a copy
-// of this software and associated documentation files (the "Software"), to deal
-// in the Software without restriction, including without limitation the rights
-// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-// copies of the Software, and to permit persons to whom the Software is
-// furnished to do so, subject to the following conditions:
-//
-// The above copyright notice and this permission notice shall be included in all
-// copies or substantial portions of the Software.
-//
-// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-// SOFTWARE.
-std::array<float, 2> linuxEulerSinCos(float radians) {
-    const int quadrant = static_cast<int>(radians * (2.0 / std::numbers::pi) + 0.5);
-    const double x = radians - quadrant * (std::numbers::pi / 2.0);
-    const double x2 = x * x;
-    const double x3 = x * x2;
-    const double x4 = x2 * x2;
-    const float sine = static_cast<float>((x - x3 * 0x1.555545995a603p-3) +
-                                          x3 * x2 * (0x1.1107605230bc4p-7 - x2 * 0x1.994eb3774cf24p-13));
-    const float cosine = static_cast<float>((1.0 - x2 * 0x1.ffffffd0c621cp-2 + x4 * 0x1.55553e1068f19p-5) +
-                                            x4 * x2 * (-0x1.6c087e89a359dp-10 + x2 * 0x1.99343027bf8c3p-16));
-    switch (quadrant & 3) {
-    case 1:
-        return {cosine, -sine};
-    case 2:
-        return {-sine, -cosine};
-    case 3:
-        return {-cosine, sine};
-    default:
-        return {sine, cosine};
-    }
-}
-#endif
 } // namespace
 
-// Linux 0x08185080 | Windows 0x00432aa0
-std::uint32_t integerSquareRoot(Word value, [[maybe_unused]] std::uint32_t callerAccumulator) {
-    // ORIGINAL_BUG: [port] The Linux helper starts with its caller's EAX. The Windows helper clears it.
-#ifdef _WIN32
+// Windows FL 0x00432aa0, AP 0x004f2491, TC 0x004f1db1
+std::uint32_t integerSquareRoot(Word value) {
     unsigned result = 0;
-#else
-    unsigned result = callerAccumulator;
-#endif
     for (unsigned bit = 0x40000000u; bit; bit >>= 2) {
         if (value >= int(bit) && sub(value, int(bit)) >= int(result)) {
             value = sub(sub(value, int(bit)), int(result));
@@ -155,16 +104,10 @@ const TrigTables& tables() {
 }
 
 double magnitude(Vec3 v) {
-    return std::sqrt(double(v.x) * v.x + double(v.y) * v.y + double(v.z) * v.z);
-}
-
-double normalizeComponent(Word component, double divisor) {
-#ifdef _WIN32
-    // MSVC reused a reciprocal for all components, visible at 0x00432b30 and 0x0050fde0.
-    return component * (1.0 / divisor);
-#else
-    return component / divisor;
-#endif
+    const double x = double(v.x) * v.x;
+    const double y = double(v.y) * v.y;
+    const double z = double(v.z) * v.z;
+    return std::sqrt(gameEdition() == GameEdition::FL ? x + y + z : z + y + x);
 }
 
 Vec3 normalizeWithMessage(Vec3 v, Diagnostic report, const char* message) {
@@ -174,10 +117,9 @@ Vec3 normalizeWithMessage(Vec3 v, Diagnostic report, const char* message) {
         }
         return v;
     }
-    const auto divisor = magnitude(v) / kFixedOne;
-    return {truncateToWord(normalizeComponent(v.x, divisor)),
-            truncateToWord(normalizeComponent(v.y, divisor)),
-            truncateToWord(normalizeComponent(v.z, divisor))};
+    // Windows FL 0x00432b30, AP 0x0049c8b0, TC 0x0049a250 reuse the reciprocal.
+    const double inverse = kFixedOne / magnitude(v);
+    return {truncateToWord(v.x * inverse), truncateToWord(v.y * inverse), truncateToWord(v.z * inverse)};
 }
 } // namespace
 
@@ -193,14 +135,16 @@ Vec3 cross(Vec3 a, Vec3 b) {
 
 // Linux 0x080e7630 | Windows inlined, e.g. 0x00419ef0 after position subtraction
 Word length(Vec3 v) {
+    // TC 0x0046a4c0 and AP 0x0042f850 round the sum to float on the stack before
+    // FSQRT. FL uses single precision for both the sum and the square root.
+    if (gameEdition() != GameEdition::FL) {
+        const float sum = static_cast<float>(double(v.x) * v.x + double(v.y) * v.y + double(v.z) * v.z);
+        return truncateToWord(std::sqrt(double(sum)));
+    }
     const float x = static_cast<float>(v.x);
     const float y = static_cast<float>(v.y);
     const float z = static_cast<float>(v.z);
-#ifdef _WIN32
     return truncateToWord(std::sqrt(x * x + y * y + z * z));
-#else
-    return truncateToWord(std::sqrt(double(x * x + y * y + z * z)));
-#endif
 }
 
 // Linux 0x080e75c0 | Windows 0x00419ef0
@@ -221,10 +165,15 @@ Vec3 normalizeTo(Vec3 v, Word targetLength, Diagnostic report) {
         }
         return v;
     }
-    const auto len = magnitude(v);
-    return {truncateToWord(double(v.x) * targetLength / len),
-            truncateToWord(double(v.y) * targetLength / len),
-            truncateToWord(double(v.z) * targetLength / len)};
+    const double inverse = 1.0 / magnitude(v);
+    // AP 0x0042f970 and TC 0x004ef9c0 multiply the reciprocal by the target length first.
+    if (gameEdition() != GameEdition::FL) {
+        const double factor = targetLength * inverse;
+        return {truncateToWord(v.x * factor), truncateToWord(v.y * factor), truncateToWord(v.z * factor)};
+    }
+    return {truncateToWord(double(v.x) * targetLength * inverse),
+            truncateToWord(double(v.y) * targetLength * inverse),
+            truncateToWord(double(v.z) * targetLength * inverse)};
 }
 
 // Linux inlined in 0x080c9f50 | Windows inlined in 0x00510370
@@ -252,7 +201,7 @@ Angle atan2Angle(Word x, Word y) {
     if (radians < 0) {
         radians += kTau;
     }
-    return static_cast<Angle>(truncateToWord(radians / kTau * kFixedOne));
+    return static_cast<Angle>(truncateToWord(radians * (kFixedOne / kTau)));
 }
 
 // Linux inlined in 0x0808abd0 | Windows inlined in 0x004a9dc0
@@ -292,23 +241,29 @@ void setIdentity(Basis& out) {
 
 // Linux 0x080c6d60 | Windows 0x0050d980
 void fromEuler(Basis& out, Euler a) {
+    if (gameEdition() != GameEdition::FL) {
+        // TC 0x004efb90 and AP 0x004f0270 keep the angles and trigonometric values
+        // in x87 registers. Only three intermediate values spill to float.
+        auto radians = [](Angle angle) { return double(angle) * (kTauFloat / kFixedOne); };
+        const double alpha = radians(a.alpha), beta = radians(a.beta), gamma = radians(a.gamma);
+        const double sa = std::sin(alpha), ca = std::cos(alpha);
+        const double sb = std::sin(beta), cb = std::cos(beta);
+        const double sg = std::sin(gamma), cg = std::cos(gamma);
+        const double sbSg = float(sb * sg), sbCg = float(sb * cg);
+        auto fixed = [](double x) { return truncateToWord(x * kFixedOne); };
+        out.setAxis(0, {fixed(cg * ca + (sb * sg) * sa), fixed(cb * sg), fixed(cg * sa - sbSg * ca)});
+        out.setAxis(1, {fixed(sbCg * sa - sg * ca), fixed(cg * cb), fixed(-sg * sa - sbCg * ca)});
+        out.setAxis(2, {fixed(-cb * sa), fixed(float(sb)), fixed(ca * cb)});
+        return;
+    }
     auto sinCos = [](Angle angle) -> std::array<float, 2> {
         float radians = static_cast<float>(angle) / kFixedOne * kTauFloat;
-#ifdef _WIN32
         // ORIGINAL_BEHAVIOR: The Windows SSE2 math library rounds these two angles one ULP
         // above the double-precision result narrowed to float.
         const double r = radians;
         const float s = angle == 0x21d2 ? 0x1.79d8d0p-1f : static_cast<float>(std::sin(r));
         const float c = angle == 0xf287 ? 0x1.e4433cp-1f : static_cast<float>(std::cos(r));
         return {s, c};
-#elif defined(__GLIBC__)
-        float s;
-        float c;
-        ::sincosf(radians, &s, &c);
-        return {s, c};
-#else
-        return linuxEulerSinCos(radians);
-#endif
     };
     const auto [sa, ca] = sinCos(static_cast<Angle>(a.alpha));
     const auto [sb, cb] = sinCos(static_cast<Angle>(a.beta));
@@ -531,12 +486,10 @@ Quaternion multiplyUnit(Quaternion a, Quaternion b, Diagnostic report) {
         }
         return {};
     }
-    const double divisor =
-        std::sqrt(double(v.x) * v.x + double(v.y) * v.y + double(v.z) * v.z + double(real) * real) /
-        kFixedOne;
-    return {
-        truncateToWord(normalizeComponent(real, divisor)), truncateToWord(normalizeComponent(v.x, divisor)),
-        truncateToWord(normalizeComponent(v.y, divisor)), truncateToWord(normalizeComponent(v.z, divisor))};
+    const double inverse = kFixedOne / std::sqrt(double(v.x) * v.x + double(v.y) * v.y + double(v.z) * v.z +
+                                                 double(real) * real);
+    return {truncateToWord(real * inverse), truncateToWord(v.x * inverse), truncateToWord(v.y * inverse),
+            truncateToWord(v.z * inverse)};
 }
 
 // Linux 0x080c9b80 | Windows 0x00510070
@@ -552,13 +505,8 @@ Quaternion slerp(Quaternion first, Quaternion second, Word fraction) {
     if (denominator == 0) {
         return first;
     }
-    auto weight = [&](double part) {
-#ifdef _WIN32
-        return std::sin(part * arc) * (1.0 / denominator);
-#else
-        return std::sin(part * arc) / denominator;
-#endif
-    };
+    const double inverse = 1.0 / denominator;
+    auto weight = [&](double part) { return std::sin(part * arc) * inverse; };
     const double a = weight(1.0 - t);
     const double b = cosineAngle < 0 ? -weight(t) : weight(t);
     auto blend = [&](Word x, Word y) { return truncateToWord((unit(x) * a + unit(y) * b) * kFixedOne); };

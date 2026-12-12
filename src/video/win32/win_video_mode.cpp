@@ -31,7 +31,6 @@ int S_GetD3DFormatColorDepth(D3DFORMAT format) {
 // Texture format selection in S_Create3DDevice. Windows 0x004f2370 | Linux sets fixed depths in 0x0816d1f0.
 void selectTextureDepths(IDirect3DDevice9& device, TextureLoader& textures, system::SystemState& settings) {
     textures.imageDevice = &device;
-    textures.deviceSettings = &settings;
     D3DDEVICE_CREATION_PARAMETERS params{};
     D3DDISPLAYMODE mode{};
     IDirect3D9* d3d{};

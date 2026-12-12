@@ -13,8 +13,7 @@ namespace x3 {
 // Resource state shared by the startup, game-object and scene loaders.
 class GameData {
 public:
-    explicit GameData(std::filesystem::path assetRoot, int language = 44,
-                      system::RandomABI abi = system::kNativeRandomABI);
+    explicit GameData(std::filesystem::path assetRoot, int language = 44);
     GameData(const GameData&) = delete;
     GameData& operator=(const GameData&) = delete;
 

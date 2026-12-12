@@ -1,6 +1,7 @@
 #include "engine3d/fixed_math.hpp"
 #include "engine3d/scene/scene_flags.hpp"
 #include "game/data.hpp"
+#include "game/profile.hpp"
 #include "sector/sector_world.hpp"
 
 #include <algorithm>
@@ -48,11 +49,9 @@ void motionAngles(SceneInstance& hull, Vec3 previous) {
     angle.alpha = atan2Angle(local.x, local.y);
     float x = float(normalize(local).x) / kFixedOne;
     // ORIGINAL_BUG: The tilt uses normalized X and treats the arccosine in radians as a 16.16 turn.
-#ifdef _WIN32
-    angle.beta = 0x4000 - Angle(truncateToWord(std::abs(std::acos(x)) * float(kFixedOne)));
-#else
-    angle.beta = 0x4000 - Angle(truncateToWord(std::acos(double(x)) * kFixedOne));
-#endif
+    // TC 0x0045bcd5 and AP 0x0045b205 keep the x87 result. FL 0x00464b8c calls acosf.
+    double tilt = gameEdition() == GameEdition::FL ? std::acos(x) : std::acos(double(x));
+    angle.beta = 0x4000 - Angle(truncateToWord(tilt * kFixedOne));
 }
 }
 

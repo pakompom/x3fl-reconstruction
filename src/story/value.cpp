@@ -99,12 +99,7 @@ bool truth(const Value& value) {
         return bool(*text);
     }
     if (auto* boxed = value.getIf<BoxedWord>()) {
-        // ORIGINAL_BEHAVIOR: [port] The Linux QUAD box contains a single word. Windows tests all eight bytes.
-#ifdef _WIN32
         return (boxed->word | boxed->high) != 0;
-#else
-        return boxed->word != 0;
-#endif
     }
     if (auto array = value.getIf<ArrayRef>()) {
         return bool(*array);

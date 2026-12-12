@@ -21,11 +21,7 @@ FloatTriangle vertices(const ModelCollision& mesh, Word id) {
 
 Float3 mean(const FloatTriangle& tri) {
     auto v = tri[0] + tri[1] + tri[2];
-#ifdef _WIN32
     return v * (1.f / 3.f);
-#else
-    return {v.x / 3.f, v.y / 3.f, v.z / 3.f};
-#endif
 }
 
 // Linux 0x08158360 | Windows 0x0051c400
@@ -36,11 +32,7 @@ bool overlapsOn(const Float3& axis, const FloatTriangle& a, const FloatTriangle&
         // MINSS and MAXSS select their second input on unordered comparisons.
         auto low = [](float x, float y) { return x < y ? x : y; };
         auto high = [](float x, float y) { return x > y ? x : y; };
-#ifdef _WIN32
         return std::pair{low(low(p1, p0), p2), high(high(p1, p0), p2)};
-#else
-        return std::pair{low(p2, low(p1, p0)), high(p2, high(p1, p0))};
-#endif
     };
     auto [amin, amax] = bounds(a, dot(axis, {}));
     auto [bmin, bmax] = bounds(b, dot(axis, b[0]));
@@ -111,25 +103,13 @@ struct CollisionQuery {
             } else {
                 z = mean(p).z;
             }
-#ifdef _WIN32
             if (options.restrictZ && !(std::abs(z) <= static_cast<float>(zRange))) {
                 return;
             }
-#else
-            if (options.restrictZ && !(std::abs(z) <= static_cast<double>(zRange))) {
-                return;
-            }
-#endif
             if (options.keepNearestZ && options.nearestZ) {
-#ifdef _WIN32
                 if (!(z < *options.nearestZ)) {
                     return;
                 }
-#else
-                if (z >= *options.nearestZ) {
-                    return;
-                }
-#endif
                 *options.nearestZ = z;
             }
             hit.second = {0, 0, z};
@@ -380,13 +360,8 @@ CollisionStatus CollisionState::collideScaled(const CollisionPlacement& left, co
     auto lc = left.axes.rotate(l.center) * left.size + left.center;
     auto rc = right.axes.rotate(r.center) * right.size + right.center;
     // ORIGINAL_BEHAVIOR: The Z range is passed as float but the RAPID wrapper stores it in an int.
-#ifdef _WIN32
     const float scaleToLeft = right.size * (1.f / left.size);
     const float scaleToRight = left.size * (1.f / right.size);
-#else
-    const float scaleToLeft = right.size / left.size;
-    const float scaleToRight = left.size / right.size;
-#endif
     CollisionQuery query{a,
                          b,
                          relative(right.axes, left.axes),

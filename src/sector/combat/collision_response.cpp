@@ -1,5 +1,6 @@
 #include "engine3d/fixed_math.hpp"
 #include "game/data.hpp"
+#include "game/profile.hpp"
 #include "sector/object_subtypes.hpp"
 #include "sector/sector_world.hpp"
 #include "system/native_sort.hpp"
@@ -381,7 +382,10 @@ void SectorWorld::collide(SectorObject& first, SectorObject& second) {
             auto& b = std::get<types::Bullet>(data.objects.find(MainType::Bullet, target.subtype)->data);
             dies |= !(b.flags & (Bullet::Continuous | Bullet::Area));
         } else {
-            dies |= !target.hull || (target.type == MainType::Missile && source.type != MainType::Bullet);
+            // TC 0x0045f6bf destroys missiles on any contact. AP 0x0045ec85 and FL
+            // 0x00468b9e let their hull absorb bullet hits.
+            dies |= !target.hull || (target.type == MainType::Missile &&
+                                     (gameEdition() == GameEdition::TC || source.type != MainType::Bullet));
         }
         if (!dies || (target.flags & SectorObject::PendingRemoval)) {
             return;

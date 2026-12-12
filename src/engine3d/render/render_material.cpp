@@ -447,7 +447,7 @@ SelectedLights selectLightNodes(SceneInstance& node, std::span<SceneInstance* co
         auto compare = [](const auto& a, const auto& b) {
             return int(a.intensity < b.intensity) - int(a.intensity > b.intensity);
         };
-        system::microsoftSort(ranked, compare);
+        system::nativeSort(ranked, compare);
     }
     return selected;
 }

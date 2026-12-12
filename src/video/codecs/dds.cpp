@@ -1,7 +1,6 @@
 #include "video/bitmap.hpp"
 
 #include <algorithm>
-#include <bit>
 #include <limits>
 
 namespace x3::video {
@@ -147,16 +146,10 @@ BitmapRef S_ReadDDS(std::span<const std::uint8_t> bytes, std::uint32_t flags, in
     if (count > 32) {
         return {};
     }
-#ifdef _WIN32
     // D3DXGetImageInfoFromFileInMemory supplies the count encoded in the file, including single-level images.
     if (!requested) {
         requested = count;
     }
-#else
-    if (!requested) {
-        requested = std::bit_width(unsigned(std::max(width, height)));
-    }
-#endif
     bitmap->requestedLevels = requested;
     bitmap->storageFormat = format;
     bitmap->mipFilter =
@@ -172,19 +165,9 @@ BitmapRef S_ReadDDS(std::span<const std::uint8_t> bytes, std::uint32_t flags, in
         bytes = bytes.subspan(size);
         return true;
     };
-    // ORIGINAL_DEVIATION: [port] Both renderers use DDS cube face and mip order.
-    // Linux read six raw RGBA base images and exchanged the Y faces, even for DXT data.
     const bool compressed = format >= Format::Dxt1;
-#ifdef _WIN32
+    // Windows TC 0x004dc148, AP 0x004dc7e8, FL 0x004f5b3f keep at least seven levels.
     const int limit = std::max(requested + quality - 2, 7);
-#else
-    // ORIGINAL_BEHAVIOR: Linux uploads only the base of an RGB image and generates
-    // lower levels from it. Quality selects a smaller base only for compressed DDS.
-    if (!cube && !compressed && (pixelFlags & DDPF_RGB)) {
-        count = 1;
-    }
-    const int limit = std::max(quality + requested - 2, quality + 9);
-#endif
     const int skip = cube || (flags & 0x40000) ? 0 : std::clamp(requested - limit, 0, count - 1);
     bitmap->requestedLevels -= skip;
     for (int face = 0; face < (cube ? 6 : 1); ++face) {
@@ -203,14 +186,12 @@ BitmapRef S_ReadDDS(std::span<const std::uint8_t> bytes, std::uint32_t flags, in
     }
     bitmap->width = bitmap->faces[0].front().width;
     bitmap->height = bitmap->faces[0].front().height;
-#ifndef _WIN32
-    // ORIGINAL_BUG: A discarded top mip changes the EBM dimensions, but the header pitch uses the DDS file width.
-    bitmap->setImageHeader(32, static_cast<std::int16_t>(width * 4));
+    // CPU locks expose 32-bit pixels at the dimensions of the first retained level.
+    bitmap->setImageHeader(32, static_cast<std::int16_t>(bitmap->width * 4));
     bitmap->flags |= 0x400;
     if (cube) {
         bitmap->flags |= 0x42000000;
     }
-#endif
     return bitmap;
 }
 

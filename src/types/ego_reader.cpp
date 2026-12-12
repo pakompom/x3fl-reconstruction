@@ -272,12 +272,7 @@ double EgoReader::textReal() {
         if (place == 0) {
             value = value * 10.0 + c - 48.0;
         } else {
-            // ORIGINAL_BEHAVIOR: [port] Windows multiplies by 0.1. Linux divides by 10.0.
-#ifdef _WIN32
             place *= 0.1;
-#else
-            place /= 10.0;
-#endif
             value += (c - '0') * place;
         }
     }

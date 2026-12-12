@@ -295,11 +295,14 @@ std::optional<std::string> Registry::S_ReadRegistryString(const std::string& nam
     if (!file) {
         return {};
     }
-    // ORIGINAL_BUG: [port] Both writers store the full string. Linux reads only up to whitespace,
-    // while Windows reads the REG_SZ value.
-    std::string word;
-    file >> word;
-    return word;
+    // Windows TC 0x004b8c12, AP 0x004b8652 and FL 0x004d8ee4 read a 500-byte REG_SZ.
+    // The file writer omits its terminator. Preserve spaces in names and paths.
+    std::array<char, 500> bytes{};
+    file.read(bytes.data(), bytes.size());
+    if (file.bad() || !file.gcount() || file.gcount() == bytes.size()) {
+        return {};
+    }
+    return std::string(bytes.data());
 #endif
 }
 } // namespace x3::system

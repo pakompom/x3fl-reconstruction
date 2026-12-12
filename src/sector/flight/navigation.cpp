@@ -62,11 +62,7 @@ SceneInstance* testAvoidancePathAgainstInstance(GameData& game, const SectorObje
     float far = 0;
     for (unsigned i = 0; i < 3; ++i) {
         float bound = 0;
-#ifdef _WIN32
         const bool moving = engine3d::wrappingAbs(line[i]) >= 1;
-#else
-        const bool moving = line[i] != 0;
-#endif
         if (moving) {
             // ORIGINAL_BEHAVIOR: The native slab calculation divides integers and mirrors the one endpoint.
             bound = float(wrap(std::int64_t(sub(point[i], extent[i])) / line[i]));
@@ -419,6 +415,19 @@ struct AvoidanceContact {
     float cone{};
 };
 
+template <typename Scalar> Scalar avoidanceCone(int radii, int range, int closing) {
+    if (!range || range == closing) {
+        return 0;
+    }
+    Scalar ratio = Scalar(add(radii, 20000)) / Scalar(sub(range, closing));
+    return 1 - ratio * ratio;
+}
+
+template <typename Scalar> bool insideCone(int along, Scalar cone) {
+    Scalar projection = Scalar(along) / kFixedOne;
+    return projection >= 0 && projection * projection > cone - 0.05f;
+}
+
 int clearanceScore(const AvoidanceContact& contact, Vec3 candidate, const types::ObjectDatabase& types) {
     int along = dot(contact.direction, candidate);
     auto& obstacle = *contact.object;
@@ -441,8 +450,8 @@ int clearanceScore(const AvoidanceContact& contact, Vec3 candidate, const types:
             return 50;
         }
     } else {
-        float projection = float(along) / kFixedOne;
-        if (projection >= 0 && projection * projection > contact.cone - 0.05f) {
+        if (gameEdition() == GameEdition::FL ? insideCone(along, contact.cone)
+                                             : insideCone(along, double(contact.cone))) {
             return 0;
         }
         if (gate) {
@@ -535,10 +544,11 @@ void SectorWorld::updateAvoidCourse(SectorObject& ship) {
             closing = add(closing, inbound);
         }
         closing = add(closing, closing);
-        if (range && range != closing) {
-            float ratio = float(add(radii, 20000)) / float(sub(range, closing));
-            contact.cone = 1.f - ratio * ratio;
-        }
+        // TC 0x0045782c and AP 0x00456d4c keep the x87 value for the first test
+        // but save a float for candidate scoring. FL 0x00460887 uses float throughout.
+        double cone = gameEdition() == GameEdition::FL ? avoidanceCone<float>(radii, range, closing)
+                                                       : avoidanceCone<double>(radii, range, closing);
+        contact.cone = float(cone);
         if (blocked) {
             continue;
         }
@@ -548,7 +558,7 @@ void SectorWorld::updateAvoidCourse(SectorObject& ship) {
             if (speedLimit == -1 || speedLimit > cap) {
                 speedLimit = cap;
             }
-        } else if (along >= 0 && float(fixedMul(along, along)) > contact.cone) {
+        } else if (along >= 0 && fixedMul(along, along) > cone) {
             // ORIGINAL_BUG: The first obstruction test compares a Q16 square directly with a -1..1 float.
             blocked = true;
             speedLimit = -1;

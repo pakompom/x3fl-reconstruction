@@ -116,13 +116,12 @@ void Game::CL_InitGame(const LaunchOptions& options) {
     }
     videoOpened_ = true;
     textures.quality = settings.textureQuality;
-#ifdef _WIN32
+    textures.deviceSettings = &settings;
     if (settings.playerLogoNumber < 0) {
         textures.playerLogoPath = settings.playerLogo;
     } else if (settings.playerLogoNumber < 5) {
         textures.playerLogoPath = "images/logo0" + std::to_string(settings.playerLogoNumber + 1) + ".jpg";
     }
-#endif
     textures.loadDefaultTextures();
     data.B3DB_InitCatalogs(services.report);
     data.rendering.lowBumpTextures = (settings.renderFlags2 & system::RenderFlag2::LowQualityBumpMaps) != 0;
@@ -372,7 +371,7 @@ bool Game::CL_PollPlayerInput() {
                           sidebar && sidebar->position.x >= 0 &&
                           !(sidebar->flags & engine3d::InstanceFlag::Invisible);
 #endif
-    playerInput_.CL_ProcessPlayerInput(*this, cockpit, ship, inputResult_ != 2);
+    playerInput_.CL_ProcessPlayerInput(*this, ship, inputResult_ != 2);
     return true;
 }
 

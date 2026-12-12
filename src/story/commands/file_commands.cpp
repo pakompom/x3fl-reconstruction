@@ -12,7 +12,12 @@
 #ifdef _WIN32
 #include <direct.h>
 #else
+#include <fcntl.h>
 #include <sys/stat.h>
+#ifdef __linux__
+#include <sys/syscall.h>
+#endif
+#include <unistd.h>
 #endif
 
 namespace x3::story {
@@ -208,7 +213,8 @@ std::optional<NativeResult> FileCommands::dispatch(const Program& p, const vfs::
 #ifdef _WIN32
             result = Int(_wremove(path.c_str()) == 0);
 #else
-            result = Int(std::remove(path.c_str()) == 0);
+            // DeleteFile rejects directories, even when empty.
+            result = Int(::unlink(path.c_str()) == 0);
 #endif
         }
         break;
@@ -220,10 +226,20 @@ std::optional<NativeResult> FileCommands::dispatch(const Program& p, const vfs::
             auto* user = location(nativeInlineWord(args, 2) != 0);
             auto old = assets.resolvePath(*name, user);
             auto next = assets.resolvePath(*dest, user);
+            // TC 0x00512eea and AP 0x005122f6 use MoveFileA. FL 0x0053e7c6 also disallows replacement.
 #ifdef _WIN32
             result = Int(_wrename(old.c_str(), next.c_str()) == 0);
+#elif defined(__APPLE__)
+            result = Int(::renamex_np(old.c_str(), next.c_str(), RENAME_EXCL) == 0);
+#elif defined(SYS_renameat2) && defined(RENAME_NOREPLACE)
+            // Android supported the syscall before exposing renameat2 in libc.
+            result = Int(::syscall(SYS_renameat2, AT_FDCWD, old.c_str(), AT_FDCWD, next.c_str(),
+                                   RENAME_NOREPLACE) == 0);
 #else
-            result = Int(std::rename(old.c_str(), next.c_str()) == 0);
+            std::error_code error;
+            if (fs::symlink_status(next, error).type() == fs::file_type::not_found) {
+                result = Int(std::rename(old.c_str(), next.c_str()) == 0);
+            }
 #endif
         }
         break;

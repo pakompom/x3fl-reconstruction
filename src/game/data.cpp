@@ -7,8 +7,8 @@
 
 namespace x3 {
 
-GameData::GameData(std::filesystem::path root, int language, system::RandomABI abi)
-    : random(abi), assets(std::move(root)), models(engine3d::ResourceCatalog::Initialization::Deferred),
+GameData::GameData(std::filesystem::path root, int language)
+    : assets(std::move(root)), models(engine3d::ResourceCatalog::Initialization::Deferred),
       bodies(assets, models, rendering, language), graph(bodies), scenes(assets, models, objects, language),
       trackedFiles(assets, graph, bodies, scenes), language_(language) {
     graph.textureAnimations = &animations;

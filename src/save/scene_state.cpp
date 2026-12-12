@@ -196,8 +196,7 @@ bool writeInstance(Writer& out, SceneInstance& instance, SceneSaveHost& host) {
 }
 
 // Linux 0x08071c40 | Windows 0x00493000 (B3D_LoadInst)
-bool readInstance(Reader& in, SceneInstance& instance, InstanceLengths& lengths, RendererPlatform platform,
-                  SceneSaveHost& host) {
+bool readInstance(Reader& in, SceneInstance& instance, InstanceLengths& lengths, SceneSaveHost& host) {
     instanceFields({&in, nullptr}, instance, lengths);
     for (Word i = 0; i < lengths.textures; ++i) {
         if (!readTexture(in, instance.textures.emplace_back(), host)) {
@@ -213,11 +212,6 @@ bool readInstance(Reader& in, SceneInstance& instance, InstanceLengths& lengths,
         cameraFields({&in, nullptr}, c);
         if (c.causticId && !readTexture(in, c.caustic.emplace(), host)) {
             return false;
-        }
-        // ORIGINAL_BEHAVIOR: [port] Linux widens this exact legacy viewport when loading. Windows leaves it as saved.
-        if (platform == RendererPlatform::LinuxGL && c.xMin == 200 && c.xMax == 65336) {
-            c.xMin = 0;
-            c.xMax = 65536;
         }
     }
     if (lengths.name) {
@@ -275,7 +269,7 @@ bool readRoots(Reader& in, Word count, SceneState& sceneState, std::vector<Word>
     while (pending > 0) {
         SceneInstance instance;
         InstanceLengths n;
-        if (!readInstance(in, instance, n, sceneState.platform, host)) {
+        if (!readInstance(in, instance, n, host)) {
             return false;
         }
         Word id = instance.id;
@@ -512,9 +506,7 @@ bool readSceneState(Reader& in, SceneState& sceneState, engine3d::ResourceCatalo
     io.padding(1);
     io.fields(takes, sceneState.fade, sceneState.gamma);
     io.padding(8);
-    if (sceneState.platform == RendererPlatform::WindowsD3D) {
-        host.setGammaRamp(sceneState.gamma);
-    }
+    host.setGammaRamp(sceneState.gamma);
     sceneState.flags &= ~static_cast<Word>(engine3d::SceneGraphFlag::Recording);
     if (!in.cookie("NAME") || !catalog.readDynamic(in) || !in.cookie("INST")) {
         return false;

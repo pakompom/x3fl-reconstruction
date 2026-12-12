@@ -1,7 +1,6 @@
 #pragma once
 
 #include "game_clock.hpp"
-#include "random.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -57,7 +56,7 @@ public:
 
 class Timers {
 public:
-    Timers(ClockState& clock, TimerHost& host, RandomABI abi);
+    Timers(ClockState& clock, TimerHost& host);
     Timers(const Timers&) = delete;
     bool waitingForStart{};
     void waitForStart(int engine, int call);
@@ -100,7 +99,6 @@ private:
     Queue::iterator release(Queue& queue, Queue::iterator entry);
     ClockState& clock_;
     TimerHost& host_;
-    RandomABI abi_;
     Queue free_;
     Queue scheduled_;
     Queue waiting_;

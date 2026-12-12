@@ -91,12 +91,8 @@ void CL_IntegrateViewAxis(ViewAxis& axis, int& velocity, int& position, int fram
         axis.rawVelocity = sub(0, axis.velocityLimit);
     }
     const float target = engine3d::fixedDiv(axis.rawVelocity, axis.velocityLimit) * (1.0f / 65536.0f);
-    // ORIGINAL_BEHAVIOR: [port] Windows multiplies by 0.001f. Linux divides by 1000.f.
-#ifdef _WIN32
-    const float step = (static_cast<float>(frameDelta) * 570.f) * 0.001f;
-#else
-    const float step = (static_cast<float>(frameDelta) * 570.f) / 1000.f;
-#endif
+    // Windows TC 0x00410866, AP 0x0040f236, FL 0x004cf4d7 use a double time factor.
+    const float step = float((frameDelta * 570.f) * 0.001);
     if (target > axis.filtered) {
         axis.filtered += std::min(target - axis.filtered, step);
     } else if (axis.filtered > target) {

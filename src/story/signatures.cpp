@@ -285,7 +285,7 @@ std::optional<std::string> verifyData(Span data, View signature, Span publicKey)
 }
 
 // S_VerifyStory. Linux 0x081696f0 | Windows 0x004f9360
-bool verifyStory(const vfs::AssetStore& assets, Span normalizedImage, StorySignaturePlatform platform) {
+bool verifyStory(const vfs::AssetStore& assets, Span normalizedImage) {
     auto manifest = assets.readRaw(gamePath("x3files.xml"));
     if (!manifest || manifest->empty()) {
         return false;
@@ -300,13 +300,10 @@ bool verifyStory(const vfs::AssetStore& assets, Span normalizedImage, StorySigna
     if (!verifyData(bytes(data), signature, publicKey)) {
         return false;
     }
-    // ORIGINAL_BUG: [port] Linux omits the addon2 directory in this exact match.
-    // The shipped FL manifest uses the Windows spelling.
-    constexpr View kLinuxEntry = R"(val="L\x3story.obj" /><sval type="string" val=")";
-    constexpr View kWindowsEntry = R"(val="addon2\L\x3story.obj" /><sval type="string" val=")";
-    auto prefix = platform == StorySignaturePlatform::Windows && gameEdition() == GameEdition::FL
-                      ? kWindowsEntry
-                      : kLinuxEntry;
+    // The signed manifest uses Windows paths on every host. TC 0x00562cbc, AP 0x00563920, FL 0x00591a2c.
+    constexpr View kBaseEntry = R"(val="L\x3story.obj" /><sval type="string" val=")";
+    constexpr View kFlEntry = R"(val="addon2\L\x3story.obj" /><sval type="string" val=")";
+    auto prefix = gameEdition() == GameEdition::FL ? kFlEntry : kBaseEntry;
     auto pos = data.find(prefix);
     if (pos == View::npos) {
         return false;
@@ -342,10 +339,11 @@ std::optional<NativeResult> dispatchSignatureCommand(const Program& p, const vfs
         } else if (command == SE_SignGameStats && args.size() == 1) {
             if (!p.verified || !verifyStory(assets, p.verificationImage)) {
                 result = std::string{};
-            } else if (!signer) {
-                return {}; // The original signing provider is a host dependency.
-            } else if (auto signedStats = signer(*text)) {
-                result = std::move(*signedStats);
+            } else if (signer) {
+                // A missing signature returns integer zero (FL 0x004cc57a).
+                if (auto signedStats = signer(*text)) {
+                    result = std::move(*signedStats);
+                }
             }
         }
     }

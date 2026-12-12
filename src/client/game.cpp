@@ -286,7 +286,7 @@ bool Game::SB_LoadLocation(std::string_view name, bool configuration) {
                                [this](int, const story::Value& value) { instruments.returnValue(value); }});
     }
     natives_ = std::make_unique<story::GameNatives>(
-        *runtime_, data.assets, texts, routes, world.natives, time, *this, system::kNativeRandomABI,
+        *runtime_, data.assets, texts, routes, world.natives, time, *this,
         [this](auto group, auto command, auto args) { return dispatch(group, command, args); }, directory);
     natives_->useDiagnostics(diagnostics);
     return true;

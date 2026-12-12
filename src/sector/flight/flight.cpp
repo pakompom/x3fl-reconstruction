@@ -89,28 +89,10 @@ int maxSpeed(const SectorCombat& combat, SectorObject& object, int now) {
     if (object.type == MainType::Ship) {
         int hull = combat.maxHull(object);
         if (hull > 0) {
-            int low = hull / 10;
+            int low = engine3d::wrappingProduct(10, hull) / 100;
             int high = engine3d::wrappingProduct(90, hull) / 100;
-#ifdef _WIN32
-            low = engine3d::wrappingProduct(10, hull) / 100;
-#endif
             int crawl = engine3d::wrappingProduct(30, speed) / 100;
-            int mean = add(crawl, speed) / 2;
-            if (low == high) {
-                speed = mean;
-            } else if (object.hull <= low) {
-                speed = crawl;
-            } else if (object.hull < high) {
-                int width = sub(high, low);
-                int slope = sub(speed, crawl);
-                int center = add(high, low);
-                if (object.hull <= 65535 && width <= 65535) {
-                    speed = add(mean, mulDiv(slope, sub(engine3d::wrappingProduct(2, object.hull), center),
-                                             engine3d::wrappingProduct(2, width)));
-                } else {
-                    speed = add(mean, mulDiv(slope, sub(object.hull, center / 2), width));
-                }
-            }
+            speed = mapClampedRange(low, high, crawl, speed, object.hull);
         }
         if (object.slowdownFactor) {
             // ORIGINAL_BEHAVIOR: A speed query clears expired bullet slowdown. At the exact
@@ -326,12 +308,8 @@ int normalizedAngle(int x, int y, Diagnostic report) {
         return atan2Angle(0, 0);
     }
     double divisor = std::sqrt(double(x) * x + double(y) * y) / kFixedOne;
-#ifdef _WIN32
     double reciprocal = 1.0 / divisor;
     return atan2Angle(int(x * reciprocal), int(y * reciprocal));
-#else
-    return atan2Angle(int(x / divisor), int(y / divisor));
-#endif
 }
 
 // Linux 0x0810ab20 | Windows 0x00456450

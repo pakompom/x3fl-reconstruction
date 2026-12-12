@@ -16,15 +16,13 @@ struct ClockState {
     std::int32_t previousScale{65536};
 };
 
-enum class ClockPlatform { LinuxRealtime, WindowsPerformanceCounter };
-
 // Supplies the native clock in its own ticks. A missing value represents a failed QPC read.
 using Counter = std::function<std::optional<std::int64_t>()>;
 
 class GameClock {
 public:
     explicit GameClock(ClockState& clock);
-    GameClock(ClockState& clock, ClockPlatform platform, Counter counter, std::int64_t frequency);
+    GameClock(ClockState& clock, Counter counter, std::int64_t frequency);
 
     void S_InitGameClocks();
     std::int32_t S_UpdateGameClocks();
@@ -47,7 +45,6 @@ public:
 
 private:
     ClockState& state_;
-    ClockPlatform platform_;
     Counter counter_;
     std::int64_t divisor_;
     std::int64_t baseline_{};

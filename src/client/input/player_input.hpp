@@ -12,7 +12,7 @@ class Game;
 
 class PlayerInput {
 public:
-    void CL_ProcessPlayerInput(Game&, presentation::Cockpit*, sector::SectorObject*, bool processControls);
+    void CL_ProcessPlayerInput(Game&, sector::SectorObject*, bool processControls);
     bool synthesized{};
 
 private:
@@ -28,7 +28,7 @@ private:
 
     std::array<MouseSamples, 5> mouseHistory_{};
     struct Frame;
-    void translateDevices(Game&, bool turret);
+    void translateDevices(Game&, bool hasShip);
     void CL_SynthesizeKeyPress(Game&, int raw, int shift);
     void flight(Game&, presentation::Cockpit*, sector::SectorObject&, bool processControls);
 };

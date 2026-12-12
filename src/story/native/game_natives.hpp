@@ -21,12 +21,12 @@ class GameNatives final : private system::TimerHost {
 public:
     GameNatives(Runtime& runtime, const vfs::AssetStore& assets, text::TextDatabase& texts,
                 sector::GalaxyRoutes& routes, sector::SectorNativeCommands& sectorCommands,
-                system::ClockState& clock, system::TimerServices& timerServices, system::RandomABI abi,
-                NativeDispatch remaining, std::optional<std::filesystem::path> userDirectory = {});
+                system::ClockState& clock, system::TimerServices& timerServices, NativeDispatch remaining,
+                std::optional<std::filesystem::path> userDirectory = {});
     GameNatives(Runtime& runtime, const vfs::AssetStore& assets, text::TextDatabase& texts,
                 sector::GalaxyRoutes& routes, sector::SectorNativeCommands* sectorCommands,
-                system::ClockState& clock, system::TimerServices& timerServices, system::RandomABI abi,
-                NativeDispatch remaining, std::optional<std::filesystem::path> userDirectory = {});
+                system::ClockState& clock, system::TimerServices& timerServices, NativeDispatch remaining,
+                std::optional<std::filesystem::path> userDirectory = {});
     GameNatives(const GameNatives&) = delete;
     ~GameNatives();
     GameNatives& operator=(const GameNatives&) = delete;

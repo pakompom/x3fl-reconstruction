@@ -138,7 +138,6 @@ void TextureCanvas::B3D_TexRectStretch(int src, int dst, std::int16_t sx, std::i
     if (recording) {
         recording->textureCommand("RTRS", {src, dst, sx, sy, sr, sb, dx, dy, dr, db});
     }
-#ifdef _WIN32
     // W_RectStretch passes the coordinates as RECT endpoints and requests bilinear filtering.
     const auto source = rgbaPixels(from->faces[0].front());
     auto* target = writable(dst);
@@ -176,10 +175,5 @@ void TextureCanvas::B3D_TexRectStretch(int src, int dst, std::int16_t sx, std::i
             }
         }
     }
-#else
-    // ORIGINAL_BEHAVIOR: [port] Linux W_RectStretch marks offscreen textures dirty without drawing into them.
-    // Windows also draws into the offscreen texture.
-    TC_GetTextureEBM(dst, false);
-#endif
 }
 } // namespace x3::video

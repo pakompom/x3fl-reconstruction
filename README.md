@@ -40,6 +40,8 @@ For example, find `SA_SetPos` in [sa_commands.inc](src/story/native/sa_commands.
 
 ### Matching the original binaries
 
+Use each edition’s Windows executable as the reference for gameplay and mod compatibility on every host. The Linux port supplies additional names and symbols.
+
 Unless marked TC or AP, function addresses refer to the Linux `X3FL_main` and Windows `X3FL.exe` builds from 4 November 2021. Windows AP addresses refer to the standalone 3.3 executable. Some names were cross-checked against [asvetliakov/x3-mod](https://github.com/asvetliakov/x3-mod).
 
 `ORIGINAL_BEHAVIOR:` marks preserved behavior, `ORIGINAL_BUG:` a preserved bug and `ORIGINAL_DEVIATION:` a deliberate change. `[port]` marks platform differences and `[dead]` marks unreachable code.

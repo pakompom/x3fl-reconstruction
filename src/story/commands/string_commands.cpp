@@ -171,13 +171,8 @@ Value splitOrSubstitute(View text, View separator, std::optional<View> replaceme
 
 // SE_CTime and SE_TimeString. Linux 0x080b5960 | Windows 0x004c89e0
 std::time_t explicitEpoch(Int value) {
-    // ORIGINAL_BEHAVIOR: [port] Windows clears the high word before calling the
-    // 64-bit CRT. Linux interprets the same Story word as signed time_t.
-#ifdef _WIN32
+    // The 64-bit CRT receives a zero high word. TC 0x004aea95, AP 0x004ae4c5, FL 0x004cb466.
     return static_cast<std::uint32_t>(value);
-#else
-    return value;
-#endif
 }
 
 std::string timestamp(std::time_t value, std::optional<View> format) {
@@ -231,12 +226,10 @@ std::int32_t compareStoryStrings(std::string_view a, std::string_view b, bool fo
         if (x == y) {
             continue;
         }
-#ifdef _WIN32
         if (!foldCase) {
-            // ORIGINAL_BEHAVIOR: [port] Windows reduces strcmp to its sign. Linux returns the CRT result.
+            // Only SE_strcmp reduces the difference to its sign. TC 0x004abf33, AP 0x004ab953, FL 0x004c8ad3.
             return x < y ? -1 : 1;
         }
-#endif
         return x - y;
     }
     return 0;

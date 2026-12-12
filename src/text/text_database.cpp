@@ -1,5 +1,6 @@
 #include "text_database.hpp"
 
+#include "game/profile.hpp"
 #include "save/stream.hpp"
 #include "system/native_sort.hpp"
 #include "vfs/asset_store.hpp"
@@ -20,22 +21,21 @@ namespace {
 constexpr int kLanguageSlots = 999;
 constexpr std::string_view kMissingText = "=TextIDNotFound=";
 
-// Linux 0x080a9a30 | Windows 0x004c2530 (page ID conversion in XMLImportTextPage)
+// XMLImportTextPage. Windows TC 0x004a54cd, AP 0x004a4e3d, FL 0x004c2530
 int basePage(int page) {
-    // ORIGINAL_BEHAVIOR: Exact multiples at the expansion boundaries retain their original ID.
-    if (page > 390000 && page < 400000) {
-        return page - 390000;
+    if (page <= 300000 || page >= 400000) {
+        return page;
     }
-    if (page > 380000 && page < 390000) {
-        return page - 380000;
+    // Each expansion splits the previous game's highest range. The boundary itself stays literal.
+    int base = 300000;
+    if (gameEdition() == GameEdition::FL && page >= 390000) {
+        base = 390000;
+    } else if (gameEdition() != GameEdition::TC && page >= 380000) {
+        base = 380000;
+    } else if (page >= 350000) {
+        base = 350000;
     }
-    if (page > 350000 && page < 380000) {
-        return page - 350000;
-    }
-    if (page > 300000 && page < 350000) {
-        return page - 300000;
-    }
-    return page;
+    return page == base ? page : page - base;
 }
 
 bool digit(char ch) {

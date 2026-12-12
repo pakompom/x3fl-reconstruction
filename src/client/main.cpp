@@ -46,6 +46,9 @@ int CL_RunGameWithExceptionHandler(int argc, char** argv) {
         startupDiagnostics.report(directory, 0, std::string(message) + "\n");
     };
     try {
+#ifndef _WIN32
+        story::setLaunchArguments({argv, static_cast<std::size_t>(argc)});
+#endif
         std::vector<std::string_view> args(argv + 1, argv + argc);
         fs::path root;
         try {

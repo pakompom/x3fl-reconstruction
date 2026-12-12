@@ -16,7 +16,7 @@ Quaternion orientation(const Basis& m) {
     const auto& u = m.rows[1];
     const auto& f = m.rows[2];
     int trace = add(add(r[0], u[1]), add(f[2], kFixedOne));
-    int w = wrap(integerSquareRoot(trace, trace) << 8) >> 1;
+    int w = wrap(integerSquareRoot(trace) << 8) >> 1;
     Vec3 skew{sub(f[1], u[2]), sub(r[2], f[0]), sub(u[0], r[1])};
     Vec3 sums;
     int sign;
@@ -34,7 +34,7 @@ Quaternion orientation(const Basis& m) {
     if (!(axis.x || axis.y || axis.z)) {
         return {kFixedOne, 0, 0, 0};
     }
-    int magnitude = wrap(integerSquareRoot(sub(kFixedOne, trace / 4), add(trace, 3)) << 8);
+    int magnitude = wrap(integerSquareRoot(sub(kFixedOne, trace / 4)) << 8);
     axis = normalizeTo(axis, magnitude);
     return {w, axis.x, axis.y, axis.z};
 }

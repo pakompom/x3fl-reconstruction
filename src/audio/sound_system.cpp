@@ -321,20 +321,16 @@ int SoundSystem::varyPitch(const SoundDefinition& definition) {
 }
 
 // Linux 0x0809ba80, 0x0809bac0 | Windows 0x004b7660
-SoundPlayResult SoundSystem::playSound(ReplyAddress caller, int id, int pan, int volume) {
+SoundPlayResult SoundSystem::playSound(ReplyAddress caller, int id, int volume) {
     auto* definition = loadDefinition(id);
     if (!definition) {
         return {0, 0};
     }
     volume = varyVolume(*definition, volume);
     int pitch = varyPitch(*definition);
-#ifdef _WIN32
-    // ORIGINAL_BEHAVIOR: [port] Windows forces 2D effects to center pan; Linux uses the supplied pan.
-    pan = 64;
-#endif
+    // SFX_PlaySound centers 2D effects. Only SFX_PlaySample takes an explicit pan.
     auto play = playSample(caller, id, definition->flags & EffectFlag::Looping ? -1 : 0, pitch, volume,
-                           definition->flags & EffectFlag::Control3D ? 255 : definition->priority,
-                           static_cast<std::int16_t>(pan == -1 || !pan ? 64 : pan));
+                           definition->flags & EffectFlag::Control3D ? 255 : definition->priority, 64);
     return {1, play.immediateReply};
 }
 

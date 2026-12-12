@@ -6,6 +6,9 @@
 
 namespace x3::story {
 
+#ifndef _WIN32
+void setLaunchArguments(std::span<const char* const> argv);
+#endif
 int gameLanguage(const vfs::AssetStore& assets);
 std::string formatStoryValue(const Program& program, const Value& value, int depth, int limit);
 std::string formatAssetString(const Program& program, std::string_view format, std::span<const Value> values);

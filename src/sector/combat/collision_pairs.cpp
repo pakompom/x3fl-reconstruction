@@ -1,4 +1,5 @@
 #include "game/data.hpp"
+#include "game/profile.hpp"
 #include "sector/object_subtypes.hpp"
 #include "sector/sector_world.hpp"
 
@@ -106,15 +107,20 @@ bool SectorWorld::ignoreCollision(const SectorObject& a, const SectorObject& b) 
         return relation(a, &b) >= 0 && relation(b, &a) >= 0 &&
                !((a.flags2 | b.flags2) & SectorObject::SkipCollisionResponse);
     }
-    auto special = [](const SectorObject& object, const SectorObject& other) {
-        return object.type == MainType::Special &&
-               ((other.flags2 & 0x10000) || ((object.flags2 & 0x10080) == 0x10080 && !object.tractorSource &&
-                                             !other.tractorSource && (other.flags2 & 0x10)));
-    };
-    if (special(a, b) || special(b, a)) {
+    if ((a.type == MainType::Special && (b.flags2 & 0x10000)) ||
+        (b.type == MainType::Special && (a.flags2 & 0x10000))) {
         return true;
     }
-    return !stationOrShip(a) && !stationOrShip(b) && (a.flags2 & b.flags2 & 0x10);
+    // TC ends here (0x0045d4d0). AP added the two filters below at 0x0045ca15.
+    if (gameEdition() == GameEdition::TC) {
+        return false;
+    }
+    auto special = [](const SectorObject& object, const SectorObject& other) {
+        return object.type == MainType::Special && (object.flags2 & 0x10080) == 0x10080 &&
+               !object.tractorSource && !other.tractorSource && (other.flags2 & 0x10);
+    };
+    return special(a, b) || special(b, a) ||
+           (!stationOrShip(a) && !stationOrShip(b) && (a.flags2 & b.flags2 & 0x10));
 }
 
 // Linux 0x0811f7b0 | Windows 0x00466de0
@@ -177,12 +183,9 @@ void SectorWorld::checkCollisions(SectorObject& space) {
         if (outsideBox(target.instance->position, bullet.instance->position, radius)) {
             return;
         }
+        // Windows TC 0x0045e815, AP 0x0045ddd5, FL 0x00467b52.
         auto delta = target.instance->position - bullet.instance->position;
-        const float x = static_cast<float>(delta.x);
-        const float y = static_cast<float>(delta.y);
-        const float z = static_cast<float>(delta.z);
-        double distanceSquared = double(x) * x + double(y) * y + double(z) * z;
-        if (distanceSquared > double(radius) * radius) {
+        if (combatDistanceSquared(delta) > double(radius) * radius) {
             return;
         }
         auto& b = std::get<types::Bullet>(data.objects.find(MainType::Bullet, bullet.subtype)->data);

@@ -22,7 +22,7 @@ struct SavedSubsystems {
 // linked independently during that transition, then hand the queue to the installed location.
 class PendingTimers final : public system::TimerHost {
 public:
-    explicit PendingTimers(client::Game& g) : timers(g.time, *this, system::kNativeRandomABI), game(g) {}
+    explicit PendingTimers(client::Game& g) : timers(g.time, *this), game(g) {}
 
     system::Timers timers;
 

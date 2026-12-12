@@ -1,22 +1,12 @@
 #pragma once
 
-#include <array>
-#include <cstddef>
 #include <cstdint>
 
 namespace x3::system {
 
-enum class RandomABI { LinuxCRT, WindowsCRT };
-
-#ifdef _WIN32
-inline constexpr auto kNativeRandomABI = RandomABI::WindowsCRT;
-#else
-inline constexpr auto kNativeRandomABI = RandomABI::LinuxCRT;
-#endif
-
+// All editions share the Windows CRT sequence across Story, timers and simulation.
 class GameRandom {
 public:
-    explicit GameRandom(RandomABI abi = kNativeRandomABI);
     int nextCRand();
     void seed(std::uint32_t value);
     void X_SeedRandom(std::int16_t value);
@@ -25,11 +15,7 @@ public:
     int X_RandomBounded(std::int16_t exclusiveMaximum);
 
 private:
-    RandomABI abi_;
-    std::uint32_t windowsState_{};
-    std::array<std::uint32_t, 31> linuxState_{};
-    std::size_t front_{};
-    std::size_t rear_{};
+    std::uint32_t state_{1};
 };
 
 } // namespace x3::system

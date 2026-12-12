@@ -1,6 +1,7 @@
 #include "asset_store.hpp"
 
 #include "game/profile.hpp"
+#include "system/ascii.hpp"
 #include "system/native_sort.hpp"
 
 #include <algorithm>
@@ -90,15 +91,19 @@ std::vector<std::string> preferredCandidates(const fs::path& directory, const st
             };
 
             static thread_local Listing last;
+            // Windows finds the prefix without regard to case. Keep the spelling on disk
+            // so the same loose mod also opens on a case-sensitive filesystem.
+            auto less = [](std::string_view a, std::string_view b) {
+                return std::ranges::lexicographical_compare(a, b, {}, system::asciiLower, system::asciiLower);
+            };
             if (last.path != directory || last.modified != modified) {
                 auto names = looseCandidates(directory / "*.*");
-                std::sort(names.begin(), names.end());
+                std::stable_sort(names.begin(), names.end(), less);
                 last = {directory, modified, std::move(names)};
             }
-            // glob matches the literal prefix before DOS-style case folding.
-            auto first = std::lower_bound(last.names.begin(), last.names.end(), stem);
+            auto first = std::lower_bound(last.names.begin(), last.names.end(), stem, less);
             auto end = first;
-            while (end != last.names.end() && end->starts_with(stem)) {
+            while (end != last.names.end() && system::startsIgnoreCase(*end, stem)) {
                 ++end;
             }
             return {first, end};
@@ -311,14 +316,8 @@ std::optional<std::size_t> AssetStore::Catalog::search(std::string_view path, bo
     std::size_t first = 0;
     std::size_t after = entries.size();
     while (first < after) {
-        // ORIGINAL_BEHAVIOR: [port] Linux glibc bsearch chooses the upper midpoint of
-        // an even range. Windows MSVC chooses the lower midpoint. In-place mesh masking
-        // makes the choice observable.
-#ifdef _WIN32
+        // The Windows CRT picks the lower midpoint. In-place mesh masking makes the choice observable.
         const auto mid = first + (after - first - 1) / 2; // Windows 0x00533c9c
-#else
-        const auto mid = first + (after - first) / 2;
-#endif
         std::string_view key = name(entries[mid]);
         if (prefix) {
             key = key.substr(0, path.size());
@@ -396,8 +395,11 @@ std::optional<AssetLocation> AssetStore::locatePreferred(std::string_view stem,
         std::optional<AssetLocation> location;
     };
 
+    const auto host = hostPath(stem);
+    const auto folder = directory / host.parent_path();
     const auto consider = [&](Match& best, std::string_view candidate, const std::string& base,
-                              const std::string& translated, const Catalog* cat, const Entry* entry) {
+                              const std::string& translated, const Catalog* cat, const Entry* entry,
+                              std::string_view looseName = {}) {
         const auto localized = matchingExtension(candidate, translated, folded);
         const bool useLanguage = localized != extensions.size();
         const auto rank = useLanguage ? localized : matchingExtension(candidate, base, folded);
@@ -413,22 +415,18 @@ std::optional<AssetLocation> AssetStore::locatePreferred(std::string_view stem,
         if (entry) {
             best.location = AssetLocation{std::move(path), root_ / cat->dataFile, entry->offset, entry->size};
         } else {
-            best.location = looseLocation(directory, path);
+            best.location = AssetLocation{std::move(path), folder / looseName, 0, std::nullopt};
         }
     };
 
     // ORIGINAL_BEHAVIOR: Extension-aware lookup prefers any matching loose file over every CAT.
     // Within each source the current language beats the generic name, then extension order wins.
-    auto host = hostPath(stem);
     auto leaf = dosPath(host.filename().string());
     auto translated = leaf + suffix;
     Match loose{extensions.size(), false, std::nullopt};
-    for (const auto& name : preferredCandidates(directory / host.parent_path(), host.filename().string())) {
-        consider(loose, dosPath(name), leaf, translated, nullptr, nullptr);
+    for (const auto& name : preferredCandidates(folder, host.filename().string())) {
+        consider(loose, dosPath(name), leaf, translated, nullptr, nullptr, name);
     }
-    // ORIGINAL_BUG: [port] The case-insensitive directory search opens loose files with
-    // the requested extension spelling. A match that opens on Windows can fail on a
-    // case-sensitive Linux filesystem.
     if (loose.location || looseRoot) {
         return loose.location;
     }

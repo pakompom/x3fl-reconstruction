@@ -260,15 +260,16 @@ struct PlayerInput::Frame {
     void mouse(int action, int raw, MouseSamples& history) {
         bool inverted = game.video.input.flags & InputFlag::InvertMouseTilt;
         if (action >= ShipYaw && action <= TurretPitch) {
-            if (action == ShipYaw || action == TurretYaw ||
-                ((action == ShipPitch || action == TurretPitch) && inverted)) {
-                raw = -raw;
+            // Turrets store signed samples. Ship pitch applies the current inversion to the entire
+            // history after filtering (Windows TC 0x00410373, AP 0x0040ed43, FL 0x004cefa4).
+            if (action == TurretYaw || (action == TurretPitch && inverted)) {
+                raw = fixed::sub(0, raw);
             }
             int dt = game.time.frameDeltaMs;
             if (dt < 10) {
                 if (dt + history.time <= 10) {
                     history.time += dt;
-                    history.delta += raw;
+                    history.delta = fixed::add(history.delta, raw);
                 } else {
                     // ORIGINAL_BEHAVIOR: A new bucket starts at frame time minus ten, even when negative.
                     history.previous = history.delta;
@@ -276,12 +277,15 @@ struct PlayerInput::Frame {
                     history.time = dt - 10;
                 }
                 dt = history.time + 10;
-                raw = history.delta + history.previous;
+                raw = fixed::add(history.delta, history.previous);
             } else {
                 history = {};
             }
             if (!raw) {
                 return;
+            }
+            if (action == ShipYaw || (action == ShipPitch && inverted)) {
+                raw = fixed::sub(0, raw);
             }
             int limit = action <= ShipRoll ? fixed::kFixedOne : fixed::kFixedOne / 2;
             int v = std::clamp(fixed::mulDiv(32768, raw, dt ? dt : 1), -limit, limit);
@@ -339,7 +343,7 @@ void PlayerInput::Frame::apply() {
             int limit = step(i);
             int target = std::max(-limit, std::min(limit, turn[i]));
             float previous = *speeds[i] / 65536.f;
-            float current = approach(previous, target / 65536.f, (dt * acceleration) / 1000.f);
+            float current = approach(previous, target / 65536.f, float((dt * acceleration) * 0.001));
             moved |= std::abs(current - previous) > 327.f / 65536.f;
             if (i == 2 && (game.world.clientDataFlags & 2) && unsigned(flight.angles.beta - 8192) > 49152u) {
                 if (!target) {
@@ -355,14 +359,18 @@ void PlayerInput::Frame::apply() {
         int byAxis[2]{};
         for (int i = 0; i < 2; ++i) {
             if (strafe[i]) {
-#ifdef _WIN32
-                const float inverse = 1.f / strafeLimit;
-                const float target = strafe[i] * inverse;
-                const float increment = (dt * 20000.f / 1000.f) * inverse;
-#else
-                const float target = float(strafe[i]) / strafeLimit;
-                const float increment = (dt * 20000.f / 1000.f) / strafeLimit;
-#endif
+                // Windows TC 0x004133b6 and AP 0x00411e16 divide each value.
+                // FL 0x004d2450 shares a rounded reciprocal, which can change the integer step.
+                float target = float(strafe[i]);
+                float increment = float((dt * 20000.f) * 0.001);
+                if (gameEdition() == GameEdition::FL) {
+                    const float inverse = 1.f / strafeLimit;
+                    target *= inverse;
+                    increment *= inverse;
+                } else {
+                    target /= strafeLimit;
+                    increment /= strafeLimit;
+                }
                 byAxis[i] = fixed::truncateToWord(approach(0, target, increment) * strafeLimit);
                 moved = true;
             }
@@ -391,8 +399,7 @@ void PlayerInput::Frame::apply() {
         }
     } else if (headPose) {
         // CL_InputHeadTracked6DOF. Linux 0x08052d20 | Windows 0x004cf9b0
-        // ORIGINAL_BEHAVIOR: [port] The Linux helper passes all six supplied axes to Story. Windows reads six hardware
-        // axes and passes zero for all three translations.
+        // ORIGINAL_BEHAVIOR: Windows reads six hardware axes and passes zero for all three translations.
         const auto& r = headPose->rotation;
         game.callInput(150, "InputHeadTracked6DOF", {r[0], r[1], r[2], 0, 0, 0});
     } else if ((analogGlance || digitalGlance) &&

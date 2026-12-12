@@ -164,14 +164,7 @@ struct SceneTake {
     std::vector<SceneWord> instances;
 };
 
-enum class RendererPlatform { LinuxGL, WindowsD3D };
-
 struct SceneState {
-#ifdef _WIN32
-    RendererPlatform platform{RendererPlatform::WindowsD3D};
-#else
-    RendererPlatform platform{RendererPlatform::LinuxGL};
-#endif
     SceneWord flags{};
     SceneWord lensflareScene{};
     SceneWord firstLight{};

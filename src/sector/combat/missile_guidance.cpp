@@ -1,6 +1,7 @@
 #include "effects/vertices.hpp"
 #include "engine3d/scene/scene_flags.hpp"
 #include "game/data.hpp"
+#include "game/profile.hpp"
 #include "sector/sector_world.hpp"
 #include "types/type_queries.hpp"
 
@@ -16,9 +17,12 @@ namespace {
 // Linux 0x080c7e70 | Windows 0x0050e760
 Vec3 rotateAboutAxis(Vec3 axis, Vec3 v, Angle angle) {
     axis = normalize(axis);
-    float radians = float(angle) * (1.0f / kFixedOne) * 6.2831855f;
-    int s = truncateToWord(std::sin(double(radians)) * kFixedOne);
-    int c = truncateToWord(std::cos(double(radians)) * kFixedOne);
+    // Swarm guidance uses x87 FSIN/FCOS in TC 0x004f088e and AP 0x004f0f6e.
+    // FL 0x0050e80e rounds the angle and both trigonometric results to float.
+    const double radians = (double(angle) / kFixedOne) * 6.2831855f;
+    const bool single = gameEdition() == GameEdition::FL;
+    int s = truncateToWord((single ? std::sin(float(radians)) : std::sin(radians)) * kFixedOne);
+    int c = truncateToWord((single ? std::cos(float(radians)) : std::cos(radians)) * kFixedOne);
     const std::array<int, 3> a{axis.x, axis.y, axis.z};
     std::array<std::array<int, 3>, 3> skew{
         {{0, -axis.z, axis.y}, {axis.z, 0, -axis.x}, {-axis.y, axis.x, 0}}};

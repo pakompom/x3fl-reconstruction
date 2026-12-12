@@ -15,6 +15,8 @@ constexpr std::uint16_t Pooled = 1u << 1;
 constexpr std::uint16_t Named = 1u << 2;
 } // namespace DelayFlag
 
+// Windows TC 0x004b153a, AP 0x004b0fca, FL 0x004ce1bf. Story reads this multiplier
+// through TI_GetTimeWarpMultiplier, so the thresholds are part of simulation timing.
 constexpr int kTimerLookaheadMs = 40;
 constexpr int kWarpSlowdownThreshold = 1000;
 constexpr int kWarpRecoveryThreshold = 200;
@@ -26,8 +28,7 @@ constexpr int kWarpGrowth = 78643;
 }
 
 // Linux 0x0809d9b0 | Windows 0x004ce2a0 (Timer_Init pool)
-Timers::Timers(ClockState& clock, TimerHost& host, RandomABI abi)
-    : clock_(clock), host_(host), abi_(abi), free_(5000) {}
+Timers::Timers(ClockState& clock, TimerHost& host) : clock_(clock), host_(host), free_(5000) {}
 
 // Linux 0x0809d950 | Windows 0x004ce240
 Delay* Timers::allocate(Queue& queue) {
@@ -62,12 +63,7 @@ int Timers::random(int exclusiveMaximum) {
     if (exclusiveMaximum <= 0) {
         return 0;
     }
-    int draw = host_.nextCRand();
-    // ORIGINAL_BEHAVIOR: [port] Both ports consume one CRT draw. Windows scales it, and Linux takes the remainder.
-    if (abi_ == RandomABI::WindowsCRT) {
-        return static_cast<int>(std::int64_t(draw) * exclusiveMaximum / 32768);
-    }
-    return draw % exclusiveMaximum;
+    return static_cast<int>(std::int64_t(host_.nextCRand()) * exclusiveMaximum / 32768);
 }
 
 // Linux 0x0809d4b0 | Windows 0x004cdbf0

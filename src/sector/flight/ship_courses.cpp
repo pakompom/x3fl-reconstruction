@@ -1,5 +1,6 @@
 #include "engine3d/fixed_math.hpp"
 #include "game/data.hpp"
+#include "game/profile.hpp"
 #include "sector/sector_world.hpp"
 
 #include <algorithm>
@@ -146,7 +147,8 @@ void SectorWorld::updateShipCourse(SectorObject& ship, SectorObject& space, int 
         if (!courseDue(ship)) {
             break;
         }
-        if (rotationSteps(data.objects, ship).y) {
+        // Both move orders test GetStepY, which reads the first rotation column.
+        if (rotationSteps(data.objects, ship).x) {
             steerTowardPositionXY(ship, goal, flight.report);
         } else {
             steerTowardPosition(data.objects, ship, goal, flight.report);
@@ -160,14 +162,15 @@ void SectorWorld::updateShipCourse(SectorObject& ship, SectorObject& space, int 
         } else {
             Vec3 line = normalize(goal - ship.instancePosition);
             Vec3 face = normalize(engine3d::forwardAxis(flightOrientation(ship)));
-            // ORIGINAL_BEHAVIOR: Linux accumulates in double, then both builds test a float.
-#ifdef _WIN32
-            using Scalar = float;
-#else
-            using Scalar = double;
-#endif
-            Scalar sum = Scalar(line.x) * face.x + Scalar(line.y) * face.y + Scalar(line.z) * face.z;
-            float cosAngle = float(sum / (Scalar(kFixedOne) * kFixedOne));
+            // TC 0x0045715d and AP 0x0045667d compare the x87 sum directly. FL 0x00460216
+            // rounds each product and sum to float before testing for full speed.
+            double sum;
+            if (gameEdition() == GameEdition::FL) {
+                sum = float(line.x) * face.x + float(line.y) * face.y + float(line.z) * face.z;
+            } else {
+                sum = double(line.z) * face.z + double(line.y) * face.y + double(line.x) * face.x;
+            }
+            double cosAngle = sum / (double(kFixedOne) * kFixedOne);
             flightState.desiredSpeed =
                 cosAngle > 0.75 ? topSpeed
                                 : truncateToWord(topSpeed * (cosAngle < 0 ? 0.25 : cosAngle * 0.6 + 0.4));

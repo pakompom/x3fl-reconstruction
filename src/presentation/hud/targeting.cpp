@@ -2,6 +2,7 @@
 
 #include "game/data.hpp"
 #include "sector/object_subtypes.hpp"
+#include "system/native_sort.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -519,8 +520,10 @@ void Targeting::collectContacts(Cockpit& cockpit) {
             cockpit.contacts.push_back({{object->id}, distance});
         }
     }
-    std::sort(cockpit.contacts.begin(), cockpit.contacts.end(),
-              [](auto a, auto b) { return a.distance < b.distance; });
+    // The contact order determines which objects fit the HUD limits at equal distances.
+    // Windows TC 0x00424f53, AP 0x004237c3, FL 0x00424f3c.
+    system::nativeSort(std::span(cockpit.contacts),
+                       [](auto a, auto b) { return engine3d::sub(a.distance, b.distance); });
 }
 
 // IC_FindMissionOfferObjs. Linux 0x0813db20 | Windows 0x00425010

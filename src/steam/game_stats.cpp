@@ -267,7 +267,7 @@ struct GameStats::Impl {
             return 0;
         }
         // ORIGINAL_BEHAVIOR: The first pilot ejection is reported immediately once stats are ready.
-        if (std::strcmp(key, "ACH_PILOT_EJECT") == 0) {
+        if (gameEdition() == GameEdition::FL && std::strcmp(key, "ACH_PILOT_EJECT") == 0) {
             return 1;
         }
         int value = 0;

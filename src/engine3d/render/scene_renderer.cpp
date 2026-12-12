@@ -685,7 +685,7 @@ void renderScenes(SceneGraph& graph, BodyStore& bodies, SceneRenderDevice& devic
             scene->flags &= ~SceneFlag::HasParticles;
         }
     }
-    system::microsoftSort(std::span(cameras), [](const auto* a, const auto* b) {
+    system::nativeSort(std::span(cameras), [](const auto* a, const auto* b) {
         return int(a->priority > b->priority) - int(a->priority < b->priority);
     });
     auto beginView = [&](const SceneView& view) {

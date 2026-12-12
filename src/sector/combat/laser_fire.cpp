@@ -69,7 +69,7 @@ GunAim aimPoints(SectorWeapons& weapons, SectorObject& ship, SectorObject*& targ
             ray.z = depth;
             int z = fixedDiv(ray.z, length(ray));
             int z2 = fixedMul(z, z);
-            int radial = int(integerSquareRoot(sub(kFixedOne, z2), static_cast<unsigned>(z2)) << 8);
+            int radial = int(integerSquareRoot(sub(kFixedOne, z2)) << 8);
             int factor = mulDiv(weapons.lasers.maxFireAngleTan, z, radial);
             ray.x = fixedMul(ray.x, factor);
             ray.y = fixedMul(ray.y, factor);

@@ -43,19 +43,17 @@ unsigned timerOperands(system::TimerCommand command, std::size_t count) {
 GameNatives::GameNatives(Runtime& runtime, const vfs::AssetStore& assets, text::TextDatabase& texts,
                          sector::GalaxyRoutes& routes, sector::SectorNativeCommands& sectorCommands,
                          system::ClockState& clock, system::TimerServices& timerServices,
-                         system::RandomABI abi, NativeDispatch remaining,
-                         std::optional<std::filesystem::path> userDirectory)
-    : GameNatives(runtime, assets, texts, routes, &sectorCommands, clock, timerServices, abi,
-                  std::move(remaining), std::move(userDirectory)) {}
+                         NativeDispatch remaining, std::optional<std::filesystem::path> userDirectory)
+    : GameNatives(runtime, assets, texts, routes, &sectorCommands, clock, timerServices, std::move(remaining),
+                  std::move(userDirectory)) {}
 
 GameNatives::GameNatives(Runtime& runtime, const vfs::AssetStore& assets, text::TextDatabase& texts,
                          sector::GalaxyRoutes& routes, sector::SectorNativeCommands* sectorCommands,
                          system::ClockState& clock, system::TimerServices& timerServices,
-                         system::RandomABI abi, NativeDispatch remaining,
-                         std::optional<std::filesystem::path> userDirectory)
+                         NativeDispatch remaining, std::optional<std::filesystem::path> userDirectory)
     : runtime_(runtime), assets_(assets), texts_(texts), routes_(routes), sector_(sectorCommands),
       clock_(clock), timerServices_(timerServices), remaining_(std::move(remaining)),
-      userDirectory_(std::move(userDirectory)), timers_(clock, *this, abi) {
+      userDirectory_(std::move(userDirectory)), timers_(clock, *this) {
     runtime_.report_ = [this](std::string_view message) {
         auto task = runtime_.currentTask();
         auto address = task ? diagnostics_->taskAddress(runtime_, *task) : std::string{};

@@ -44,11 +44,7 @@ Moment triangleMoment(const FloatTriangle& t) {
     auto n = cross(t[1] - t[0], t[2] - t[0]);
     m.area = std::sqrt(dot(n, n)) * .5f;
     auto center = t[0] + t[1] + t[2];
-#ifdef _WIN32
     m.centroid = center * (1.f / 3.f);
-#else
-    m.centroid = {center.x / 3.f, center.y / 3.f, center.z / 3.f};
-#endif
     auto c = elements(m.centroid);
     for (int i = 0; i < 3; ++i) {
         for (int j = i; j < 3; ++j) {
@@ -57,11 +53,7 @@ Moment triangleMoment(const FloatTriangle& t) {
                 auto v = elements(p);
                 sum += v[i] * v[j];
             }
-#ifdef _WIN32
             m.second[i][j] = m.second[j][i] = m.area ? sum * m.area * (1.f / 12.f) : sum;
-#else
-            m.second[i][j] = m.second[j][i] = m.area ? sum * m.area / 12.f : sum;
-#endif
         }
     }
     return m;
@@ -97,28 +89,17 @@ BoxAxes principalAxes(Matrix a, bool root) {
                 if (std::abs(h) + magnitude == std::abs(h)) {
                     t = off / h;
                 } else {
-#ifdef _WIN32
                     float theta = (.5f * h) / off;
                     double hypotenuse = std::sqrt(static_cast<double>(1.f + theta * theta));
-#else
-                    float theta = static_cast<float>((.5 * h) / off);
-                    double hypotenuse = std::sqrt(1. + static_cast<double>(theta * theta));
-#endif
                     t = static_cast<float>(1. / (std::abs(theta) + hypotenuse));
                     // ORIGINAL_BEHAVIOR: Negative zero follows the positive branch when moments tie.
                     if (theta < 0) {
                         t = -t;
                     }
                 }
-#ifdef _WIN32
                 float c = 1.f / std::sqrt(1.f + t * t);
                 float s = t * c;
                 float tau = s / (1.f + c);
-#else
-                float c = static_cast<float>(1. / std::sqrt(static_cast<double>(1.f + t * t)));
-                float s = t * c;
-                float tau = static_cast<float>(s / (1. + c));
-#endif
                 float change = t * off;
                 diagonal[i] -= change;
                 diagonal[j] += change;
@@ -173,11 +154,7 @@ BoxAxes triangleAxes(const FloatTriangle& t) {
     if (dot(longest, longest) <= dot(c, c)) {
         longest = c;
     }
-#ifdef _WIN32
     float inverseLength = 1.f / std::sqrt(dot(longest, longest));
-#else
-    float inverseLength = static_cast<float>(1. / std::sqrt(static_cast<double>(dot(longest, longest))));
-#endif
     auto normal = cross(a, b);
     // ORIGINAL_BEHAVIOR: Zero-area triangles survive the hierarchy build with non-finite
     // leaf axes. The box separating-axis checks reject them during traversal.
@@ -205,16 +182,10 @@ struct MomentSum {
     Matrix covariance() const {
         auto result = second;
         auto weighted = elements(first);
-#ifdef _WIN32
         const float inverseArea = 1.f / area;
-#endif
         for (int i = 0; i < 3; ++i) {
             for (int j = 0; j < 3; ++j) {
-#ifdef _WIN32
                 result[i][j] -= weighted[i] * weighted[j] * inverseArea;
-#else
-                result[i][j] -= weighted[i] * weighted[j] / area;
-#endif
             }
         }
         return result;
@@ -234,11 +205,7 @@ struct TreeBuilder {
             box.triangle = ids[0];
             box.axes = triangleAxes(triangle(model, ids[0]));
         } else {
-#ifdef _WIN32
             mean = sum.first * (1.f / sum.area);
-#else
-            mean = {sum.first.x / sum.area, sum.first.y / sum.area, sum.first.z / sum.area};
-#endif
             box.axes = principalAxes(sum.covariance(), root);
         }
         Float3 lo = box.axes.inverseRotate(triangle(model, ids.front())[0]);

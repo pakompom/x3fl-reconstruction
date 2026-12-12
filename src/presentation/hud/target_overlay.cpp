@@ -2,6 +2,7 @@
 #include "game/profile.hpp"
 #include "presentation/cockpit/cockpits_internal.hpp"
 #include "sector/object_subtypes.hpp"
+#include "system/native_sort.hpp"
 #include "types/icon_ids.hpp"
 
 #include <algorithm>
@@ -494,8 +495,11 @@ void Cockpits::Impl::updateOverlay(Cockpit& cockpit) {
         hideMarker(o.markers[i]);
     }
     o.visible = count;
-    std::sort(o.markers.begin(), o.markers.begin() + count,
-              [](auto& a, auto& b) { return a.angle < b.angle; });
+    // Target cycling follows the CRT order even when several markers share a bearing.
+    // Windows TC 0x00429ed7, AP 0x00428747, FL 0x0042a4bd.
+    system::nativeSort(std::span(o.markers).first(count), [](const auto& a, const auto& b) {
+        return (a.angle > b.angle) - (a.angle < b.angle);
+    });
     for (std::size_t i = 0; i < count; ++i) {
         renderMarker(cockpit, o.markers[i], i + 1, v.width, v.height, sx, sy, focus);
     }

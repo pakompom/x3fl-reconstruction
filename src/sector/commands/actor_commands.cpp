@@ -1,6 +1,7 @@
 #include "command_args.hpp"
 #include "engine3d/scene/scene_flags.hpp"
 #include "game/data.hpp"
+#include "game/profile.hpp"
 #include "sector/sector_world.hpp"
 #include "story/native/native_commands.hpp"
 #include "system/settings_flags.hpp"
@@ -218,29 +219,22 @@ void changeCutJobs(SceneJobs& jobs, SceneInstance& instance, int cut, bool resta
 int calculateReward(SectorWorld& world, const Arguments& a) {
     double difficulty = a[1];
     double factor = difficulty * difficulty * 11.0 - difficulty * 23.0 + 16.0;
-#ifdef _WIN32
-    // ORIGINAL_BEHAVIOR: Windows folds the percentage into the rank coefficients.
-    // Rounding before the final product can change the integer reward by one.
-    if (a[0] == 1) {
-        double rank = a[5] + 5.0;
-        double reward = rank * rank * (0.7 * 0.01) - (a[5] * 0.215 + 1.075) + (165.0 * 0.01);
-        return truncateToWord(factor * reward);
+    if (a[0] >= 1 && a[0] <= 3) {
+        // TC 0x004698fe and AP 0x00468fe2 apply the percentage last. FL folds it
+        // into the rank coefficients, which can move the result across a credit boundary.
+        const bool fl = gameEdition() == GameEdition::FL;
+        double rank = a[6 - a[0]];
+        double reward;
+        if (a[0] == 1) {
+            double adjusted = rank + 5.0;
+            reward = fl ? adjusted * adjusted * (0.7 * 0.01) - (rank * 0.215 + 1.075) + (165.0 * 0.01)
+                        : adjusted * adjusted * 0.7 - adjusted * 21.5 + 165.0;
+        } else {
+            reward = fl ? rank * rank * (0.07 * 0.01) - rank * 0.045 + 0.75
+                        : rank * rank * 0.07 - rank * 4.5 + 75.0;
+        }
+        return truncateToWord(fl ? factor * reward : factor * reward * 0.01);
     }
-    if (a[0] == 2 || a[0] == 3) {
-        double rank = a[a[0] == 2 ? 4 : 3];
-        return truncateToWord(factor * (rank * rank * (0.07 * 0.01) - rank * 0.045 + 0.75));
-    }
-#else
-    factor *= 0.01;
-    if (a[0] == 1) {
-        double rank = a[5] + 5.0;
-        return truncateToWord(factor * (rank * rank * 0.7 - rank * 21.5 + 165.0));
-    }
-    if (a[0] == 2 || a[0] == 3) {
-        double rank = a[a[0] == 2 ? 4 : 3];
-        return truncateToWord(factor * (rank * rank * 0.07 - rank * 4.5 + 75.0));
-    }
-#endif
     if (a[0] != 0 || !a[2]) {
         return 0;
     }

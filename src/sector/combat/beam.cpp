@@ -116,8 +116,7 @@ void SectorWeapons::updateArcGeometry(SectorObject& bullet) {
                     Vec3 offset = candidate->instancePosition - pivot;
                     int d = maxAbs(offset);
                     if (d < range && d < best &&
-                        dot(engine3d::forwardAxis(bullet.flight.orientation),
-                            normalizeTo(offset, kFixedOne)) > 52428) {
+                        dot(engine3d::forwardAxis(bullet.flight.orientation), normalize(offset)) > 52428) {
                         best = d;
                         target = candidate;
                     }

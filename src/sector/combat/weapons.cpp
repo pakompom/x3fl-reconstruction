@@ -356,7 +356,7 @@ void SectorWeapons::spawnBulletFragments(SectorObject& parent, int now) {
             parent.flags2 & (SectorObject::CountedShot | SectorObject::RestrictedSectorCollisions);
         auto scatter = [&] { return sub(host.scaledRandom(2 * kFixedOne), kFixedOne); };
         const auto direction =
-            normalizeTo(parent.flight.orientation.axis(2) + Vec3{scatter(), scatter(), scatter()}, kFixedOne);
+            normalize(parent.flight.orientation.axis(2) + Vec3{scatter(), scatter(), scatter()});
         auto v = velocity(parent) + scale(direction, fragment.speed);
         child->flight.velocity = v;
         child->flight.speed = child->flight.desiredSpeed = length(v);

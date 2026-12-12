@@ -433,7 +433,7 @@ int SectorWeapons::fireLasers(SectorObject& ship, SectorObject* target, int turr
         ship.laserEnergyTimes1000 =
             sub(ship.laserEnergyTimes1000, engine3d::wrappingProduct(1000, type.energyConsumption));
         auto scatter = [&] { return sub(host.scaledRandom(1048), 524); };
-        Vec3 actual = normalizeTo(*direction + Vec3{scatter(), scatter(), scatter()}, kFixedOne);
+        Vec3 actual = normalize(*direction + Vec3{scatter(), scatter(), scatter()});
         auto& flightState = b->flight;
         flightState.velocity = ship.flight.velocity + ship.flight.glide + scale(actual, type.speed);
         flightState.speed = flightState.desiredSpeed = length(flightState.velocity);

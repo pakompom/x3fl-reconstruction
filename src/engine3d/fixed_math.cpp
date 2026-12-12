@@ -110,6 +110,20 @@ double magnitude(Vec3 v) {
     return std::sqrt(gameEdition() == GameEdition::FL ? x + y + z : z + y + x);
 }
 
+// TC 0x0046a4c0 and AP 0x0042f850 round the sum to float before FSQRT.
+// FL uses single precision throughout. Keep these paths separate so Clang
+// doesn't evaluate both square roots before selecting the result.
+template <typename Scalar>
+#if defined(__clang__)
+[[clang::noinline]]
+#endif
+Word vectorLength(Vec3 v) {
+    const Scalar x = Scalar(v.x), y = Scalar(v.y), z = Scalar(v.z);
+    const float sum = static_cast<float>(x * x + y * y + z * z);
+    const Scalar result = std::sqrt(Scalar(sum));
+    return result < 2147483648.f ? static_cast<Word>(result) : std::numeric_limits<Word>::min();
+}
+
 Vec3 normalizeWithMessage(Vec3 v, Diagnostic report, const char* message) {
     if (!(v.x || v.y || v.z)) {
         if (report) {
@@ -119,7 +133,8 @@ Vec3 normalizeWithMessage(Vec3 v, Diagnostic report, const char* message) {
     }
     // Windows FL 0x00432b30, AP 0x0049c8b0, TC 0x0049a250 reuse the reciprocal.
     const double inverse = kFixedOne / magnitude(v);
-    return {truncateToWord(v.x * inverse), truncateToWord(v.y * inverse), truncateToWord(v.z * inverse)};
+    // Each component is bounded by the fixed-point unit length.
+    return {Word(v.x * inverse), Word(v.y * inverse), Word(v.z * inverse)};
 }
 } // namespace
 
@@ -135,16 +150,7 @@ Vec3 cross(Vec3 a, Vec3 b) {
 
 // Linux 0x080e7630 | Windows inlined, e.g. 0x00419ef0 after position subtraction
 Word length(Vec3 v) {
-    // TC 0x0046a4c0 and AP 0x0042f850 round the sum to float on the stack before
-    // FSQRT. FL uses single precision for both the sum and the square root.
-    if (gameEdition() != GameEdition::FL) {
-        const float sum = static_cast<float>(double(v.x) * v.x + double(v.y) * v.y + double(v.z) * v.z);
-        return truncateToWord(std::sqrt(double(sum)));
-    }
-    const float x = static_cast<float>(v.x);
-    const float y = static_cast<float>(v.y);
-    const float z = static_cast<float>(v.z);
-    return truncateToWord(std::sqrt(x * x + y * y + z * z));
+    return gameEdition() == GameEdition::FL ? vectorLength<float>(v) : vectorLength<double>(v);
 }
 
 // Linux 0x080e75c0 | Windows 0x00419ef0

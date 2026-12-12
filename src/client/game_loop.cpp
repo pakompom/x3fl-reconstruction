@@ -371,7 +371,7 @@ bool Game::CL_PollPlayerInput() {
 
 // Linux 0x08054150, relative input block in CL_GameLoop
 void Game::updateRelativeMouse() {
-#ifndef X3FL_D3D9
+#ifndef X3_D3D9
     int grab = video.input.mouseGrabMode >= 0 ? video.input.mouseGrabMode : mouseGrab;
     if (grab == 2) {
         return;

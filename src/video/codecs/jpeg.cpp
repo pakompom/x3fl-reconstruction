@@ -70,7 +70,7 @@ BitmapRef S_ReadJPEG(std::span<const std::uint8_t> bytes, std::uint32_t flags, i
     bitmap->width = width;
     bitmap->height = height;
     bitmap->flags = flags;
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
     bitmap->opaqueTexture = true;
 #else
     bitmap->mipFilter = flags & 0x8000 ? MipFilter::Linear : MipFilter::Base;

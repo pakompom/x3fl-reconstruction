@@ -61,7 +61,7 @@ BitmapRef S_ReadTGA(std::span<const std::uint8_t> bytes, std::uint32_t flags, in
     bitmap->flags = flags;
     bitmap->compressOnUpload = flags & 0x40000000;
     bitmap->storageFormat = stride == 4 ? Format::Rgba : stride == 3 ? Format::Rgb : Format::Indexed8;
-#ifndef X3FL_D3D9
+#ifndef X3_D3D9
     bitmap->setImageHeader(stride * 8, stride * width);
     if (flags & 0x8000) {
         bitmap->autoMipmaps = true;
@@ -97,7 +97,7 @@ BitmapRef S_ReadTGA(std::span<const std::uint8_t> bytes, std::uint32_t flags, in
                 row = height - 1 - row;
             }
             auto column = pixel % width;
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
             if (bytes[TgaHeader::Descriptor] & kRightOrigin) {
                 column = width - 1 - column;
             }
@@ -110,7 +110,7 @@ BitmapRef S_ReadTGA(std::span<const std::uint8_t> bytes, std::uint32_t flags, in
             } else if (stride == 1) {
                 out[0] = out[1] = out[2] = p[0];
             }
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
             else {
                 const unsigned packed = p[0] | (unsigned(p[1]) << 8);
                 for (unsigned j = 0; j < 3; ++j) {

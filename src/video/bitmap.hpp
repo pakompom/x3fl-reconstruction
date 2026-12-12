@@ -8,7 +8,7 @@
 #include <memory>
 #include <optional>
 
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
 struct IDirect3DDevice9;
 struct IDirect3DBaseTexture9;
 struct IDirect3DSurface9;
@@ -55,7 +55,7 @@ struct EBMTables {
     std::vector<int> rowOffsets;
     vfs::Bytes shadow;
 };
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
 struct ReleaseDeviceResource {
     void operator()(IDirect3DBaseTexture9*) const noexcept;
     void operator()(IDirect3DSurface9*) const noexcept;
@@ -71,7 +71,7 @@ struct Bitmap {
     MipFilter mipFilter{MipFilter::Base};
     bool compressOnUpload{};
     bool autoMipmaps{};
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
     bool opaqueTexture{}; // X8 surfaces sample alpha as one regardless of the unused CPU byte.
     std::uint32_t deviceFormat{};
     std::optional<bool> defaultDevicePool;
@@ -117,7 +117,7 @@ public:
     int quality{};
     std::string playerLogoPath;
     bool shaderNormals{true};
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
     int rgbDepth{32};
     int rgbaDepth{32};
     std::uint32_t rgbFormat{};
@@ -149,7 +149,7 @@ public:
     BitmapRef X_OpenTexture(std::string_view name, std::uint32_t flags, int levels = 0) const;
 
 private:
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
     void rememberDefaultPoolImage(const BitmapRef&) const;
     mutable std::vector<std::weak_ptr<Bitmap>> defaultPoolImages_;
 #endif

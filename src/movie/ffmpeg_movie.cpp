@@ -2,7 +2,7 @@
 #include "native_movie.hpp"
 
 #ifndef _WIN32
-#ifdef X3FL_HAVE_MOVIE_CODECS
+#ifdef X3_HAVE_MOVIE_CODECS
 #include "audio/openal_context.hpp"
 
 extern "C" {

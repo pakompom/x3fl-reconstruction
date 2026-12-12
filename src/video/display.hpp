@@ -99,7 +99,7 @@ public:
     std::function<void()> resumeAudio;
     std::function<void()> pauseMovies;
     std::function<void()> notifyLeave;
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
     std::function<void()> onLostDevice;
     std::function<void()> onResetDevice;
     std::function<void()> resetAlphaAndCull;
@@ -199,7 +199,7 @@ public:
         return {};
     }
 
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
     virtual void* device() const {
         return nullptr;
     }

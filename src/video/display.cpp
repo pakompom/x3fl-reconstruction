@@ -78,7 +78,7 @@ int InputState::S_PopKeyEvent() {
     if (flags & system::InputFlag::ReadLatestKey) {
         read_ = write_;
     } else {
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
         // ORIGINAL_BUG: [port] SDL and DirectInput write three slots, but Windows reads four.
         // Its window-message writer also uses four; Linux reads three.
         constexpr unsigned kSequentialReadSlots = 4;

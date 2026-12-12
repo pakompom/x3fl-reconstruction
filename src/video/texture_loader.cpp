@@ -25,13 +25,13 @@ BitmapRef TextureLoader::X_LoadTextureWithFallback(std::string_view file, std::u
     }
     auto jpeg = [&](auto stem) -> BitmapRef {
         if (auto bytes = assets_.readPreferred(stem, "jpg", language_)) {
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
             if (imageDevice) {
                 return readDeviceImage(*bytes, flags, levels, false);
             }
 #endif
             auto image = S_ReadJPEG(*bytes, flags, levels);
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
             if (image) {
                 image->deviceFormat = rgbFormat;
             }
@@ -42,13 +42,13 @@ BitmapRef TextureLoader::X_LoadTextureWithFallback(std::string_view file, std::u
     };
     auto tga = [&](auto stem) -> BitmapRef {
         if (auto bytes = assets_.readPreferred(stem, "tga", language_)) {
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
             if (imageDevice) {
                 return readDeviceImage(*bytes, flags, levels, true);
             }
 #endif
             auto image = S_ReadTGA(*bytes, flags, levels);
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
             if (image) {
                 image->deviceFormat = image->opaqueTexture ? rgbFormat : rgbaFormat;
             }
@@ -59,7 +59,7 @@ BitmapRef TextureLoader::X_LoadTextureWithFallback(std::string_view file, std::u
     };
     auto dds = [&](auto stem) -> BitmapRef {
         if (auto bytes = assets_.readPreferred(stem, "pck dds", language_)) {
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
             if (imageDevice) {
                 return readDeviceDDS(*bytes, flags, levels);
             }

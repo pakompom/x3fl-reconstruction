@@ -399,7 +399,7 @@ void Program::optimizeBytecode() {
         }
         pc += linkedWidth(code, pc, op);
     }
-#ifdef X3FL_STORY_AOT
+#ifdef X3_STORY_AOT
     if (const auto key = aot::digest(*this)) {
         for (const auto& image : aot::images()) {
             if (image.digest == *key) {

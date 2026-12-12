@@ -136,7 +136,7 @@ ImageLevel* Bitmap::lockPixels() {
     if (faces[0].empty()) {
         return nullptr;
     }
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
     // Mutable EBM locks expose the CPU copy. Its next upload must see edits made before the first draw.
     deviceTexture.reset();
     deviceSurface.reset();

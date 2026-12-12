@@ -6,7 +6,7 @@
 #include "steam/game_stats.hpp"
 #include "story/commands/asset_commands.hpp"
 #include "system/native_memory.hpp"
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
 #include "client/launcher/dialogs.hpp"
 #include "engine3d/render/d3d9/d3d_renderer.hpp"
 #include "video/win32/win_video_mode.hpp"
@@ -84,7 +84,7 @@ int CL_RunGameWithExceptionHandler(int argc, char** argv) {
         auto user = system::S_GetUserConfigDirectory();
         GameData data(root, settings.language);
         data.random.seed(randomSeed);
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
         video::AdapterCatalog adapters(data.assets);
 #endif
         if (!(settings.profilingFlags & system::ProfilingFlag::IgnoreSavedSettings)) {
@@ -120,13 +120,13 @@ int CL_RunGameWithExceptionHandler(int argc, char** argv) {
         }
 #endif
         settings.renderFlags2 |= system::RenderFlag2::ManagedBuffers;
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
         video::S_ApplyDefault3DSettings(settings, adapters);
 #endif
         if (!settings.S_SetHardwareRequirements()) {
             client::P_Leave(5);
         }
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
         auto display = video::allocateDisplay(settings, adapters);
 #else
         auto display = video::allocateDisplay(settings);
@@ -160,7 +160,7 @@ int CL_RunGameWithExceptionHandler(int argc, char** argv) {
                 earlyReport(message);
             }
         };
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
         std::optional<engine3d::D3DRenderer> rendererLifetime;
 #else
         std::optional<engine3d::GPURenderer> rendererLifetime;
@@ -172,7 +172,7 @@ int CL_RunGameWithExceptionHandler(int argc, char** argv) {
         game.mouseGrab = settings.mouseGrab;
         game.max3DSounds = settings.max3DSounds;
         steam.bind(game);
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
         game.showLauncher = [&] {
             client::launcher::Context ui{settings, game.texts, data.assets, user, adapters, game.systemTimer};
             return client::launcher::show(ui);
@@ -210,14 +210,14 @@ int CL_RunGameWithExceptionHandler(int argc, char** argv) {
             return engine3d::RenderTexture{std::move(bitmap), game.raster.revision(id), true};
         };
         game.openVideo = [&] {
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
             if (!video::S_ApplyDefault3DSettings(settings, adapters))
                 client::P_Leave(7);
 #else
             settings.renderFlags |= 0x10280000;
 #endif
             display->initializeDevice(settings);
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
             if (!renderer.initialize(display->device()))
                 client::P_Leave(7);
             renderer.applyDeviceSettings(settings);
@@ -230,7 +230,7 @@ int CL_RunGameWithExceptionHandler(int argc, char** argv) {
             if (display->multisampleCount == 0)
                 settings.renderFlags &= ~system::RenderFlag::Antialiasing;
             game.data.graph.lightSlots = renderer.lightSlotCount();
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
             const int samples = display->multisampleCount;
             settings.antialiasName =
                 (samples == 2 || samples == 4 || samples == 6 || samples == 8 || samples == 16)
@@ -259,7 +259,7 @@ int CL_RunGameWithExceptionHandler(int argc, char** argv) {
             engine3d::RenderFrameOptions frame;
             frame.width = display->width();
             frame.height = display->height();
-#ifndef X3FL_D3D9
+#ifndef X3_D3D9
             frame.drawable = renderer.drawableViewport();
 #endif
             frame.scaleX = display->scaleX;

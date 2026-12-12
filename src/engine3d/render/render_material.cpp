@@ -126,7 +126,7 @@ void bindShaderParameters(BoundShaderMaterial& pass, const ShaderMaterial& shade
     if (effect == std::end(kEffects)) {
         // ORIGINAL_DEVIATION: [port] Linux raises SIGTRAP for an unrecognized effect; Windows loads it
         // by name. The shared renderer draws unknown materials in magenta with the Tag program.
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
         for (const auto& param : shader.parameters) {
             if (param.type == ShaderParamType::Integer && param.integer && isMaterialTexture(param.nameId)) {
                 pass.texture[materialTextureSlot(param.nameId)] = param.integer;
@@ -419,7 +419,7 @@ MaterialUniform* BoundShaderMaterial::uniform(std::string_view name) {
 
 // Linux 0x08174d90 | Windows 0x004d9ad0, 0x004e1470
 FloatMatrix textureMatrix(const Basis& b) {
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
     // D3D effects multiply float3(u,v,1) by the upper 3x3 block.
     constexpr int kOffsetRow = 2;
     FloatMatrix m{};
@@ -532,7 +532,7 @@ DrawLighting selectLights(const DrawPart& draw, const SceneView& view, std::size
         auto& target = out.sources[primary ? out.primaryCount : out.count++];
         if (primary) {
             out.primary[out.primaryCount++] = source;
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
             const auto unit = normalize(delta);
             target.position = {unit.x / 65536.f, unit.y / 65536.f, unit.z / 65536.f, 0};
 #else
@@ -562,7 +562,7 @@ MaterialPass materialPass(const DrawPart& draw, const RenderGroup& group, const 
                           const DrawLighting& lights, bool bloomAvailable) {
     const auto& node = draw.node;
     MaterialPass pass;
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
     pass.uv.row[3][3] = 0;
 #endif
     pass.depthTest = !(node.flags2 & InstanceFlag2::DisableDepthTest) && (view.camera.cameraFlags & 0x800004);
@@ -590,7 +590,7 @@ MaterialPass materialPass(const DrawPart& draw, const RenderGroup& group, const 
             if (bump && bump->integer < 0) {
                 auto* normal = animation(node, bump->integer);
                 if (!normal || std::int16_t(normal->activeTexture) < 0) {
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
                     pass.result = MaterialResult::EndPart;
 #else
                     pass.result = MaterialResult::SkipGroup;
@@ -726,7 +726,7 @@ MaterialPass materialPass(const DrawPart& draw, const RenderGroup& group, const 
             }
         }
     }
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
     if (m && m->shader) {
         for (const auto& param : m->shader->parameters) {
             if (param.type == ShaderParamType::Integer && param.integer && isMaterialTexture(param.nameId)) {
@@ -751,7 +751,7 @@ MaterialPass materialPass(const DrawPart& draw, const RenderGroup& group, const 
         pass.features |= ShaderFeature::Bump;
     }
     bool hasDetail = pass.texture[5] > 0;
-#ifndef X3FL_D3D9
+#ifndef X3_D3D9
     hasDetail = hasDetail && (pass.flags & ShaderFlag::SupportsDetail);
 #endif
     if (hasDetail) {
@@ -765,7 +765,7 @@ MaterialPass materialPass(const DrawPart& draw, const RenderGroup& group, const 
         pass.blend = true;
         pass.depthWrite = false;
     }
-#ifndef X3FL_D3D9
+#ifndef X3_D3D9
     if (pass.effect == EffectKind::Effects && pass.blend && pass.source == BlendFactor::One &&
         pass.destination == BlendFactor::One && animated && (node.flags & InstanceFlag::UseCameraRotation) &&
         !(node.flags2 & (InstanceFlag2::ScreenSpace | InstanceFlag2::Bullet)) && !view.lensflare) {
@@ -815,7 +815,7 @@ video::BitmapRef loadMaterialTexture(video::TextureLoader& loader, const RenderD
             return {};
         }
         const bool textureAlpha = flags & MPF_TEXTUREALPHA;
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
         // S_CreateSurface uses the adapter-selected texture format, then S_InitSurfaceFormat replaces the requested depth.
         const bool useAlpha = textureAlpha && !(renderFlags & RenderFlag::DisableTextureAlpha);
         auto bitmap = video::X_GenerateEBM(width, height, useAlpha ? loader.rgbaDepth : loader.rgbDepth,

@@ -195,7 +195,7 @@ RenderGroup prepareGroup(ModelMesh& mesh, MeshPart& part, FaceGroup& group, bool
         write(vertex, p.x);
         write(vertex, p.y);
         write(vertex, p.z);
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
         for (std::size_t j = 0; j < 4; ++j) {
             write(vertex, source[3 * count + 4 * i + j]);
         }

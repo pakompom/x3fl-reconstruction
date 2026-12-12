@@ -2,7 +2,7 @@
 
 #include "story/commands/asset_commands.hpp"
 #include "story/commands/file_commands.hpp"
-#ifdef X3FL_STORY_AOT
+#ifdef X3_STORY_AOT
 #include "story/native/game_natives.hpp"
 #endif
 #include "story/commands/regexp.hpp"
@@ -465,7 +465,7 @@ const Runtime::MethodLookup& Runtime::resolveCall(const Class& type, StringOffse
             hit.getterMember = operand<std::int16_t>(p + 4);
         }
     }
-#ifdef X3FL_STORY_AOT
+#ifdef X3_STORY_AOT
     if (program_->compiled && hit.getterMember < 0 && unsigned(hit.method->argumentCount) <= 1) {
         hit.scalar = program_->compiled->scalar(entry);
     }
@@ -473,7 +473,7 @@ const Runtime::MethodLookup& Runtime::resolveCall(const Class& type, StringOffse
     return hit;
 }
 
-#ifdef X3FL_STORY_AOT
+#ifdef X3_STORY_AOT
 aot::Scalar aot::Image::scalar(PC entry) const {
     const auto it = std::ranges::lower_bound(scalars, entry, {}, &ScalarEntry::entry);
     return it != scalars.end() && it->entry == entry ? it->function : nullptr;
@@ -1008,7 +1008,7 @@ bool Execution::native(PC pc, unsigned id, std::size_t argumentCount) {
     return task.state == TaskState::Ready;
 }
 
-#ifdef X3FL_STORY_AOT
+#ifdef X3_STORY_AOT
 void Execution::finishQuery(PC pc) {
     task.pc = pc + 5;
     task.stoppedScheduler = false;
@@ -1039,7 +1039,7 @@ bool Execution::nextKey(PC pc, unsigned key, unsigned table) {
 #endif
 
 bool Execution::nativeArgs(PC pc, unsigned id, unsigned count) {
-#ifdef X3FL_STORY_AOT
+#ifdef X3_STORY_AOT
     // These engine queries cannot suspend or re-enter Story. A custom
     // dispatcher still gets every call, even for the same command IDs.
     if (engineDispatch && std::uint16_t(id) == SE && (count == 1 || count == 2) &&
@@ -1130,7 +1130,7 @@ Execution::PC Execution::callMethod(PC pc, Opcode opcode, unsigned argument, boo
         }
     }
 
-#ifdef X3FL_STORY_AOT
+#ifdef X3_STORY_AOT
     if (!singleStep && method && lookup->scalar && argumentCount == unsigned(method->argumentCount) &&
         receiver->alive && task.receiver && task.receiver->alive &&
         stack.fits(task.capacity, explicitObject ? 1 : 2)) {
@@ -1377,7 +1377,7 @@ template void Execution::variable<AssignIndexLocal>(int);
 template void Execution::variable<AssignIndexGlobal>(int);
 template void Execution::variable<AssignIndexMember>(int);
 
-#ifdef X3FL_STORY_AOT
+#ifdef X3_STORY_AOT
 template <Opcode op> void Execution::binary() {
     applyBinary(script, stack, op);
 }
@@ -1430,7 +1430,7 @@ template <bool singleStep> TaskState Runtime::execute(Task& task, const NativeDi
     StackCursor stack = task.stack;
     SavePosition saveOnExit{task.stack, stack};
     Execution frame{*this, task, dispatch, script, globals, stack};
-#ifdef X3FL_STORY_AOT
+#ifdef X3_STORY_AOT
     // A debugger can stop between two operations folded into one native
     // expression. Finish that run with the single-instruction decoder.
     if (!singleStep && script.compiled && !std::exchange(task.stepped, false)) {

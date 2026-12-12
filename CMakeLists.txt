@@ -223,10 +223,10 @@ if(TARGET libdeflate::libdeflate_static OR TARGET libdeflate::libdeflate_shared)
     else()
         target_link_libraries(x3 PRIVATE libdeflate::libdeflate_shared)
     endif()
-    target_compile_definitions(x3 PRIVATE X3FL_HAVE_LIBDEFLATE)
+    target_compile_definitions(x3 PRIVATE X3_HAVE_LIBDEFLATE)
 endif()
 if(WIN32)
-    option(X3FL_D3D9 "Use the legacy Direct3D 9 renderer and Win32 launcher" OFF)
+    option(X3_D3D9 "Use the legacy Direct3D 9 renderer and Win32 launcher" OFF)
     target_sources(x3 PRIVATE
         src/audio/directsound_output.cpp
         src/movie/directshow_audio.cpp
@@ -256,15 +256,15 @@ else()
         pkg_check_modules(MOVIE_CODECS QUIET IMPORTED_TARGET libavformat libavcodec libavutil libswscale libswresample vorbisfile)
         if(MOVIE_CODECS_FOUND)
             target_link_libraries(x3 PRIVATE PkgConfig::MOVIE_CODECS)
-            target_compile_definitions(x3 PRIVATE X3FL_HAVE_MOVIE_CODECS)
+            target_compile_definitions(x3 PRIVATE X3_HAVE_MOVIE_CODECS)
         endif()
     endif()
     find_package(JPEG REQUIRED)
     target_link_libraries(x3 PRIVATE JPEG::JPEG)
 endif()
 
-if(WIN32 AND X3FL_D3D9)
-    target_compile_definitions(x3 PUBLIC X3FL_D3D9)
+if(WIN32 AND X3_D3D9)
+    target_compile_definitions(x3 PUBLIC X3_D3D9)
     target_sources(x3 PRIVATE
         src/engine3d/render/d3d9/d3d_renderer.cpp
         src/engine3d/render/d3d9/d3d_state_manager.cpp
@@ -300,16 +300,16 @@ else()
             #error This target does not generate 32-bit x86 code.
             #endif
             int main() { return 0; }
-        " X3FL_TARGET_I386)
-        if(X3FL_TARGET_I386)
+        " X3_TARGET_I386)
+        if(X3_TARGET_I386)
             # Match the scalar SSE precision used by the original game simulation.
             target_compile_options(x3 PRIVATE -msse2 -mfpmath=sse)
         endif()
     endif()
 endif()
 
-set(X3FL_AOT_ASSETS "" CACHE PATH "Game installation roots for Story AOT compilation")
-set(X3FL_AOT_COMPILER "" CACHE FILEPATH "Host x3_storyc executable for cross compilation")
+set(X3_AOT_ASSETS "" CACHE PATH "Game installation roots for Story AOT compilation")
+set(X3_AOT_COMPILER "" CACHE FILEPATH "Host x3_storyc executable for cross compilation")
 
 # Keep the host tool buildable on its own, without an asset installation or a link to the game.
 add_executable(x3_storyc EXCLUDE_FROM_ALL
@@ -341,17 +341,17 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_compile_definitions(x3_storyc PRIVATE _FILE_OFFSET_BITS=64)
 endif()
 
-if(X3FL_AOT_ASSETS)
-    if(X3FL_AOT_COMPILER)
-        set(story_compiler "${X3FL_AOT_COMPILER}")
+if(X3_AOT_ASSETS)
+    if(X3_AOT_COMPILER)
+        set(story_compiler "${X3_AOT_COMPILER}")
     elseif(CMAKE_CROSSCOMPILING AND NOT CMAKE_CROSSCOMPILING_EMULATOR)
-        message(FATAL_ERROR "Set X3FL_AOT_COMPILER to x3_storyc built for the host")
+        message(FATAL_ERROR "Set X3_AOT_COMPILER to x3_storyc built for the host")
     else()
         set(story_compiler x3_storyc)
     endif()
 
     # A new numbered catalogue or loose object can change the winning VFS entry.
-    set(story_roots ${X3FL_AOT_ASSETS})
+    set(story_roots ${X3_AOT_ASSETS})
     set(story_inputs)
     foreach(root IN LISTS story_roots)
         foreach(dir IN ITEMS "${root}" "${root}/addon" "${root}/addon2")
@@ -389,7 +389,7 @@ if(X3FL_AOT_ASSETS)
         set_property(SOURCE "${CMAKE_CURRENT_BINARY_DIR}/story-aot/Release/part${part}.cpp"
                      APPEND PROPERTY COMPILE_OPTIONS "${story_size_option}")
     endforeach()
-    target_compile_definitions(x3 PRIVATE X3FL_STORY_AOT)
+    target_compile_definitions(x3 PRIVATE X3_STORY_AOT)
 
     add_executable(x3_story_bench EXCLUDE_FROM_ALL src/story/aot/bench.cpp src/story/aot/input.cpp)
     target_link_libraries(x3_story_bench PRIVATE x3)
@@ -398,7 +398,7 @@ endif()
 add_executable(x3_game src/client/main.cpp)
 if(WIN32)
     target_sources(x3_game PRIVATE src/client/win_main.cpp)
-    if(X3FL_D3D9)
+    if(X3_D3D9)
         enable_language(RC)
         target_sources(x3_game PRIVATE
             src/client/launcher/launcher.cpp
@@ -419,7 +419,7 @@ if(WIN32)
     endif()
 endif()
 target_link_libraries(x3_game PRIVATE x3)
-if(X3FL_AOT_ASSETS AND NOT MSVC)
+if(X3_AOT_ASSETS AND NOT MSVC)
     # Generated local symbols account for several MiB in a release executable.
     if(APPLE)
         target_link_options(x3_game PRIVATE "$<$<CONFIG:Release>:LINKER:-x>")

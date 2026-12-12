@@ -4,7 +4,7 @@
 #include <array>
 #include <limits>
 #include <zlib.h>
-#ifdef X3FL_HAVE_LIBDEFLATE
+#ifdef X3_HAVE_LIBDEFLATE
 #include <libdeflate.h>
 #endif
 
@@ -235,7 +235,7 @@ std::optional<FileContents> AssetInput::unpack(PackedInput mode) try {
         return std::nullopt;
     }
     output.resize(size);
-#ifdef X3FL_HAVE_LIBDEFLATE
+#ifdef X3_HAVE_LIBDEFLATE
     // DAT members have a known extent. Decode in one pass with bounded scratch space,
     // keeping the streaming path for large members and damaged or short streams.
     if (length_ && size && memberPosition_ < *length_) {

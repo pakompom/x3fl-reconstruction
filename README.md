@@ -66,9 +66,9 @@ cmake --build build --config Release --parallel
 <details>
 <summary>Optional builds for Direct3D 9 and precompiled Story programs</summary>
 
-**Direct3D 9 on Windows.** Add `-DX3FL_D3D9=ON` to the first command for the Win32 launcher and DirectInput support. This build skips SDL, Python and the shader tools. It needs `d3dx9_37.dll` at runtime.
+**Direct3D 9 on Windows.** Add `-DX3_D3D9=ON` to the first command for the Win32 launcher and DirectInput support. This build skips SDL, Python and the shader tools. It needs `d3dx9_37.dll` at runtime.
 
-**Ahead-of-time Story compilation.** Add `-DX3FL_AOT_ASSETS="/path/to/X3 Terran Conflict"` to compile Story for every game found in a clean installation. For separate installations, pass the roots together, as in `-DX3FL_AOT_ASSETS="/path/to/FL;/path/to/AP"`. The first root containing each game supplies its programs. Keep the generated sources and executable local because they contain game data. Modified or missing compiled programs use the interpreter.
+**Ahead-of-time Story compilation.** Add `-DX3_AOT_ASSETS="/path/to/X3 Terran Conflict"` to compile Story for every game found in a clean installation. For separate installations, pass the roots together, as in `-DX3_AOT_ASSETS="/path/to/FL;/path/to/AP"`. The first root containing each game supplies its programs. Keep the generated sources and executable local because they contain game data. Modified or missing compiled programs use the interpreter.
 
 To check native command bindings and compare compiled and interpreted Story execution for all installed games, run the following from the repository root on macOS or Linux.
 

@@ -10,7 +10,7 @@
 #include <type_traits>
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
 #include "video/win32/win_video_mode.hpp"
 #endif
 
@@ -93,7 +93,7 @@ bool loadVideoSettings(SystemState& s) {
     }
     bool valid = key.number("VideoWidth", s.width);
     valid &= key.number("VideoHeight", s.height);
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
     valid &= key.string("VideoAdapterName", s.adapterName, 500);
     valid &= key.number("VideoAdapterOrdinal", s.adapterOrdinal);
     unsigned format{};
@@ -193,7 +193,7 @@ bool SystemState::S_SaveRegistrySettings(const std::filesystem::path&) {
         put(name, REG_SZ, value.c_str(), DWORD(value.size() + 1));
     };
     string("CaptureFolder", captureDirectory);
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
     if (!adapterName.empty()) {
         string("VideoAdapterName", adapterName);
     }

@@ -46,7 +46,7 @@ struct RenderGroup {
     std::vector<Word> boneRemap;
 
     std::size_t stride() const {
-#ifdef X3FL_D3D9
+#ifdef X3_D3D9
         return usesTangents ? 64 : 40; // Full precision input for D3DXCleanMesh and CloneMesh.
 #else
         return usesTangents ? 48 : 32;

@@ -1,6 +1,6 @@
 #include "sections.hpp"
 
-#include "../game_profile.hpp"
+#include "../game/profile.hpp"
 #include "../movie/movie_flags.hpp"
 #include "../sector/galaxy.hpp"
 

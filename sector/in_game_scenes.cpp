@@ -1,4 +1,4 @@
-#include "../game_data.hpp"
+#include "../game/data.hpp"
 #include "../story/native_commands.hpp"
 #include "../types/type_queries.hpp"
 #include "command_args.hpp"

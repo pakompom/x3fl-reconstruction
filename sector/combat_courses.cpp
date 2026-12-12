@@ -1,5 +1,5 @@
 #include "../client/input.hpp"
-#include "../game_data.hpp"
+#include "../game/data.hpp"
 #include "sector_world.hpp"
 
 #include <algorithm>

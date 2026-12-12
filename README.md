@@ -9,7 +9,7 @@ This reconstruction was developed almost entirely by AI agents under human direc
 <details>
 <summary>Reading the source</summary>
 
-Start with the [game profiles](game_profile.hpp), [frame loop](client/game_loop.cpp) or [Story interpreter](story/runtime.cpp). Unless marked TC or AP, function addresses refer to the Linux `X3FL_main` and Windows `X3FL.exe` builds from 4 November 2021. Windows AP addresses refer to the standalone 3.3 executable. Some names were cross-checked against [asvetliakov/x3-mod](https://github.com/asvetliakov/x3-mod).
+Start with the [game profiles](game/profile.hpp), [frame loop](client/game_loop.cpp) or [Story interpreter](story/runtime.cpp). Unless marked TC or AP, function addresses refer to the Linux `X3FL_main` and Windows `X3FL.exe` builds from 4 November 2021. Windows AP addresses refer to the standalone 3.3 executable. Some names were cross-checked against [asvetliakov/x3-mod](https://github.com/asvetliakov/x3-mod).
 
 `ORIGINAL_BEHAVIOR:` marks preserved behavior, `ORIGINAL_BUG:` a preserved bug and `ORIGINAL_DEVIATION:` a deliberate change. `[port]` marks platform differences and `[dead]` marks unreachable code.
 

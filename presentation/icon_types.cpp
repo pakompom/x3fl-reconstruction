@@ -1,6 +1,6 @@
 #include "icon_types.hpp"
 
-#include "../game_profile.hpp"
+#include "../game/profile.hpp"
 #include "../sector/object.hpp"
 #include "../types/icon_ids.hpp"
 

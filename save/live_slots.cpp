@@ -1,6 +1,5 @@
 #include "live_slots.hpp"
 
-#include "../audio/slot_media.hpp"
 #include "../client/game.hpp"
 #include "../presentation/cockpits.hpp"
 #include "game_assets.hpp"
@@ -13,6 +12,8 @@ struct SavedSubsystems {
     StoryState story;
     SceneState scene;
     SectorState sectors;
+    MovieState movies;
+    SoundState sound;
 };
 
 // P_Load reads the TIME section before it replaces the Story interpreter. Keep its timers
@@ -50,19 +51,15 @@ private:
 class SlotTransfer final : public AssetGameSaveHost {
 public:
     SlotTransfer(client::Game& g, LiveSlots& slots, SavedSubsystems& storage)
-        : AssetGameSaveHost(g.data, storage.scene), game(g), hooks(slots), images(storage),
-          media(&g.movies, &g.sound,
-                [&g](auto address, int value) { g.sendResult(address.engine, address.call, value); }) {}
+        : AssetGameSaveHost(g.data, storage.scene), game(g), hooks(slots), images(storage) {}
 
     client::Game& game;
     LiveSlots& hooks;
     SavedSubsystems& images;
-    audio::SlotMedia media;
     GameSaveState* reading{};
     bool restoredGraph{};
 
     GameSaveState state(Timers& timers) {
-        media.refresh();
         return {game.state.locationName,
                 game.state.current.object,
                 game.state.current.parameter,
@@ -76,12 +73,15 @@ public:
                 images.sectors,
                 game.routes,
                 &game.instruments.manager,
-                media.movies(),
-                media.sound()};
+                &images.movies,
+                &images.sound};
     }
 
     void pauseMovies() override {
-        media.pauseMovies();
+        // MOV_SetPaused emits pending script replies before MOV_SaveGame snapshots the list.
+        game.movies.pause();
+        images.movies = game.movies.saveState();
+        images.sound = game.sound.saveState();
     }
 
     int soundLanguage() const override {
@@ -92,16 +92,18 @@ public:
         return game.movies.voices.load(game.data.assets, fileId, game.data.language());
     }
 
+    // Linux 0x08098a30 | Windows 0x004b4f90
     void ensureMovieOpen(int id, unsigned flags) override {
-        media.ensureMovieOpen(id, flags);
+        game.movies.load(id, flags);
     }
 
     void connectTexture(int id, int texture) override {
-        media.connectTexture(id, texture);
+        game.movies.connect(id, texture);
     }
 
+    // Linux 0x0809c660 | Windows 0x004b7f30
     void soundReply(int engine, int call, int value) override {
-        media.soundReply(engine, call, value);
+        game.sendResult(engine, call, value);
     }
 
     // EO_ClearAllEffects and EO_FreeActiveEffectObjects. Linux 0x081576f0, 0x081575d0 | Windows 0x004178f0, 0x004177e0

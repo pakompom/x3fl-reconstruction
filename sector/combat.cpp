@@ -1,7 +1,7 @@
 #include "combat.hpp"
 
 #include "../engine3d/scene_flags.hpp"
-#include "../game_profile.hpp"
+#include "../game/profile.hpp"
 #include "../types/dock_flags.hpp"
 #include "object_subtypes.hpp"
 

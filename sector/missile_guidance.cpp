@@ -1,6 +1,6 @@
 #include "../effects/vertices.hpp"
 #include "../engine3d/scene_flags.hpp"
-#include "../game_data.hpp"
+#include "../game/data.hpp"
 #include "../types/type_queries.hpp"
 #include "sector_world.hpp"
 

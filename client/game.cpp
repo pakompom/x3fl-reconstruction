@@ -1,6 +1,6 @@
 #include "game.hpp"
 
-#include "../game_profile.hpp"
+#include "../game/profile.hpp"
 #include "../story/job_commands.hpp"
 #include "../story/native_commands.hpp"
 #include "../story/signatures.hpp"

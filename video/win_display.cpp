@@ -1,4 +1,4 @@
-#include "../game_profile.hpp"
+#include "../game/profile.hpp"
 #include "display.hpp"
 
 #define WIN32_LEAN_AND_MEAN

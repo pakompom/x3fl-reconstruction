@@ -1,4 +1,4 @@
-#include "../game_profile.hpp"
+#include "../game/profile.hpp"
 #include "../story/native_commands.hpp"
 #include "../system/native_memory.hpp"
 #include "exit.hpp"

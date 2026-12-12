@@ -1,7 +1,7 @@
 #include "game_stats.hpp"
 
 #include "../client/game.hpp"
-#include "../game_profile.hpp"
+#include "../game/profile.hpp"
 #include "../story/native_commands.hpp"
 #include "api_context.hpp"
 

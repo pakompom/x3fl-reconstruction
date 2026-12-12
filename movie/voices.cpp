@@ -1,6 +1,6 @@
 #include "voices.hpp"
 
-#include "../game_profile.hpp"
+#include "../game/profile.hpp"
 #include "../text/xml.hpp"
 #include "../vfs/asset_store.hpp"
 

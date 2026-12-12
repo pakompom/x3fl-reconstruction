@@ -45,7 +45,6 @@ add_library(x3fl STATIC
     engine3d/float_matrix.cpp
     engine3d/icons.cpp
     engine3d/lensflares.cpp
-    engine3d/memory.cpp
     engine3d/model_collision.cpp
     engine3d/model_geometry.cpp
     engine3d/model_material.cpp
@@ -71,7 +70,7 @@ add_library(x3fl STATIC
     engine3d/tracked_files.cpp
     engine3d/takes.cpp
     engine3d/texture_animations.cpp
-    game_data.cpp
+    game/data.cpp
     movie/commands.cpp
     movie/media_file.cpp
     movie/movie_system.cpp

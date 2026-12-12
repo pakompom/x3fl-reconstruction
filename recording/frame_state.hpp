@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../effects/particles.hpp"
-#include "../game_data.hpp"
+#include "../game/data.hpp"
 #include "../save/gzip.hpp"
 #include "recorder.hpp"
 

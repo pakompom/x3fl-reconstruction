@@ -3,7 +3,7 @@
 #include "../audio/commands.hpp"
 #include "../audio/scene_sound.hpp"
 #include "../effects/effect_system.hpp"
-#include "../game_data.hpp"
+#include "../game/data.hpp"
 #include "../movie/commands.hpp"
 #include "../presentation/cockpits.hpp"
 #include "../recording/recorder.hpp"

@@ -1,6 +1,6 @@
 #include "../client/input.hpp"
-#include "../game_data.hpp"
-#include "../game_profile.hpp"
+#include "../game/data.hpp"
+#include "../game/profile.hpp"
 #include "../types/dock_flags.hpp"
 #include "object_subtypes.hpp"
 #include "sector_world.hpp"

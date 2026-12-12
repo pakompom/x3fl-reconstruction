@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../game_profile.hpp"
+#include "../game/profile.hpp"
 #include "../save/sector_state.hpp"
 #include "../system/game_string.hpp"
 #include "../system/hash_table.hpp"

@@ -1,7 +1,7 @@
-#include "game_data.hpp"
+#include "data.hpp"
 
-#include "game_profile.hpp"
-#include "sector/sector_world.hpp"
+#include "../sector/sector_world.hpp"
+#include "profile.hpp"
 
 #include <utility>
 

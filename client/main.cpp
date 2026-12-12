@@ -1,5 +1,5 @@
 #include "../audio/platform.hpp"
-#include "../game_profile.hpp"
+#include "../game/profile.hpp"
 #include "../movie/native_movie.hpp"
 #include "../steam/game_stats.hpp"
 #include "../story/asset_commands.hpp"

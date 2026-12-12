@@ -1,4 +1,4 @@
-#include "../../game_profile.hpp"
+#include "../../game/profile.hpp"
 #include "dialogs.hpp"
 #include "resources.h"
 

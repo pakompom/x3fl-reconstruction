@@ -1,5 +1,5 @@
 #include "../engine3d/renderer.hpp"
-#include "../game_data.hpp"
+#include "../game/data.hpp"
 #include "command_args.hpp"
 #include "sector_world.hpp"
 

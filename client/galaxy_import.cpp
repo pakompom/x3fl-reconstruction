@@ -1,6 +1,6 @@
 #include "galaxy_import.hpp"
 
-#include "../game_profile.hpp"
+#include "../game/profile.hpp"
 #include "../text/xml.hpp"
 
 #include <algorithm>

@@ -2,7 +2,7 @@
 
 #include "../audio/scene_sound.hpp"
 #include "../engine3d/scene_flags.hpp"
-#include "../game_data.hpp"
+#include "../game/data.hpp"
 #include "live_fields.hpp"
 
 #include <algorithm>

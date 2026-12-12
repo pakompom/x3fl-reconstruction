@@ -1,4 +1,4 @@
-#include "../game_profile.hpp"
+#include "../game/profile.hpp"
 #include "settings.hpp"
 
 #include <algorithm>

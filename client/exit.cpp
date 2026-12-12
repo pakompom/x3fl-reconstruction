@@ -1,6 +1,6 @@
 #include "exit.hpp"
 
-#include "../game_profile.hpp"
+#include "../game/profile.hpp"
 #include "../video/display.hpp"
 #include "client_state.hpp"
 

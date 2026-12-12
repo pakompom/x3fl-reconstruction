@@ -1,6 +1,6 @@
 #include "../audio/sound_flags.hpp"
 #include "../engine3d/scene_flags.hpp"
-#include "../game_data.hpp"
+#include "../game/data.hpp"
 #include "../story/native_commands.hpp"
 #include "../types/object_classes.hpp"
 #include "../types/type_queries.hpp"

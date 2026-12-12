@@ -1,6 +1,6 @@
 #include "input.hpp"
 
-#include "../../game_profile.hpp"
+#include "../../game/profile.hpp"
 #include "../../vfs/asset_store.hpp"
 
 namespace x3fl::story::aot {

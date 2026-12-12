@@ -1,5 +1,5 @@
 #include "../engine3d/scene_flags.hpp"
-#include "../game_data.hpp"
+#include "../game/data.hpp"
 #include "../story/native_commands.hpp"
 #include "../system/settings_flags.hpp"
 #include "../types/type_queries.hpp"

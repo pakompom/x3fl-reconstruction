@@ -1,7 +1,7 @@
 #include "loading_screen.hpp"
 
 #include "../engine3d/fixed_math.hpp"
-#include "../game_profile.hpp"
+#include "../game/profile.hpp"
 #include "client_state.hpp"
 
 #include <algorithm>

@@ -1,5 +1,5 @@
 #include "../engine3d/scene_flags.hpp"
-#include "../game_data.hpp"
+#include "../game/data.hpp"
 #include "../types/dock_flags.hpp"
 #include "sector_world.hpp"
 

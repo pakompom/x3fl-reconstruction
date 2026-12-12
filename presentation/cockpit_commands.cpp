@@ -1,5 +1,5 @@
 #include "../engine3d/projection.hpp"
-#include "../game_profile.hpp"
+#include "../game/profile.hpp"
 #include "../story/native_commands.hpp"
 #include "cockpits_internal.hpp"
 

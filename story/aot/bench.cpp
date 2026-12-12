@@ -1,4 +1,4 @@
-#include "../../game_profile.hpp"
+#include "../../game/profile.hpp"
 #include "../../vfs/asset_store.hpp"
 #include "../collection_commands.hpp"
 #include "../math_commands.hpp"

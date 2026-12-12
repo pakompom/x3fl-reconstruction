@@ -1,4 +1,4 @@
-#include "../game_profile.hpp"
+#include "../game/profile.hpp"
 #include "icon_ids.hpp"
 #include "object_classes.hpp"
 #include "object_types.hpp"

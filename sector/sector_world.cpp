@@ -1,7 +1,7 @@
 #include "sector_world.hpp"
 
-#include "../game_data.hpp"
-#include "../game_profile.hpp"
+#include "../game/data.hpp"
+#include "../game/profile.hpp"
 
 #include <algorithm>
 #include <cstdlib>

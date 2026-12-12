@@ -1,11 +1,11 @@
 #pragma once
 
-#include "engine3d/render_definitions.hpp"
-#include "engine3d/scene_graph.hpp"
-#include "engine3d/table_scenes.hpp"
-#include "engine3d/texture_animations.hpp"
-#include "engine3d/tracked_files.hpp"
-#include "system/random.hpp"
+#include "../engine3d/render_definitions.hpp"
+#include "../engine3d/scene_graph.hpp"
+#include "../engine3d/table_scenes.hpp"
+#include "../engine3d/texture_animations.hpp"
+#include "../engine3d/tracked_files.hpp"
+#include "../system/random.hpp"
 
 namespace x3fl {
 

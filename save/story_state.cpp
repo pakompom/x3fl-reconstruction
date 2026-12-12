@@ -1,6 +1,6 @@
 #include "story_state.hpp"
 
-#include "../game_profile.hpp"
+#include "../game/profile.hpp"
 
 #include <algorithm>
 #include <cmath>

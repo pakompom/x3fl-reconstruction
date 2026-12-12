@@ -1,5 +1,5 @@
 #include "../engine3d/cut_scene.hpp"
-#include "../game_profile.hpp"
+#include "../game/profile.hpp"
 #include "../vfs/asset_store.hpp"
 #include "dock_flags.hpp"
 #include "ego_writer.hpp"

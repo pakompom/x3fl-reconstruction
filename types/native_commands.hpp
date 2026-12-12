@@ -1,5 +1,5 @@
 #pragma once
-#include "../game_data.hpp"
+#include "../game/data.hpp"
 #include "../story/native_commands.hpp"
 
 namespace x3fl::types {

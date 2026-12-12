@@ -1,4 +1,4 @@
-#include "../game_profile.hpp"
+#include "../game/profile.hpp"
 #include "../types/ego_reader.hpp"
 #include "win_video_mode.hpp"
 

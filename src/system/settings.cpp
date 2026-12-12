@@ -102,9 +102,6 @@ void SystemState::S_ResetVideoDefaults(int desktopWidth, int desktopHeight, int 
     antialias = videoMemoryMB > 140;
     anisotropic = videoMemoryMB > 260 ? 2 : 1;
     viewDistance = 1;
-    renderFlags = 1108585823u;
-    renderFlags2 =
-        RenderFlag2::AnisotropicFiltering | RenderFlag2::GlowFilter | RenderFlag2::DisableFontOutline;
 #else
     (void)desktopWidth;
     (void)desktopHeight;
@@ -119,10 +116,13 @@ void SystemState::S_ResetVideoDefaults(int desktopWidth, int desktopHeight, int 
     width = 1024;
     height = 768;
     textureQuality = 2;
-    antialias = anisotropic = -1;
-    renderFlags = 1108585822u;
-    renderFlags2 = RenderFlag2::GlowFilter | RenderFlag2::DisableFontOutline;
+    // ORIGINAL_DEVIATION: Match the Windows high-memory defaults. YAML modes use powers of two.
+    antialias = 2;   // 4x MSAA
+    anisotropic = 3; // 8x AF
 #endif
+    renderFlags = 1108585823u;
+    renderFlags2 =
+        RenderFlag2::AnisotropicFiltering | RenderFlag2::GlowFilter | RenderFlag2::DisableFontOutline;
 }
 
 namespace {
